@@ -50,7 +50,7 @@ class Service(unittest.TestCase):
         for q,tools in [('근거',['patterns']),('유사 사례',['similar']),('점검 질문',['check']),('순위',['profile']),('순위 근거',['profile','patterns']),('발화 요인',['similar'])]:
             self.assertEqual(answer(A,'prop',q)['tools'],tools)
     def test_solar_mock(self):
-        replies=iter([{'tools':['patterns']},{'ids':['patterns.0'],'extra':'99.9%'}])
+        replies=iter([{'tools':['patterns']},{'ids':['patterns.0','patterns.1','patterns.2'],'extra':'99.9%'}])
         response=answer(A,'prop','비율',lambda _:next(replies))
         self.assertIn('Solar ·',response['mode'])
         self.assertIn('1,097/4,035',response['lines'][0])

@@ -1,0 +1,236 @@
+{
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux",
+    "machine": "x86_64",
+    "repeats": 7
+  },
+  "cutoff_thousand_won": 35492.0,
+  "queries": 114,
+  "mining_actual_2020_23": {
+    "n": 99473,
+    "items": 21,
+    "support": 0.005,
+    "min_count": 498,
+    "direct_observed_pairs": 127,
+    "apriori_candidate_pairs": 210,
+    "pcy_candidate_pairs": 80,
+    "pcy_buckets": 32771,
+    "frequent_pairs": 80,
+    "valid_composite_pairs": 72,
+    "methods": {
+      "exact": {
+        "median_ms": 91.8394,
+        "min_ms": 88.865,
+        "max_ms": 102.3701,
+        "peak_python_kib": 18.01
+      },
+      "apriori": {
+        "median_ms": 148.3349,
+        "min_ms": 124.4592,
+        "max_ms": 184.0465,
+        "peak_python_kib": 39.36
+      },
+      "hashed": {
+        "median_ms": 368.105,
+        "min_ms": 313.8983,
+        "max_ms": 453.8886,
+        "peak_python_kib": 564.19
+      }
+    }
+  },
+  "mining_complete_2020_23": {
+    "n": 66403,
+    "items": 21,
+    "support": 0.005,
+    "min_count": 333,
+    "direct_observed_pairs": 127,
+    "apriori_candidate_pairs": 210,
+    "pcy_candidate_pairs": 81,
+    "pcy_buckets": 32771,
+    "frequent_pairs": 81,
+    "valid_composite_pairs": 73,
+    "methods": {
+      "exact": {
+        "median_ms": 65.6031,
+        "min_ms": 52.494,
+        "max_ms": 92.3579,
+        "peak_python_kib": 17.85
+      },
+      "apriori": {
+        "median_ms": 121.5815,
+        "min_ms": 81.2773,
+        "max_ms": 154.5897,
+        "peak_python_kib": 39.2
+      },
+      "hashed": {
+        "median_ms": 277.2271,
+        "min_ms": 230.3751,
+        "max_ms": 345.62,
+        "peak_python_kib": 564.05
+      }
+    }
+  },
+  "retrieval_actual_2020_25": {
+    "corpus_rows": 98903,
+    "anonymous_groups": 1526,
+    "unique_patterns": 103,
+    "target_stats": {
+      "prop": {
+        "eligible_patterns": 78,
+        "queries": 57,
+        "exact_fallbacks": 3,
+        "mean_initial_candidates": 7.193,
+        "median_initial_candidates": 7,
+        "mean_eligible_initial_candidates": 5.9649,
+        "candidate_only_exact_top3": 56,
+        "final_exact_top3": 57
+      },
+      "cas": {
+        "eligible_patterns": 72,
+        "queries": 57,
+        "exact_fallbacks": 5,
+        "mean_initial_candidates": 7.193,
+        "median_initial_candidates": 7,
+        "mean_eligible_initial_candidates": 5.6491,
+        "candidate_only_exact_top3": 55,
+        "final_exact_top3": 57
+      }
+    },
+    "build": {
+      "direct": {
+        "median_ms": 13.0869,
+        "min_ms": 9.226,
+        "max_ms": 15.7009,
+        "peak_python_kib": 109.85
+      },
+      "lsh": {
+        "median_ms": 17.3898,
+        "min_ms": 12.9576,
+        "max_ms": 27.9788,
+        "peak_python_kib": 342.3
+      }
+    },
+    "batch_search": {
+      "direct": {
+        "median_ms": 96.1494,
+        "min_ms": 70.0673,
+        "max_ms": 147.3945,
+        "peak_python_kib": 227.86
+      },
+      "lsh": {
+        "median_ms": 24.4194,
+        "min_ms": 19.5454,
+        "max_ms": 59.0368,
+        "peak_python_kib": 206.81
+      },
+      "exact_lookup": {
+        "median_ms": 8.8074,
+        "min_ms": 6.1492,
+        "max_ms": 15.1193,
+        "peak_python_kib": 200.17
+      }
+    },
+    "build_and_batch": {
+      "direct": {
+        "median_ms": 101.4273,
+        "min_ms": 66.0641,
+        "max_ms": 114.5599,
+        "peak_python_kib": 325.48
+      },
+      "lsh": {
+        "median_ms": 40.4613,
+        "min_ms": 31.9631,
+        "max_ms": 57.2933,
+        "peak_python_kib": 542.39
+      },
+      "exact_lookup": {
+        "median_ms": 20.3388,
+        "min_ms": 14.3161,
+        "max_ms": 30.6639,
+        "peak_python_kib": 297.88
+      }
+    }
+  },
+  "retrieval_training_2020_23": {
+    "corpus_rows": 66403,
+    "anonymous_groups": 1365,
+    "unique_patterns": 98,
+    "target_stats": {
+      "prop": {
+        "eligible_patterns": 72,
+        "queries": 57,
+        "exact_fallbacks": 6,
+        "mean_initial_candidates": 6.9825,
+        "median_initial_candidates": 7,
+        "mean_eligible_initial_candidates": 5.5789,
+        "candidate_only_exact_top3": 56,
+        "final_exact_top3": 57
+      },
+      "cas": {
+        "eligible_patterns": 68,
+        "queries": 57,
+        "exact_fallbacks": 10,
+        "mean_initial_candidates": 6.9825,
+        "median_initial_candidates": 7,
+        "mean_eligible_initial_candidates": 5.4737,
+        "candidate_only_exact_top3": 54,
+        "final_exact_top3": 57
+      }
+    },
+    "build": {
+      "direct": {
+        "median_ms": 8.3807,
+        "min_ms": 6.7942,
+        "max_ms": 12.6692,
+        "peak_python_kib": 70.76
+      },
+      "lsh": {
+        "median_ms": 14.163,
+        "min_ms": 10.0279,
+        "max_ms": 19.6434,
+        "peak_python_kib": 297.32
+      }
+    },
+    "batch_search": {
+      "direct": {
+        "median_ms": 52.7404,
+        "min_ms": 46.7964,
+        "max_ms": 59.7422,
+        "peak_python_kib": 219.27
+      },
+      "lsh": {
+        "median_ms": 27.6759,
+        "min_ms": 20.15,
+        "max_ms": 34.6907,
+        "peak_python_kib": 200.92
+      },
+      "exact_lookup": {
+        "median_ms": 9.9174,
+        "min_ms": 7.4952,
+        "max_ms": 81.6014,
+        "peak_python_kib": 195.04
+      }
+    },
+    "build_and_batch": {
+      "direct": {
+        "median_ms": 87.5683,
+        "min_ms": 82.4926,
+        "max_ms": 265.4471,
+        "peak_python_kib": 279.09
+      },
+      "lsh": {
+        "median_ms": 47.6028,
+        "min_ms": 43.954,
+        "max_ms": 92.8922,
+        "peak_python_kib": 491.6
+      },
+      "exact_lookup": {
+        "median_ms": 23.3893,
+        "min_ms": 21.4407,
+        "max_ms": 65.844,
+        "peak_python_kib": 254.91
+      }
+    }
+  }
+}

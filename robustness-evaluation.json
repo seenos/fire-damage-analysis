@@ -1,0 +1,1343 @@
+{
+  "scope": "2024–25 retrospective stable pairs; not causal, no new discoveries",
+  "area_train_quartiles": [
+    128.0,
+    462.0,
+    2101.75
+  ],
+  "thresholds_thousand_krw": {
+    "90": 14421.0,
+    "99": 243813.0,
+    "95": 35492.0
+  },
+  "min_per_group_per_stratum": 5,
+  "cluster_bootstrap_replicates": 1000,
+  "area_missing_or_nonpositive": 642,
+  "n": 48865,
+  "pairs": [
+    {
+      "a": "구조(기둥벽):철골조",
+      "b": "장소대:산업시설",
+      "threshold_sensitivity": {
+        "90": {
+          "groups": [
+            [
+              4035,
+              1532
+            ],
+            [
+              1872,
+              489
+            ],
+            [
+              2826,
+              708
+            ],
+            [
+              28671,
+              2633
+            ]
+          ],
+          "rates": [
+            0.37967781908302356,
+            0.26121794871794873,
+            0.2505307855626327,
+            0.09183495518119354
+          ],
+          "ab_minus_a_only": 0.11845987036507483,
+          "ab_minus_b_only": 0.12914703352039086,
+          "additive_contrast": -0.04023596001636433
+        },
+        "95": {
+          "groups": [
+            [
+              4035,
+              1097
+            ],
+            [
+              1872,
+              296
+            ],
+            [
+              2826,
+              470
+            ],
+            [
+              28671,
+              1074
+            ]
+          ],
+          "rates": [
+            0.2718711276332094,
+            0.1581196581196581,
+            0.16631280962491155,
+            0.03745945380349482
+          ],
+          "ab_minus_a_only": 0.1137514695135513,
+          "ab_minus_b_only": 0.10555831800829787,
+          "additive_contrast": -0.015101886307865416
+        },
+        "99": {
+          "groups": [
+            [
+              4035,
+              406
+            ],
+            [
+              1872,
+              39
+            ],
+            [
+              2826,
+              161
+            ],
+            [
+              28671,
+              68
+            ]
+          ],
+          "rates": [
+            0.10061957868649318,
+            0.020833333333333332,
+            0.05697098372257608,
+            0.0023717345052492065
+          ],
+          "ab_minus_a_only": 0.07978624535315985,
+          "ab_minus_b_only": 0.043648594963917105,
+          "additive_contrast": 0.025186996135832983
+        }
+      },
+      "adjusted": {
+        "basic": {
+          "ab_vs_a_only": {
+            "raw_counts": [
+              [
+                4035,
+                1097
+              ],
+              [
+                1872,
+                296
+              ]
+            ],
+            "complete_counts": [
+              4000,
+              1858
+            ],
+            "overlap_counts": [
+              3173,
+              1672
+            ],
+            "overlap_strata": 72,
+            "all_strata": 136,
+            "matched_weight_per_group": 1351,
+            "geographic_clusters": 239,
+            "weighted_rates": [
+              0.23977125317458828,
+              0.1628034526143182
+            ],
+            "contrast": 0.07696780056027008,
+            "cluster_ci": [
+              0.04327618146905066,
+              0.10533789643110332
+            ],
+            "bootstrap_valid": 1000
+          },
+          "ab_vs_b_only": {
+            "raw_counts": [
+              [
+                4035,
+                1097
+              ],
+              [
+                2826,
+                470
+              ]
+            ],
+            "complete_counts": [
+              4000,
+              2776
+            ],
+            "overlap_counts": [
+              3841,
+              2453
+            ],
+            "overlap_strata": 92,
+            "all_strata": 136,
+            "matched_weight_per_group": 2154,
+            "geographic_clusters": 247,
+            "weighted_rates": [
+              0.258410198240803,
+              0.1852670512324246
+            ],
+            "contrast": 0.07314314700837843,
+            "cluster_ci": [
+              0.048611326517535206,
+              0.09229370434247801
+            ],
+            "bootstrap_valid": 1000
+          },
+          "four_group_additive": {
+            "raw_counts": [
+              [
+                4035,
+                1097
+              ],
+              [
+                1872,
+                296
+              ],
+              [
+                2826,
+                470
+              ],
+              [
+                28671,
+                1074
+              ]
+            ],
+            "complete_counts": [
+              4000,
+              1858,
+              2776,
+              28387
+            ],
+            "overlap_counts": [
+              3147,
+              1640,
+              1999,
+              14677
+            ],
+            "overlap_strata": 68,
+            "all_strata": 136,
+            "matched_weight_per_group": 1116,
+            "geographic_clusters": 257,
+            "weighted_rates": [
+              0.24835283513810136,
+              0.16244464249552049,
+              0.17920884122867053,
+              0.06118001782606754
+            ],
+            "contrast": -0.032120630760022126,
+            "cluster_ci": [
+              -0.0755709838900903,
+              0.0008673000529724866
+            ],
+            "bootstrap_valid": 1000
+          }
+        },
+        "extended": {
+          "ab_vs_a_only": {
+            "raw_counts": [
+              [
+                4035,
+                1097
+              ],
+              [
+                1872,
+                296
+              ]
+            ],
+            "complete_counts": [
+              3988,
+              1847
+            ],
+            "overlap_counts": [
+              2799,
+              1556
+            ],
+            "overlap_strata": 65,
+            "all_strata": 239,
+            "matched_weight_per_group": 1245,
+            "geographic_clusters": 239,
+            "weighted_rates": [
+              0.23795269963352836,
+              0.16887454117330952
+            ],
+            "contrast": 0.06907815846021884,
+            "cluster_ci": [
+              0.03763333747945714,
+              0.09843451760805134
+            ],
+            "bootstrap_valid": 1000
+          },
+          "ab_vs_b_only": {
+            "raw_counts": [
+              [
+                4035,
+                1097
+              ],
+              [
+                2826,
+                470
+              ]
+            ],
+            "complete_counts": [
+              3988,
+              2767
+            ],
+            "overlap_counts": [
+              3711,
+              2174
+            ],
+            "overlap_strata": 107,
+            "all_strata": 250,
+            "matched_weight_per_group": 1927,
+            "geographic_clusters": 246,
+            "weighted_rates": [
+              0.2553890682867667,
+              0.19189956362846106
+            ],
+            "contrast": 0.06348950465830566,
+            "cluster_ci": [
+              0.035413282969950624,
+              0.08042430241559517
+            ],
+            "bootstrap_valid": 1000
+          },
+          "four_group_additive": {
+            "raw_counts": [
+              [
+                4035,
+                1097
+              ],
+              [
+                1872,
+                296
+              ],
+              [
+                2826,
+                470
+              ],
+              [
+                28671,
+                1074
+              ]
+            ],
+            "complete_counts": [
+              3988,
+              1847,
+              2767,
+              28297
+            ],
+            "overlap_counts": [
+              2778,
+              1531,
+              1593,
+              7433
+            ],
+            "overlap_strata": 62,
+            "all_strata": 372,
+            "matched_weight_per_group": 1020,
+            "geographic_clusters": 257,
+            "weighted_rates": [
+              0.24342324572018473,
+              0.16981871167718948,
+              0.1857334517606367,
+              0.07633303211270841
+            ],
+            "contrast": -0.035795885604933034,
+            "cluster_ci": [
+              -0.07563637437203313,
+              0.003474014867905778
+            ],
+            "bootstrap_valid": 1000
+          }
+        }
+      }
+    },
+    {
+      "a": "구조(기둥벽):철골조",
+      "b": "장소중:공장시설",
+      "threshold_sensitivity": {
+        "90": {
+          "groups": [
+            [
+              2323,
+              818
+            ],
+            [
+              2426,
+              745
+            ],
+            [
+              1488,
+              362
+            ],
+            [
+              26374,
+              2536
+            ]
+          ],
+          "rates": [
+            0.3521308652604391,
+            0.3070898598516076,
+            0.24327956989247312,
+            0.09615530446652006
+          ],
+          "ab_minus_a_only": 0.04504100540883149,
+          "ab_minus_b_only": 0.10885129536796595,
+          "additive_contrast": -0.10208326001712158
+        },
+        "95": {
+          "groups": [
+            [
+              2323,
+              569
+            ],
+            [
+              2426,
+              470
+            ],
+            [
+              1488,
+              245
+            ],
+            [
+              26374,
+              1073
+            ]
+          ],
+          "rates": [
+            0.2449418854928971,
+            0.19373454245671887,
+            0.1646505376344086,
+            0.040684006976567835
+          ],
+          "ab_minus_a_only": 0.05120734303617824,
+          "ab_minus_b_only": 0.08029134785848852,
+          "additive_contrast": -0.07275918762166252
+        },
+        "99": {
+          "groups": [
+            [
+              2323,
+              208
+            ],
+            [
+              2426,
+              112
+            ],
+            [
+              1488,
+              96
+            ],
+            [
+              26374,
+              90
+            ]
+          ],
+          "rates": [
+            0.08953938872148084,
+            0.046166529266281946,
+            0.06451612903225806,
+            0.00341245165693486
+          ],
+          "ab_minus_a_only": 0.0433728594551989,
+          "ab_minus_b_only": 0.025023259689222782,
+          "additive_contrast": -0.017730817920124303
+        }
+      },
+      "adjusted": {
+        "basic": {
+          "ab_vs_a_only": {
+            "raw_counts": [
+              [
+                2323,
+                569
+              ],
+              [
+                2426,
+                470
+              ]
+            ],
+            "complete_counts": [
+              2307,
+              2406
+            ],
+            "overlap_counts": [
+              1773,
+              1640
+            ],
+            "overlap_strata": 58,
+            "all_strata": 136,
+            "matched_weight_per_group": 972,
+            "geographic_clusters": 237,
+            "weighted_rates": [
+              0.2679157603354668,
+              0.2251144116675505
+            ],
+            "contrast": 0.04280134866791632,
+            "cluster_ci": [
+              0.0034924536872323097,
+              0.07652892239553265
+            ],
+            "bootstrap_valid": 1000
+          },
+          "ab_vs_b_only": {
+            "raw_counts": [
+              [
+                2323,
+                569
+              ],
+              [
+                1488,
+                245
+              ]
+            ],
+            "complete_counts": [
+              2307,
+              1466
+            ],
+            "overlap_counts": [
+              2075,
+              1298
+            ],
+            "overlap_strata": 60,
+            "all_strata": 119,
+            "matched_weight_per_group": 1151,
+            "geographic_clusters": 221,
+            "weighted_rates": [
+              0.23918826522463094,
+              0.17215322005876782
+            ],
+            "contrast": 0.06703504516586312,
+            "cluster_ci": [
+              0.0378174088834301,
+              0.09205609964863198
+            ],
+            "bootstrap_valid": 1000
+          },
+          "four_group_additive": {
+            "raw_counts": [
+              [
+                2323,
+                569
+              ],
+              [
+                2426,
+                470
+              ],
+              [
+                1488,
+                245
+              ],
+              [
+                26374,
+                1073
+              ]
+            ],
+            "complete_counts": [
+              2307,
+              2406,
+              1466,
+              26101
+            ],
+            "overlap_counts": [
+              1647,
+              1194,
+              999,
+              10555
+            ],
+            "overlap_strata": 44,
+            "all_strata": 136,
+            "matched_weight_per_group": 593,
+            "geographic_clusters": 257,
+            "weighted_rates": [
+              0.27022609551851035,
+              0.21840400869633883,
+              0.1943952094225026,
+              0.055609805316556966
+            ],
+            "contrast": -0.08696331728377413,
+            "cluster_ci": [
+              -0.14436528037479296,
+              -0.046042362027563045
+            ],
+            "bootstrap_valid": 1000
+          }
+        },
+        "extended": {
+          "ab_vs_a_only": {
+            "raw_counts": [
+              [
+                2323,
+                569
+              ],
+              [
+                2426,
+                470
+              ]
+            ],
+            "complete_counts": [
+              2300,
+              2393
+            ],
+            "overlap_counts": [
+              1581,
+              1506
+            ],
+            "overlap_strata": 55,
+            "all_strata": 233,
+            "matched_weight_per_group": 882,
+            "geographic_clusters": 237,
+            "weighted_rates": [
+              0.26752146245496666,
+              0.23732186231771044
+            ],
+            "contrast": 0.030199600137256227,
+            "cluster_ci": [
+              -0.0035082517401881807,
+              0.06465179062997918
+            ],
+            "bootstrap_valid": 1000
+          },
+          "ab_vs_b_only": {
+            "raw_counts": [
+              [
+                2323,
+                569
+              ],
+              [
+                1488,
+                245
+              ]
+            ],
+            "complete_counts": [
+              2300,
+              1464
+            ],
+            "overlap_counts": [
+              1922,
+              1089
+            ],
+            "overlap_strata": 71,
+            "all_strata": 217,
+            "matched_weight_per_group": 1002,
+            "geographic_clusters": 220,
+            "weighted_rates": [
+              0.23806735476151578,
+              0.17913713999934006
+            ],
+            "contrast": 0.05893021476217572,
+            "cluster_ci": [
+              0.02798371495461366,
+              0.08528753738799254
+            ],
+            "bootstrap_valid": 1000
+          },
+          "four_group_additive": {
+            "raw_counts": [
+              [
+                2323,
+                569
+              ],
+              [
+                2426,
+                470
+              ],
+              [
+                1488,
+                245
+              ],
+              [
+                26374,
+                1073
+              ]
+            ],
+            "complete_counts": [
+              2300,
+              2393,
+              1464,
+              26015
+            ],
+            "overlap_counts": [
+              1435,
+              1070,
+              758,
+              4110
+            ],
+            "overlap_strata": 40,
+            "all_strata": 369,
+            "matched_weight_per_group": 512,
+            "geographic_clusters": 257,
+            "weighted_rates": [
+              0.27271244265482497,
+              0.2370423519693742,
+              0.20727284990695408,
+              0.10186307906791128
+            ],
+            "contrast": -0.06973968015359203,
+            "cluster_ci": [
+              -0.1274443563185072,
+              -0.011306290963639613
+            ],
+            "bootstrap_valid": 1000
+          }
+        }
+      }
+    },
+    {
+      "a": "구조(기둥벽):철골조",
+      "b": "장소중:창고시설",
+      "threshold_sensitivity": {
+        "90": {
+          "groups": [
+            [
+              825,
+              335
+            ],
+            [
+              3924,
+              1228
+            ],
+            [
+              762,
+              177
+            ],
+            [
+              27100,
+              2721
+            ]
+          ],
+          "rates": [
+            0.40606060606060607,
+            0.3129459734964322,
+            0.23228346456692914,
+            0.1004059040590406
+          ],
+          "ab_minus_a_only": 0.09311463256417385,
+          "ab_minus_b_only": 0.17377714149367693,
+          "additive_contrast": -0.03876292794371469
+        },
+        "95": {
+          "groups": [
+            [
+              825,
+              225
+            ],
+            [
+              3924,
+              814
+            ],
+            [
+              762,
+              110
+            ],
+            [
+              27100,
+              1208
+            ]
+          ],
+          "rates": [
+            0.2727272727272727,
+            0.2074413863404689,
+            0.14435695538057744,
+            0.04457564575645757
+          ],
+          "ab_minus_a_only": 0.0652858863868038,
+          "ab_minus_b_only": 0.12837031734669527,
+          "additive_contrast": -0.034495423237316074
+        },
+        "99": {
+          "groups": [
+            [
+              825,
+              79
+            ],
+            [
+              3924,
+              241
+            ],
+            [
+              762,
+              33
+            ],
+            [
+              27100,
+              153
+            ]
+          ],
+          "rates": [
+            0.09575757575757576,
+            0.06141692150866463,
+            0.04330708661417323,
+            0.005645756457564576
+          ],
+          "ab_minus_a_only": 0.03434065424891113,
+          "ab_minus_b_only": 0.052450489143402536,
+          "additive_contrast": -0.003320675907697519
+        }
+      },
+      "adjusted": {
+        "basic": {
+          "ab_vs_a_only": {
+            "raw_counts": [
+              [
+                825,
+                225
+              ],
+              [
+                3924,
+                814
+              ]
+            ],
+            "complete_counts": [
+              818,
+              3895
+            ],
+            "overlap_counts": [
+              703,
+              2637
+            ],
+            "overlap_strata": 49,
+            "all_strata": 136,
+            "matched_weight_per_group": 703,
+            "geographic_clusters": 237,
+            "weighted_rates": [
+              0.26884779516358465,
+              0.2124773269141448
+            ],
+            "contrast": 0.05637046824943984,
+            "cluster_ci": [
+              0.013710536145158065,
+              0.10109627134687824
+            ],
+            "bootstrap_valid": 1000
+          },
+          "ab_vs_b_only": {
+            "raw_counts": [
+              [
+                825,
+                225
+              ],
+              [
+                762,
+                110
+              ]
+            ],
+            "complete_counts": [
+              818,
+              744
+            ],
+            "overlap_counts": [
+              609,
+              530
+            ],
+            "overlap_strata": 35,
+            "all_strata": 125,
+            "matched_weight_per_group": 408,
+            "geographic_clusters": 226,
+            "weighted_rates": [
+              0.24522177989414146,
+              0.18209893528012905
+            ],
+            "contrast": 0.06312284461401241,
+            "cluster_ci": [
+              0.012499904854939802,
+              0.11847502701571186
+            ],
+            "bootstrap_valid": 1000
+          },
+          "four_group_additive": {
+            "raw_counts": [
+              [
+                825,
+                225
+              ],
+              [
+                3924,
+                814
+              ],
+              [
+                762,
+                110
+              ],
+              [
+                27100,
+                1208
+              ]
+            ],
+            "complete_counts": [
+              818,
+              3895,
+              744,
+              26823
+            ],
+            "overlap_counts": [
+              609,
+              2123,
+              530,
+              8899
+            ],
+            "overlap_strata": 35,
+            "all_strata": 136,
+            "matched_weight_per_group": 408,
+            "geographic_clusters": 257,
+            "weighted_rates": [
+              0.24522177989414146,
+              0.2016792989818116,
+              0.18209893528012905,
+              0.0785959102980849
+            ],
+            "contrast": -0.05996054406971431,
+            "cluster_ci": [
+              -0.11805416473805667,
+              -0.0017718013889830805
+            ],
+            "bootstrap_valid": 1000
+          }
+        },
+        "extended": {
+          "ab_vs_a_only": {
+            "raw_counts": [
+              [
+                825,
+                225
+              ],
+              [
+                3924,
+                814
+              ]
+            ],
+            "complete_counts": [
+              815,
+              3878
+            ],
+            "overlap_counts": [
+              676,
+              2342
+            ],
+            "overlap_strata": 46,
+            "all_strata": 233,
+            "matched_weight_per_group": 676,
+            "geographic_clusters": 237,
+            "weighted_rates": [
+              0.27218934911242604,
+              0.21398579889699612
+            ],
+            "contrast": 0.05820355021542992,
+            "cluster_ci": [
+              0.014377633878648469,
+              0.1007479246772488
+            ],
+            "bootstrap_valid": 1000
+          },
+          "ab_vs_b_only": {
+            "raw_counts": [
+              [
+                825,
+                225
+              ],
+              [
+                762,
+                110
+              ]
+            ],
+            "complete_counts": [
+              815,
+              744
+            ],
+            "overlap_counts": [
+              588,
+              505
+            ],
+            "overlap_strata": 33,
+            "all_strata": 164,
+            "matched_weight_per_group": 389,
+            "geographic_clusters": 226,
+            "weighted_rates": [
+              0.24193425972686516,
+              0.18862027936045173
+            ],
+            "contrast": 0.05331398036641344,
+            "cluster_ci": [
+              0.006920372612026187,
+              0.1087407437245727
+            ],
+            "bootstrap_valid": 1000
+          },
+          "four_group_additive": {
+            "raw_counts": [
+              [
+                825,
+                225
+              ],
+              [
+                3924,
+                814
+              ],
+              [
+                762,
+                110
+              ],
+              [
+                27100,
+                1208
+              ]
+            ],
+            "complete_counts": [
+              815,
+              3878,
+              744,
+              26735
+            ],
+            "overlap_counts": [
+              588,
+              1865,
+              505,
+              4651
+            ],
+            "overlap_strata": 33,
+            "all_strata": 369,
+            "matched_weight_per_group": 389,
+            "geographic_clusters": 257,
+            "weighted_rates": [
+              0.24193425972686516,
+              0.20150487292896332,
+              0.18862027936045173,
+              0.09731049073857827
+            ],
+            "contrast": -0.05088040182397162,
+            "cluster_ci": [
+              -0.10719974451737985,
+              0.007652446822536873
+            ],
+            "bootstrap_valid": 1000
+          }
+        }
+      }
+    },
+    {
+      "a": "건물규모:저층(1~2)",
+      "b": "장소중:공장시설",
+      "threshold_sensitivity": {
+        "90": {
+          "groups": [
+            [
+              3128,
+              1016
+            ],
+            [
+              13659,
+              2566
+            ],
+            [
+              954,
+              231
+            ],
+            [
+              18736,
+              1309
+            ]
+          ],
+          "rates": [
+            0.3248081841432225,
+            0.1878614832711033,
+            0.24213836477987422,
+            0.06986549957301452
+          ],
+          "ab_minus_a_only": 0.1369467008721192,
+          "ab_minus_b_only": 0.08266981936334827,
+          "additive_contrast": -0.035326164334740506
+        },
+        "95": {
+          "groups": [
+            [
+              3128,
+              704
+            ],
+            [
+              13659,
+              1239
+            ],
+            [
+              954,
+              153
+            ],
+            [
+              18736,
+              557
+            ]
+          ],
+          "rates": [
+            0.22506393861892582,
+            0.09070942235888425,
+            0.16037735849056603,
+            0.029728864218616567
+          ],
+          "ab_minus_a_only": 0.13435451626004158,
+          "ab_minus_b_only": 0.06468658012835979,
+          "additive_contrast": 0.0037060219880921154
+        },
+        "99": {
+          "groups": [
+            [
+              3128,
+              251
+            ],
+            [
+              13659,
+              173
+            ],
+            [
+              954,
+              67
+            ],
+            [
+              18736,
+              46
+            ]
+          ],
+          "rates": [
+            0.08024296675191815,
+            0.012665641701442272,
+            0.07023060796645703,
+            0.0024551665243381727
+          ],
+          "ab_minus_a_only": 0.06757732505047588,
+          "ab_minus_b_only": 0.010012358785461126,
+          "additive_contrast": -0.0001981163916429723
+        }
+      },
+      "adjusted": {
+        "basic": {
+          "ab_vs_a_only": {
+            "raw_counts": [
+              [
+                3128,
+                704
+              ],
+              [
+                13659,
+                1239
+              ]
+            ],
+            "complete_counts": [
+              3092,
+              13470
+            ],
+            "overlap_counts": [
+              2876,
+              8869
+            ],
+            "overlap_strata": 80,
+            "all_strata": 136,
+            "matched_weight_per_group": 1996,
+            "geographic_clusters": 255,
+            "weighted_rates": [
+              0.23121341493671754,
+              0.14565583497370088
+            ],
+            "contrast": 0.08555757996301666,
+            "cluster_ci": [
+              0.058241532452840576,
+              0.11448334532779458
+            ],
+            "bootstrap_valid": 1000
+          },
+          "ab_vs_b_only": {
+            "raw_counts": [
+              [
+                3128,
+                704
+              ],
+              [
+                954,
+                153
+              ]
+            ],
+            "complete_counts": [
+              3092,
+              947
+            ],
+            "overlap_counts": [
+              1760,
+              794
+            ],
+            "overlap_strata": 34,
+            "all_strata": 123,
+            "matched_weight_per_group": 615,
+            "geographic_clusters": 223,
+            "weighted_rates": [
+              0.18688514146929125,
+              0.17535682646893933
+            ],
+            "contrast": 0.011528315000351924,
+            "cluster_ci": [
+              -0.03350594265244311,
+              0.05996126970397903
+            ],
+            "bootstrap_valid": 1000
+          },
+          "four_group_additive": {
+            "raw_counts": [
+              [
+                3128,
+                704
+              ],
+              [
+                13659,
+                1239
+              ],
+              [
+                954,
+                153
+              ],
+              [
+                18736,
+                557
+              ]
+            ],
+            "complete_counts": [
+              3092,
+              13470,
+              947,
+              18588
+            ],
+            "overlap_counts": [
+              1635,
+              1374,
+              717,
+              9082
+            ],
+            "overlap_strata": 29,
+            "all_strata": 136,
+            "matched_weight_per_group": 367,
+            "geographic_clusters": 257,
+            "weighted_rates": [
+              0.19114435315999717,
+              0.12197653973445395,
+              0.1553755406127495,
+              0.03429893765957698
+            ],
+            "contrast": -0.0519087895276293,
+            "cluster_ci": [
+              -0.11168746542079341,
+              0.008077704852203136
+            ],
+            "bootstrap_valid": 1000
+          }
+        },
+        "extended": {
+          "ab_vs_a_only": {
+            "raw_counts": [
+              [
+                3128,
+                704
+              ],
+              [
+                13659,
+                1239
+              ]
+            ],
+            "complete_counts": [
+              2862,
+              10223
+            ],
+            "overlap_counts": [
+              2127,
+              2993
+            ],
+            "overlap_strata": 101,
+            "all_strata": 532,
+            "matched_weight_per_group": 1430,
+            "geographic_clusters": 255,
+            "weighted_rates": [
+              0.22818620476174276,
+              0.18679218746424686
+            ],
+            "contrast": 0.041394017297495894,
+            "cluster_ci": [
+              0.012801535371147315,
+              0.07285735887469923
+            ],
+            "bootstrap_valid": 1000
+          },
+          "ab_vs_b_only": {
+            "raw_counts": [
+              [
+                3128,
+                704
+              ],
+              [
+                954,
+                153
+              ]
+            ],
+            "complete_counts": [
+              2862,
+              902
+            ],
+            "overlap_counts": [
+              1168,
+              663
+            ],
+            "overlap_strata": 42,
+            "all_strata": 298,
+            "matched_weight_per_group": 494,
+            "geographic_clusters": 220,
+            "weighted_rates": [
+              0.1859098741485301,
+              0.18701069842946272
+            ],
+            "contrast": -0.0011008242809326108,
+            "cluster_ci": [
+              -0.0554086458055962,
+              0.04022478149882417
+            ],
+            "bootstrap_valid": 1000
+          },
+          "four_group_additive": {
+            "raw_counts": [
+              [
+                3128,
+                704
+              ],
+              [
+                13659,
+                1239
+              ],
+              [
+                954,
+                153
+              ],
+              [
+                18736,
+                557
+              ]
+            ],
+            "complete_counts": [
+              2862,
+              10223,
+              902,
+              18185
+            ],
+            "overlap_counts": [
+              745,
+              435,
+              469,
+              6289
+            ],
+            "overlap_strata": 22,
+            "all_strata": 551,
+            "matched_weight_per_group": 224,
+            "geographic_clusters": 257,
+            "weighted_rates": [
+              0.16059015879154032,
+              0.10335912741532917,
+              0.14153305881699307,
+              0.03920062876244133
+            ],
+            "contrast": -0.0451013986783406,
+            "cluster_ci": [
+              -0.12197375629659751,
+              0.023563430190281096
+            ],
+            "bootstrap_valid": 1000
+          }
+        }
+      }
+    }
+  ]
+}

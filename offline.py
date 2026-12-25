@@ -1,6 +1,6 @@
 """Bundle a self-contained offline viewer. Local geometry is opt-in only."""
 import sys,json
-from agent import ROOT,read,PROFILES,evidence,TOOLS
+from agent import ROOT,read,PROFILES,evidence,TOOLS,ROUTING
 from server import demo,details
 
 def build(local=False):
@@ -13,7 +13,7 @@ def build(local=False):
         for t,data in row.items():
             data['answers']={k:evidence(attrs,t,k) for k in TOOLS}
         catalog['|'.join(map(str,attrs))]=row
-    data={'catalog':catalog,'demo':demo(),'evaluation':read('evaluation.json')}
+    data={'catalog':catalog,'demo':demo(),'evaluation':read('evaluation.json'),'routing':ROUTING}
     if local:data['local']=read('local-map.json')
     html=(ROOT/'index.html').read_text(encoding='utf8')
     html=html.replace('<link rel="stylesheet" href="/style.css">','<style>'+(ROOT/'style.css').read_text(encoding='utf8')+'</style>')

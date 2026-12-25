@@ -8,7 +8,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe verify_all.py
 ```
 
-44개 자동 테스트(분석·서비스·검색·통합 37개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
+62개 자동 테스트(분석·선택·민감도·알고리즘·서비스·Agent 등 55개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
 
 Linux/macOS에서는 다음처럼 가상환경을 활성화한 뒤 같은 명령을 사용할 수 있다. macOS 자체는 직접 검증하지 않았다.
 
@@ -110,3 +110,11 @@ python verify_live.py --query "조치원역" --solar
 4. Solar 사용 선택 후 같은 공개 질문: 모드가 `Solar · 근거 선택`인지 확인한다. 호출에 실패한 로컬 답변과 구분한다.
 
 Node.js가 이미 설치된 경우 `node test_ui.js`로 오프라인 및 실지도 화면의 DOM 계약(지도 선택, 피해 모드, 기상 단위, 결측, 근거 요청 경로)을 모의 응답과 함께 검사할 수 있다. 이 검사는 실제 브라우저 렌더링 또는 인증키 검증과 구분한다.
+
+## 재산피해 모델 선택 재검증
+
+원천 자료와 고정 의존성을 준비하고 `python evaluate_selection.py`, `python -m unittest -v test_selection`을 실행한다. 2023년 개발 검증과 2024~2025년 회고적 평가 결과를 selection-evaluation.json에 저장하며 현재 지도 모델이나 결과를 변경하지 않는다. [실험 설계와 채택 판단](model-selection.md)을 참조한다.
+
+## 교란 민감도 및 실제 데이터 알고리즘 비용 비교
+
+원천 자료를 준비한 후 `python evaluate_robustness.py`, `python -m unittest -v test_robustness`, `python benchmark_deployment.py`, `python -m unittest -v test_deployment_benchmark`를 실행한다. 계산 시간은 환경에 따라 달라지므로 동일 결과 여부와 7회 중앙값 등 측정 조건을 확인한다. [민감도](robustness.md) · [배포 비용](deployment-benchmark.md).

@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 from html import escape
+from robustness_notes import note_for
 root=Path(__file__).resolve().parent
 d=json.loads((root/'results.json').read_text(encoding='utf8'))
 html="""<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,6 +25,8 @@ for t,title in [('prop','대형 재산피해 · 3,549만 2천 원 이상'),('cas
         html+='<table><tr><th>기간</th><th>두 조건</th><th>첫째만</th><th>둘째만</th></tr>'
         for k,label in [('train','2020–23'),('test','2024–25'),('2024','2024'),('2025','2025')]:
             html+='<tr><td>'+label+'</td>'+''.join(f'<td>{h/n:.2%}<span>{h:,} / {n:,}</span></td>' if n else '<td>—</td>' for n,h in r[k]['groups'])+'</tr>'
-        html+=f'</table><small>두 비교 중 큰 p값　학습 {r["train"]["p"]:.3g} · 평가 {r["test"]["p"]:.3g}</small></details>'
+        html+=f'</table><small>두 비교 중 큰 p값　학습 {r["train"]["p"]:.3g} · 평가 {r["test"]["p"]:.3g}</small>'
+        if t=='prop' and (note:=note_for(r['a'],r['b'])):html+='<p><small>'+escape(note)+'</small></p>'
+        html+='</details>'
 html+=f"""<footer>조건별 최소 지지도 0.5%를 조합에 적용했습니다. 각 기간에 두 단측 Fisher 검정 중 큰 p값이 {d['alpha']:.6g} 미만이어야 통과합니다. 양 연도 방향 유지는 통합 평가를 통과하고 두 해 각각에서 두 비교군보다 비율이 높았다는 뜻입니다. 각 연도별 유의성을 뜻하지 않습니다. 분류를 확인할 수 없는 사례는 해당 비교에서 제외했습니다. 이미 검토한 연도의 회고적 분석으로 인과관계나 상호작용을 입증하지 않습니다.</footer></html>"""
 (root/'patterns.html').write_text(html,encoding='utf8')

@@ -17,6 +17,13 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  assert.equal(a.$('map').children.length,48);assert(a.$('building-panel').hidden);assert(!a.$('sample-tools').hidden);assert.equal(a.$('demo-streets').visibility,'visible');assert(a.$('map-count').textContent.startsWith('48동 · 산정 '));a.$('next').click();assert(!a.$('building-panel').hidden);assert.equal(a.$('selection-position').textContent,'2 / 48');a.$('previous').click();assert.equal(a.$('selection-position').textContent,'1 / 48');assert.equal(a.$('rank').textContent,'재산피해 94.0백분위');a.$('analysis-close').click();assert(a.$('building-panel').hidden);a.$('sample-q').value='공장시설';a.$('sample-search').onsubmit(event);assert(a.$('sample-results').children.length>0);a.$('sample-results').children[0].click();assert(!a.$('building-panel').hidden);a.$('cas').click();assert.equal(a.$('rank').textContent,'인명피해 51.8백분위');
  a.$('q').value='순위 근거';await a.$('chat').onsubmit(event);assert(a.$('answer').children.some(x=>x.textContent.includes('51.8백분위')));
  a.$('wall').value='';await a.$('custom').onsubmit(event);assert.equal(a.$('rank').textContent,'산정 보류');assert(a.$('live-tools').hidden);assert(!a.$('offline-status').hidden);assert(a.$('scope-note').textContent.includes('탐색용'));
+ // Run the same fixed question matrix through the embedded offline dispatcher.
+ const matrix=JSON.parse(fs.readFileSync('agent-results.json','utf8'));
+ for(const row of matrix.rows){
+  const out=await vm.runInContext('api("/ask",'+JSON.stringify({source:'custom',attrs:row.attrs,target:row.target,question:row.question})+')',a.context);
+  assert.equal(JSON.stringify([...out.tools].sort()),JSON.stringify([...row.expected].sort()),row.question);
+  assert.equal(out.mode,row.expected_mode==='로컬 규칙'?'오프라인 규칙':row.expected_mode,row.question);
+ }
  const values=attrs=>snapshot.catalog[[attrs[0],attrs[1],attrs[2]<=2?1:attrs[2]<=5?3:6].join('|')]||{prop:{reason:'산정 보류'},cas:{reason:'산정 보류'}};
  const called=[];const get=(path,opts)=>{called.push([path,opts?.method]);let body=opts?.body?JSON.parse(opts.body):{};let out;
   if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation};

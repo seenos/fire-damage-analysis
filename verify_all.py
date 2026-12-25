@@ -6,7 +6,7 @@ from http.server import ThreadingHTTPServer
 ROOT=Path(__file__).resolve().parent
 
 def main():
-    for argv in ([sys.executable,'-m','unittest','-v','test_analysis','test_service','test_lsh_service','test_integration'],[sys.executable,'baseline/verify.py','-v']):subprocess.run(argv,cwd=ROOT,check=True)
+    for argv in ([sys.executable,'-m','unittest','-v','test_analysis','test_service','test_lsh_service','test_integration','test_agent','test_selection','test_robustness','test_deployment_benchmark'],[sys.executable,'baseline/verify.py','-v']):subprocess.run(argv,cwd=ROOT,check=True)
     import server
     # Force offline even on machines with keys. .env is not changed.
     with patch.dict(os.environ,{'UPSTAGE_API_KEY':'','VWORLD_API_KEY':'','DATA_GO_KR_API_KEY':'','BLDG_HUB_API_KEY':''}):

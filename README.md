@@ -3,7 +3,7 @@
 **오석일조 · 2026년 2학기 빅데이터개론 01팀**  
 [최초 제출본](https://github.com/minkipper/apriori-solar-fire-mining/tree/fd54d22/final)을 바탕으로 분석 방법과 검증 절차를 개선한 개인 저장소입니다.
 
-[변경 사항](CHANGES.md) · [실험 결과](docs/experiments.md) · [재현 방법](docs/reproduction.md) · [전체 결과 JSON](results.json) · [최종 검토](docs/final-review.md)
+[변경 사항](CHANGES.md) · [실험 결과](docs/experiments.md) · [재현 방법](docs/reproduction.md) · [전체 결과 JSON](results.json) · [최종 검토](docs/final-review.md) · [모델 선택 재검증](docs/model-selection.md) · [교란 민감도](docs/robustness.md) · [알고리즘 배포 검증](docs/deployment-benchmark.md)
 
 **[오프라인 지도 다운로드](https://github.com/seenos/fire-damage-analysis/raw/refs/heads/main/demo.html)** · [지도 적용 실험](docs/service.md) · [Solar Agent](docs/agent.md)
 
@@ -26,7 +26,7 @@
 | 질문 | 확인한 결과 |
 |---|---|
 | 두 조건을 함께 보면 각 조건만 볼 때 놓치는 차이가 보이는가? | 학습 기간의 72개 후보 중 재산피해 4쌍, 인명피해 1쌍이 두 비교군을 모두 웃돌며 보정 기준을 통과했습니다. |
-| 그 차이가 이후에도 유지되는가? | 재산피해 4쌍은 모두 다시 통과했습니다. 인명피해 1쌍은 같은 방향이었으나 보정 기준을 통과하지 못했습니다. |
+| 그 차이가 이후에도 유지되는가? | 재산피해 4쌍은 단순 비교에서 다시 통과했습니다. 연면적·시도·연도·건물 특성에 따라 층화한 추가 비교에서 저층×공장시설의 공장시설 단독 대비 차이가 사라졌습니다. 인명피해 1쌍은 같은 방향이었으나 보정 기준을 통과하지 못했습니다. |
 | 여러 단일 특성을 이미 사용하는 모델에도 조합이 도움이 되는가? | 건물 특성만 사용한 재산피해 Logistic Regression의 AUC가 0.7415에서 0.7495로 올랐습니다. 인명피해에서는 명확한 개선을 확인하지 못했습니다. |
 | PCY가 계산 시간을 줄였는가? | 16개 설정에서 전수 집계와 결과가 일치했습니다. 대표 설정에서는 후보가 줄었지만 전수 집계가 더 빨랐습니다. |
 | LSH는 유사 패턴을 얼마나 보존했는가? | 기존 상황 특성 인덱스의 고유 패턴 100개 질의에서 10밴드 × 4행 Recall@5는 99.0%, 후보 감소율은 97.56%였습니다. 새 배포 검색은 별도 검증했습니다. |
@@ -54,7 +54,7 @@ python -m pip install -r baseline/requirements.txt
 python verify_all.py
 ```
 
-PowerShell의 활성화가 제한되면 [재현 안내](docs/reproduction.md)의 실행 파일 직접 호출 방식을 사용하세요. Python 3.11(Windows), 3.12(Linux) 실행 환경에서 확인했습니다. 위 명령은 키 없이 44개 자동 테스트와 실제 로컬 HTTP 경로를 검증합니다. Node.js가 있으면 `node test_ui.js`로 화면 상태·요청 경로의 모의 DOM 테스트도 실행할 수 있습니다. 원천 데이터부터 재생성하는 테스트와 외부 API 검증은 별도입니다. 원천 데이터 다운로드부터 전체 분석을 다시 실행하는 절차는 [재현 안내](docs/reproduction.md)에 있습니다.
+PowerShell의 활성화가 제한되면 [재현 안내](docs/reproduction.md)의 실행 파일 직접 호출 방식을 사용하세요. Python 3.11(Windows), 3.12(Linux) 실행 환경에서 확인했습니다. 위 명령은 키 없이 62개 자동 테스트와 실제 로컬 HTTP 경로를 검증합니다. Node.js가 있으면 `node test_ui.js`로 화면 상태·요청 경로의 모의 DOM 테스트도 실행할 수 있습니다. 원천 데이터부터 재생성하는 테스트와 외부 API 검증은 별도입니다. 원천 데이터 다운로드부터 전체 분석을 다시 실행하는 절차는 [재현 안내](docs/reproduction.md)에 있습니다.
 
 ## 서비스와 연구의 범위
 

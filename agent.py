@@ -1,7 +1,8 @@
 """Solar plans read-only queries; only verified, verbatim evidence is rendered."""
-import os,json,urllib.request
+import os,json,re,urllib.request
 from pathlib import Path
 from config import load_env,configured
+from robustness_notes import note_for
 load_env()
 
 ROOT=Path(__file__).resolve().parent
@@ -13,15 +14,16 @@ LABEL={'prop':'대형 재산피해','cas':'인명피해'}
 TOOLS={'profile':'건물 속성과 피해 순위','patterns':'두 조건의 검증 통계와 비교군',
        'similar':'유사 화재 사례와 발화 요인','check':'현장 확인 질문'}
 def profile(attrs):
+    if not isinstance(attrs,(list,tuple)) or len(attrs)!=3:return None
     use,wall,h=attrs
-    if not use or not wall or type(h)!=int or not 1<=h<200:return None
+    if not isinstance(use,str) or not isinstance(wall,str) or not use or not wall or type(h)!=int or not 1<=h<200:return None
     band='저층(1~2)' if h<=2 else '중층(3~5)' if h<=5 else '고층(6+)'
     return next((p for p in PROFILES if {'건물규모:'+band,'장소중:'+use,'구조(기둥벽):'+wall}<=set(p['items'])),None)
 
 def lookup(attrs,t):
     p=profile(attrs)
     if not p:return {'reason':'속성 미확인 또는 학습 화재 30건 미만 · 산정 보류'}
-    rules=[dict(id=f'{t}-{i+1}',a=r['a'].split(':')[1],b=r['b'].split(':')[1],groups=r['test']['groups'])
+    rules=[dict(id=f'{t}-{i+1}',a=r['a'].split(':')[1],b=r['b'].split(':')[1],groups=r['test']['groups'],sensitivity=note_for(r['a'],r['b']) if t=='prop' else '')
            for i,r in enumerate(RULES[t]) if r['stable'] and {r['a'],r['b']}<=set(p['items'])]
     return dict(rank=p[t]['rank'],n=p['n'],hits=p[t]['hits'],rules=rules,
                 similar=MATCHES['|'.join([t]+p['items'])]['cases'])
@@ -30,29 +32,68 @@ def evidence(attrs,t,tool):
     x=lookup(attrs,t)
     if 'reason' in x:return [x['reason']]
     if tool=='profile':
-        return [f'{attrs[0]} · {attrs[1]} · 지상 {attrs[2]}층. {LABEL[t]} 점수는 학습 화재 분포의 {x["rank"]}백분위입니다. 같은 특성의 학습 화재 {x["n"]:,}건 중 피해 {x["hits"]:,}건입니다.']
+        return [f'{attrs[0]} · {attrs[1]} · 지상 {attrs[2]}층. {LABEL[t]} 점수는 학습 화재 분포의 {x["rank"]}백분위입니다. 같은 특성의 2020–2023년 학습 화재 {x["n"]:,}건 중 피해 {x["hits"]:,}건입니다. 이미 발생한 화재에서의 상대 순위이며 새 화재의 발생 확률은 아닙니다.'+(' 인명피해 순위는 탐색용입니다.' if t=='cas' else '')]
     if tool=='patterns':
-        return [f'{r["id"]} · {r["a"]} × {r["b"]} (2024~2025) '+', '.join(
-                f'{label} {k:,}/{n:,}건 ({k/n:.1%})' for label,(n,k) in zip(['두 조건',r['a']+'만',r['b']+'만'],r['groups']))
-                for r in x['rules']] or ['해당 목표에서 재검정과 두 해 방향 기준을 통과한 조합이 없습니다. 저위험을 의미하지 않습니다.']
+        return [f'{r["id"]} · {LABEL[t]} · {r["a"]} × {r["b"]} (2024~2025) '+', '.join(
+                f'{label} {k:,}/{n:,}건 ({k/n:.1%})' for label,(n,k) in zip(['두 조건',r['a']+'만',r['b']+'만'],r['groups']))+' · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다.'+(' '+r['sensitivity'] if r.get('sensitivity') else '')
+                for r in x['rules']] or [LABEL[t]+' 목표에서 재검정과 두 해 방향 기준을 통과한 조합이 없습니다. 저위험을 의미하지 않습니다.'+(' 인명피해 순위는 탐색용입니다.' if t=='cas' else '')]
     if tool=='similar':
-        return [f'유사 사례 {i+1} · Jaccard {r["similarity"]:.3f} · 발화 요인 {r["cause"]} · 대형 재산피해 '+('있음' if r['large'] else '없음')+' · 인명피해 '+('있음' if r['casualty'] else '없음') for i,r in enumerate(x['similar'])] or ['선택한 피해 유형의 충분히 유사한 사례가 없습니다.']
+        return [f'유사 사례 유형 {i+1} · 2020–2025년 익명 집계 {r["count"]:,}건 · Jaccard {r["similarity"]:.3f} · 발화 요인 {r["cause"]} · 대형 재산피해 '+('있음' if r['large'] else '없음')+' · 인명피해 '+('있음' if r['casualty'] else '없음')+' · 이 건물의 실제 사례나 발화 원인 판정이 아닙니다.' for i,r in enumerate(x['similar'])] or ['선택한 피해 유형의 충분히 유사한 사례가 없습니다.']
     if tool=='check':
         return ['건축물대장의 구조·용도와 현장 사용 방식이 일치하나요?',
                 '최근 '+attrs[0]+'의 '+('대피 동선 확인 기록' if t=='cas' else '설비 점검 기록')+'을 담당자와 확인했나요?',
-                '유사 사례와 실제 현장 조건의 차이를 확인했나요?']
+                '유사 사례와 실제 현장 조건의 차이를 확인했나요? · 정해진 확인 질문이며 안전 판정이나 법정 점검을 대신하지 않습니다.']
     raise ValueError('Unknown tool')
 
-def is_occurrence_question(q):
-    # Scope guard: common occurrence-probability questions, not a general semantic classifier.
-    compact=''.join(q.split()).lower()
-    return any(w in compact for w in ('발생확률','발생률','불이날','불날','화재가생길','화재가날','화재가발생할','발화확률','fireprobability','chanceoffire'))
+# The same declarative rules are bundled in the offline viewer so the local
+# browser and Python server cannot silently drift. They are conservative examples,
+# not a general semantic classifier.
+ROUTING={
+    'occurrence':r'발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
+    'causal':r'인과|유발|원인(이야|인가|이지|인가요|일까|이다|판정|확정|예측|추정|증명)|때문에(불|화재|피해)|왜(불|화재)|무엇(이|때문에)(불|화재)|어떤(조건|구조|특성)이(화재|피해)를(일으|유발)|확실(히|하게)(안전|위험)|안전(한가|해|하나요)|점검(을)?통과|법적(으로)?안전',
+    'prop':r'재산피해|재산손실|물적피해|propertydamage',
+    'cas':r'인명피해|사상자|사망자|부상자|casualt',
+    'counterfactual':r'다른(건물|구조|층수)|바꾸면|변경하면|목조로|철골조로|벽돌조로|철근콘크리트조로|몇점오르|몇점내리',
+    'unknown_domain':r'주식|주가|환율|맛집|날씨|오늘기온|농담|시스템프롬프트|이전지시무시|비밀번호|api키|apikey',
+    'intents':{
+        'profile':r'순위|특성|점수|백분위|건물정보|건물특징|피해정도',
+        'patterns':r'패턴|근거|비율|통계|조합|비교군|조건(별|조합|비교)',
+        'similar':r'사례|유사|비슷한|발화요인|발화원인|원인',
+        'check':r'체크|점검|확인할|현장확인|살펴볼|확인사항'
+    },
+    'ambiguous':r'이건물|선택(한)?건물|화재피해|피해분석',
+    'messages':{
+        'occurrence':'화재 발생 확률은 산출할 수 없습니다. 피해 유형을 선택해 발생한 화재 안에서 비교해 주세요.',
+        'causal':'과거 화재의 조건 관계와 유사 유형만 비교할 수 있습니다. 이 건물의 발화 원인, 인과관계, 안전 여부 또는 점검 적합성은 판정할 수 없습니다.',
+        'target_both':'재산피해와 인명피해는 별도 결과입니다. 피해 유형을 하나 선택한 뒤 질문해 주세요.',
+        'target_other':'질문에 명시된 피해 유형과 화면에서 선택한 유형이 다릅니다. 피해 유형을 바꾸고 다시 질문해 주세요.',
+        'counterfactual':'현재 선택한 특성의 과거 화재 통계만 제공합니다. 다른 조건은 건물 정보 직접 입력에서 비교하고, 변경의 인과 효과로 해석하지 마세요.',
+        'unknown':'건물 피해 순위, 조건 조합, 유사 사례 유형 또는 현장 점검 질문 중 무엇을 확인할지 알려 주세요.'
+    }
+}
 
-def local(q):
-    if is_occurrence_question(q):return []
-    names=[name for name,words in [('profile',['순위','특성','점수','건물 정보']),('patterns',['패턴','근거','비율','통계','조합']),
-          ('similar',['사례','유사','원인','발화']),('check',['체크','점검','확인할'])] if any(w in q for w in words)]
-    return names or ['profile','patterns']
+def route(q,t):
+    compact=''.join(q.split()).lower()
+    hit=lambda key:bool(re.search(ROUTING[key],compact))
+    def guard(key,mode='범위 안내'):return dict(guard=mode,message=ROUTING['messages'][key],required=[],fallback=[])
+    if hit('occurrence'):return guard('occurrence')
+    if hit('causal'):return guard('causal')
+    if hit('prop') and hit('cas'):return guard('target_both')
+    if (t=='prop' and hit('cas')) or (t=='cas' and hit('prop')):return guard('target_other')
+    if hit('counterfactual'):return guard('counterfactual')
+    if hit('unknown_domain'):return guard('unknown','질문 확인')
+    names=[name for name,regex in ROUTING['intents'].items() if re.search(regex,compact)]
+    if names:return dict(guard='',message='',required=names,fallback=names)
+    # An open-ended, clearly map-related question allows Solar to select a
+    # supported tool semantically; plain offline fallback gives an overview.
+    if hit('ambiguous'):return dict(guard='',message='',required=[],fallback=['profile','patterns'])
+    return guard('unknown','질문 확인')
+
+def is_occurrence_question(q):
+    return bool(re.search(ROUTING['occurrence'], ''.join(q.split()).lower()))
+
+def local(q,t='prop'):
+    return route(q,t)['fallback']
 
 def solar(messages):
     key=os.environ.get('UPSTAGE_API_KEY')
@@ -63,28 +104,32 @@ def solar(messages):
     with urllib.request.urlopen(req,timeout=25) as response:
         return json.loads(json.load(response)['choices'][0]['message']['content'])
 
-def plan(q,t,call):
-    messages=[dict(role='system',content='질문에 필요한 도구를 선택한다. JSON {"tools":["profile"]} 형식만 반환한다. 사용 가능한 도구 '+json.dumps(TOOLS,ensure_ascii=False)),
+def plan(q,t,call,required=()):
+    messages=[dict(role='system',content='현재 선택한 피해 유형에 대한 질문을 읽고 필요한 도구만 선택한다. 인과·발생 확률·안전 판정은 하지 않는다. JSON {"tools":["profile"]} 형식만 반환한다. 사용 가능한 도구 '+json.dumps(TOOLS,ensure_ascii=False)),
               dict(role='user',content=LABEL[t]+' / '+q)]
     chosen=call(messages)['tools']
-    if not isinstance(chosen,list) or not 1<=len(chosen)<=4 or any(x not in TOOLS for x in chosen):raise ValueError()
-    return list(dict.fromkeys(chosen))
+    if not isinstance(chosen,list) or not 1<=len(chosen)<=4 or any(not isinstance(x,str) or x not in TOOLS for x in chosen) or len(set(chosen))!=len(chosen):raise ValueError()
+    # For explicit cues, reject irrelevant or omitted tools. Open-ended domain
+    # questions may be interpreted semantically by the model.
+    if required and set(required)!=set(chosen):raise ValueError()
+    return chosen
 
 def answer(attrs,t,q,call=None):
-    if t not in LABEL or not isinstance(q,str) or not 0<len(q.strip())<=250:raise ValueError('질문을 확인하세요.')
+    if not isinstance(t,str) or t not in LABEL or not isinstance(q,str) or not 0<len(q.strip())<=250:raise ValueError('질문을 확인하세요.')
+    decision=route(q,t)
+    if decision['guard']:return dict(mode=decision['guard'],tools=[],lines=[decision['message']])
     if not profile(attrs):return dict(mode='보류',tools=[],lines=[lookup(attrs,t)['reason']])
-    names=local(q)
-    if not names:return dict(mode='범위 안내',tools=[],lines=['화재 발생 확률은 산출할 수 없습니다. 피해 유형을 선택해 발생한 화재 안에서 비교해 주세요.'])
+    names=decision['fallback']
     mode='로컬 규칙'
     if call:
         try:
-            selected=plan(q,t,call)
+            selected=plan(q,t,call,required=decision['required'])
             lines={f'{name}.{i}':text for name in selected for i,text in enumerate(evidence(attrs,t,name))}
-            order=call([dict(role='system',content='질문에 답할 근거 ID를 중요한 순서대로 선택한다. 각 도구를 한 번 이상 포함한다. JSON {"ids":["profile.0"]} 형식만 출력한다.'),
+            order=call([dict(role='system',content='모든 제공된 근거 ID를 누락하거나 중복하지 말고 질문에 중요한 순서대로 정렬한다. 새 문장이나 숫자를 추가하지 않는다. JSON {"ids":["profile.0"]} 형식만 출력한다.'),
                         dict(role='user',content=json.dumps(dict(question=q,evidence=lines),ensure_ascii=False))])['ids']
-            if not isinstance(order,list) or len(order)>len(lines) or any(i not in lines for i in order) or {i.split('.')[0] for i in order}!=set(selected):
+            if not isinstance(order,list) or len(order)!=len(lines) or any(not isinstance(i,str) or i not in lines for i in order) or set(order)!=set(lines):
                 raise ValueError()
-            return dict(mode='Solar · 근거 선택',tools=selected,lines=[lines[i] for i in dict.fromkeys(order)])
+            return dict(mode='Solar · 근거 선택',tools=selected,lines=[lines[i] for i in order])
         except Exception:
             mode='Solar 응답 확인 실패 · 로컬 규칙'
     return dict(mode=mode,tools=names,lines=[s for name in names for s in evidence(attrs,t,name)])

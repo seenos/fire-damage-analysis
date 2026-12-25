@@ -11,9 +11,17 @@ async function api(path,data){
   if(path==='/custom')return getValues(data.attrs);
   const attrs=data.attrs||snapshot[data.source][data.id].attrs;
   const item=getValues(attrs)[data.target],q=data.question;
+  const R=snapshot.routing,compact=q.replace(/\s/g,'').toLowerCase();
+  const hit=k=>new RegExp(R[k]).test(compact);
+  const guard=(k,mode='범위 안내')=>({mode,tools:[],lines:[R.messages[k]]});
+  if(hit('occurrence'))return guard('occurrence');
+  if(hit('causal'))return guard('causal');
+  if(hit('prop')&&hit('cas'))return guard('target_both');
+  if((data.target==='prop'&&hit('cas'))||(data.target==='cas'&&hit('prop')))return guard('target_other');
+  if(hit('counterfactual'))return guard('counterfactual');
+  if(hit('unknown_domain'))return guard('unknown','질문 확인');
+  let tools=Object.entries(R.intents).filter(([k,r])=>new RegExp(r).test(compact)).map(([k])=>k);
+  if(!tools.length){if(hit('ambiguous'))tools=['profile','patterns'];else return guard('unknown','질문 확인');}
   if(item.reason)return {mode:'보류',tools:[],lines:[item.reason]};
-  if(/발생\s*확률|발생률|불이\s*날|불날|화재가\s*(생길|날|발생할)|발화\s*확률/i.test(q))return {mode:'범위 안내',tools:[],lines:['화재 발생 확률은 산출할 수 없습니다.']};
-  let tools=Object.entries({profile:/순위|특성|점수|건물 정보/,patterns:/패턴|근거|비율|통계|조합/,similar:/사례|유사|원인|발화/,check:/체크|점검|확인할/}).filter(([k,r])=>r.test(q)).map(([k])=>k);
-  if(!tools.length)tools=['profile','patterns'];
   return {mode:'오프라인 규칙',tools,lines:tools.flatMap(k=>item.answers[k].map(line=>line.replace(/지상 \d+층/,'지상 '+attrs[2]+'층')))};
 }

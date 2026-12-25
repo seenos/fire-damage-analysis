@@ -111,7 +111,8 @@ function render(){
       put(row,'i','').style.width=(100*h/n/max)+'%';put(row,'span',pct(h/n));
       row.title=fmt(h)+' / '+fmt(n)+'건';
     });
-    put(card,'p','2024–2025 · 두 조건 '+fmt(r.groups[0][1])+' / '+fmt(r.groups[0][0])+'건 · '+r.id,'note')
+    put(card,'p','2024–2025 · 두 조건 '+fmt(r.groups[0][1])+' / '+fmt(r.groups[0][0])+'건 · '+r.id,'note');
+    if(r.sensitivity)put(card,'p',r.sensitivity,'note')
   }
   const cases=$('cases');cases.replaceChildren();
   put(cases,'div','2020–2025년 같은 피해 유형의 익명 사례 유형 예시 · 개별 건물 사례가 아닙니다.','note');
