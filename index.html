@@ -1,23 +1,30 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>화재 피해 지도 · 오석일조</title><link rel="stylesheet" href="/style.css">
-<header><div class="brand"><span class="brand-mark" aria-hidden="true">F</span><div><b>화재 피해 분석</b><small>오석일조 · FIRE DATA LAB</small></div></div><a href="/patterns" target="_blank" rel="noopener">전체 패턴 비교 ↗</a></header>
+<header class="rail" aria-label="주 메뉴">
+<div class="rail-brand" title="오석일조 · 화재 피해 분석"><span aria-hidden="true">F</span><small>Fire Lab</small></div>
+<button id="nav-map" class="rail-button" aria-pressed="true" title="지도 탐색"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span>지도</span></button>
+<button id="nav-analysis" class="rail-button" aria-pressed="false" title="선택 건물 분석"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10zM9 20v-6h6v6"/></svg><span>분석</span></button>
+<button id="nav-custom" class="rail-button" aria-pressed="false" title="건물 조건 직접 입력"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16M8 5v6M16 13v6"/></svg><span>직접 입력</span></button>
+<button id="nav-validation" class="rail-button" aria-pressed="false" title="시간 분할 검증"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-5 4 2 4-6"/></svg><span>검증</span></button>
+<div class="rail-report"><a href="/patterns" target="_blank" rel="noopener">전체 패턴 비교 ↗</a></div>
+<div class="rail-bottom">오석일조</div></header>
 <main>
 <section class="map" aria-label="지도 탐색">
-<div class="map-heading"><div><small>01 / 건물 탐색</small><h1>어떤 건물을 살펴볼까요?</h1></div><span class="research-badge">회고적 분석</span></div>
+<div class="search-card"><div class="search-heading"><strong>화재 피해 지도</strong><span class="research-badge">연구용</span></div>
 <div id="live-tools" hidden><form id="live-search"><span class="search-icon" aria-hidden="true">⌕</span><input id="live-q" maxlength="100" required placeholder="장소 또는 주소 검색" aria-label="주소 검색"><button>검색</button></form><label>조회 유형 <select id="live-layer" aria-label="실제 건물 자료 유형"><option value="gis">GIS 분석용 건물</option><option value="spbd">도로명주소 건물 · 건축HUB 참고</option></select></label><div id="live-results" aria-live="polite"></div><p id="live-status" class="note" aria-live="polite"></p><p id="weather" class="note" aria-live="polite"></p></div>
-<p id="offline-status" class="note offline-status" hidden>가상 지도에서는 실제 주소 검색을 사용할 수 없습니다. VWorld 키를 설정하면 실제 건물 지도도 이용할 수 있습니다.</p>
-<div class="controls"><select id="source" aria-label="지도 선택"><option value="demo">가상 건물 배치도</option></select>
+<div id="sample-tools" hidden><form id="sample-search" role="search"><span class="search-icon" aria-hidden="true">⌕</span><input id="sample-q" placeholder="가상 건물 용도·구조 검색" aria-label="가상 건물 검색" maxlength="80" required><button>검색</button></form><div id="sample-results" aria-live="polite"></div></div><p id="offline-status" class="note offline-status" hidden>가상 지도 모드 · 실제 주소 검색은 VWorld 키 필요</p></div>
+<div class="controls"><select id="source" aria-label="지도 선택"><option value="demo">가상 배치도</option></select>
 <div id="switch"><button id="prop" aria-pressed="true">재산피해</button><button id="cas" aria-pressed="false">인명피해 <small>탐색용</small></button></div></div>
-<div class="map-location"><strong id="map-location">가상 건물 배치도</strong><span id="map-count">　</span></div>
+<div class="map-location"><span class="location-dot" aria-hidden="true"></span><strong id="map-location">가상 건물 배치도</strong><span id="map-count">　</span></div>
 <div class="canvas"><svg id="map-bg" viewBox="-270 -270 540 540" aria-hidden="true"><g id="demo-streets"><rect x="-285" y="-285" width="570" height="570" fill="#e7ece7"/><path d="M-248 -240V235 M-14 -240V235 M242 -240V235 M-248 -202H242 M-248 -70H242 M-248 57H242 M-248 192H242 M-248 235H242" fill="none" stroke="#d0d8d1" stroke-width="9"/><path d="M-248 -240V235 M-14 -240V235 M242 -240V235 M-248 -202H242 M-248 -70H242 M-248 57H242 M-248 192H242 M-248 235H242" fill="none" stroke="#fbfcf9" stroke-width="5"/></g></svg><svg id="map" viewBox="-270 -270 540 540" aria-label="건물 선택 지도"></svg>
-<div id="zoom"><button id="plus" aria-label="확대">+</button><button id="minus" aria-label="축소">−</button><button id="reset">전체</button></div><div id="north">↑ N</div><span id="map-source-label">가상 배치도 · 실제 위치 아님</span></div><div class="map-actions"><span id="map-hint">건물을 선택하면 분석 결과를 볼 수 있습니다.</span><a class="panel-jump" href="#building-panel">분석 보기 ↓</a><div class="selection-nav"><button type="button" id="previous" aria-label="이전 건물">‹</button><span id="selection-position">–</span><button type="button" id="next" aria-label="다음 건물">›</button></div></div>
-<div class="legend" aria-label="범례: 낮은 순위부터 높은 순위, 회색은 산정 보류"><span>낮은 순위</span><i></i><span>높은 순위</span><span><span class="unknown-swatch"></span> 산정 보류</span></div>
-<p id="coverage"></p>
-<details id="edit"><summary>건물 정보를 직접 입력해 비교</summary>
+<div id="zoom"><button id="plus" aria-label="확대">+</button><button id="minus" aria-label="축소">−</button><button id="reset">전체</button></div><div id="north" title="북쪽">↑ N</div><span id="map-source-label">가상 배치도 · 실제 위치 아님</span></div><div class="map-actions"><span id="map-hint">지도에서 건물을 선택하세요.</span><button id="panel-jump" type="button">분석 보기</button><div class="selection-nav"><button type="button" id="previous" aria-label="이전 건물">‹</button><span id="selection-position">–</span><button type="button" id="next" aria-label="다음 건물">›</button></div></div>
+<div class="map-legend"><div class="legend" aria-label="범례: 낮은 순위부터 높은 순위, 회색은 산정 보류"><span>낮은 순위</span><i></i><span>높은 순위</span><span><span class="unknown-swatch"></span> 산정 보류</span></div>
+<p id="coverage"></p></div>
+<section id="edit" class="floating-panel" aria-label="직접 입력" hidden><div class="panel-heading"><strong>건물 정보 직접 입력</strong><button id="edit-close" class="panel-close" aria-label="닫기">×</button></div><p class="note">실제 건물 정보와 별개로 가정한 조건을 분석합니다.</p>
 <form id="custom"><select id="use" aria-label="용도"><option>공장시설</option><option>창고시설</option><option>단독주택</option><option>공동주택</option><option>교육시설</option><option>판매시설</option><option>일반업무</option><option>음식점</option></select>
 <select id="wall" aria-label="구조"><option>철골조</option><option>벽돌조</option><option>목조</option><option>철근콘크리트조</option><option>샌드위치패널조</option><option value="">미확인</option></select>
-<label>층수 <input id="height" type="number" min="1" max="199" required value="2"></label><button>분석</button></form></details>
+<label>층수 <input id="height" type="number" min="1" max="199" required value="2"></label><button>분석</button></form></section>
 </section>
-<aside id="building-panel" aria-label="선택 건물 분석"><div class="panel-heading"><small>02 / 선택 건물</small><span id="target-badge" class="research-badge">재산피해 상대 순위</span></div><small id="tag"></small><h1 id="title">불러오는 중</h1><div id="attr"></div><p id="data-note" class="note"></p><button id="hub" hidden>건축HUB 표제부 확인</button>
+<aside id="building-panel" class="floating-panel" aria-label="선택 건물 분석" hidden><div class="panel-heading"><small>선택 건물</small><span id="target-badge" class="research-badge">재산피해 상대 순위</span><button id="analysis-close" class="panel-close" aria-label="분석 닫기">×</button></div><small id="tag"></small><h1 id="title">불러오는 중</h1><div id="attr"></div><p id="data-note" class="note"></p><button id="hub" hidden>건축HUB 표제부 확인</button>
 <div class="score"><strong id="rank" aria-live="polite"></strong><div id="desc"></div></div>
 <p id="scope-note" class="scope-note">화재가 발생한 사례 안에서의 상대 순위입니다. 이 건물에서 불이 날 확률은 알 수 없습니다.</p>
 <h2>어떤 조건이 겹쳤나요?</h2><div id="rules"></div>
@@ -27,5 +34,5 @@
 <form id="chat"><input id="q" placeholder="예: 비슷한 화재의 발화 요인은?" maxlength="250" required aria-label="질문"><button>확인</button></form>
 <label id="solarlabel"><input type="checkbox" id="solar" disabled> Solar 사용 <span id="status"></span></label>
 <div id="answer" aria-live="polite"></div></aside>
-<section id="validation"><small>2024–2025　/　시간 분할 검증</small><h2>점수를 계산할 수 있던 화재에서의 순위 구분 성능</h2><div id="metrics"></div><p id="explain"></p></section>
-</main><footer>소방청 화재 현황 2020–2025　·　학습 99,473건　·　평가 48,865건　·　회고적 연구용</footer><script src="/app.js"></script></html>
+<section id="validation" class="floating-panel" aria-label="시간 분할 검증" hidden><div class="panel-heading"><small>2024–2025 · 시간 분할 검증</small><button id="validation-close" class="panel-close" aria-label="검증 닫기">×</button></div><h2>점수를 계산할 수 있던 화재에서의 순위 구분 성능</h2><div id="metrics"></div><p id="explain"></p></section>
+</main><footer>소방청 화재 현황 2020–2025 · 회고적 연구용</footer><script src="/app.js"></script></html>

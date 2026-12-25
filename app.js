@@ -8,6 +8,25 @@ const pct=n=>(100*n).toFixed(2)+'%';
 let state,rows=[],target='prop',chosen=0,custom=null,version=0,source='demo';
 let view=[-270,-270,540,540],drag=null;
 let liveToken=null,liveRows=[],liveTitle='',liveEpoch=0;
+let activePanel='map';
+function showPanel(panel){
+  activePanel=panel;
+  $('building-panel').hidden=panel!=='analysis';$('edit').hidden=panel!=='custom';$('validation').hidden=panel!=='validation';
+  for(const id of ['map','analysis','custom','validation'])$('nav-'+id).setAttribute('aria-pressed',String(panel===id));
+  if(panel!=='analysis'){version++;$('answer').replaceChildren()}
+  Array.from($('map').children).forEach((p,i)=>{const selected=panel==='analysis'&&!custom&&chosen===i;p.classList.toggle('active',selected);p.setAttribute('aria-pressed',String(selected))});
+}
+for(const n of ['map','analysis','custom','validation'])$('nav-'+n).onclick=()=>{showPanel(activePanel===n?'map':n);if(activePanel==='analysis')keepSelectedVisible()};
+for(const n of ['analysis','edit','validation'])$(n+'-close').onclick=()=>showPanel('map');
+$('panel-jump').onclick=()=>{showPanel('analysis');keepSelectedVisible()};
+$('sample-search').onsubmit=e=>{
+  e.preventDefault();const q=$('sample-q').value.trim().toLowerCase(),results=$('sample-results');
+  results.replaceChildren();if(!q)return;
+  const hits=rows.map((r,i)=>({r,i})).filter(({r,i})=>[(i+1)+'동',...r.attrs].join(' ').toLowerCase().includes(q)).slice(0,10);
+  if(!hits.length){put(results,'p','현재 배치도에서 검색 결과가 없습니다.','note');return}
+  for(const {r,i} of hits){const b=put(results,'button',(i+1)+'동 · '+(r.attrs[0]||'용도 미확인')+' · '+(r.attrs[1]||'구조 미확인'));b.type='button';b.onclick=()=>{results.replaceChildren();select(i)}}
+};
+showPanel('map');
 const update=()=>{const box=view.join(' ');$('map').setAttribute('viewBox',box);$('map-bg').setAttribute('viewBox',box)};
 function zoom(f){
   const w=view[2],next=Math.min(750,Math.max(48,w*f));
@@ -50,10 +69,23 @@ function draw(){
   $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 조회 중심 500m · '+liveTitle+' · 정보 미확인 시 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
   metrics();render();
 }
-function select(i){if(!Number.isInteger(i)||i<0||i>=rows.length)return;chosen=i;custom=null;render()}
+function keepSelectedVisible(){
+  if(custom||!rows[chosen]||typeof map.getBoundingClientRect!=='function')return;
+  const points=rows[chosen].rings.flat(),mb=map.getBoundingClientRect(),pb=$('building-panel').getBoundingClientRect();
+  if(!points.length||!mb.width||!mb.height||!pb.width||!pb.height)return;
+  const cx=points.reduce((s,p)=>s+p[0],0)/points.length,cy=points.reduce((s,p)=>s+p[1],0)/points.length;
+  const scale=Math.min(mb.width/view[2],mb.height/view[3]);
+  const px=mb.left+(mb.width-view[2]*scale)/2+(cx-view[0])*scale,py=mb.top+(mb.height-view[3]*scale)/2+(cy-view[1])*scale;
+  if(px>=pb.left-30&&px<=pb.right+30&&py>=pb.top-30&&py<=pb.bottom+30){
+    if(mb.width>560)view[0]-=(Math.min(mb.right-36,pb.right+65)-px)/scale;
+    else view[1]+=(py-Math.max(mb.top+160,pb.top-48))/scale;
+    update();
+  }
+}
+function select(i){if(!Number.isInteger(i)||i<0||i>=rows.length)return;chosen=i;custom=null;showPanel('analysis');render();keepSelectedVisible()}
 function render(){
   version++;$('answer').replaceChildren();
-  Array.from(map.children).forEach((p,i)=>{const active=!custom&&chosen===i;p.classList.toggle('active',active);p.setAttribute('aria-pressed',String(active))});
+  Array.from(map.children).forEach((p,i)=>{const active=activePanel==='analysis'&&!custom&&chosen===i;p.classList.toggle('active',active);p.setAttribute('aria-pressed',String(active))});
   $('selection-position').textContent=custom?'직접 입력':rows.length?(chosen+1)+' / '+rows.length:'–';
   $('previous').disabled=$('next').disabled=!rows.length;
   $('map-hint').textContent=custom?'건물 선택으로 지도 분석에 돌아갑니다.':'건물을 선택하면 분석 결과를 볼 수 있습니다.';
@@ -106,13 +138,13 @@ async function load(){
   if(next!==$('source').value)return;
   source=next;rows=data;chosen=Math.max(0,rows.findIndex(r=>r.values.prop.rank!=null));custom=null;$('reset').click();draw()
 }
-$('source').onchange=()=>{liveEpoch++;$('live-status').textContent='';$('weather').textContent='';load().catch(err=>$('title').textContent=err.message)};
+$('source').onchange=()=>{showPanel('map');$('sample-results').replaceChildren();liveEpoch++;$('live-status').textContent='';$('weather').textContent='';load().catch(err=>$('title').textContent=err.message)};
 for(const t of ['prop','cas'])$(t).onclick=()=>{
   target=t;for(const id of ['prop','cas'])$(id).setAttribute('aria-pressed',String(t===id));draw()
 };
 $('custom').onsubmit=async e=>{
   e.preventDefault();const attrs=[$('use').value,$('wall').value,+$('height').value];
-  try{const values=await api('/custom',{attrs});custom={attrs,values};render()}catch(err){$('answer').textContent=err.message}
+  try{const values=await api('/custom',{attrs});custom={attrs,values};showPanel('analysis');render()}catch(err){$('answer').textContent=err.message}
 };
 $('chips').onclick=e=>{if(e.target.tagName==='BUTTON'){$('q').value=e.target.textContent;$('chat').requestSubmit()}};
 $('chat').onsubmit=async e=>{
@@ -129,7 +161,7 @@ $('chat').onsubmit=async e=>{
 api('/info').then(s=>{
   state=s;
   if(s.local){$('source').add(new Option('전북 건물 도형 · 로컬','local'));$('source').value='local'}
-  $('live-tools').hidden=!s.live;$('offline-status').hidden=!!s.live;
+  $('live-tools').hidden=!s.live;$('offline-status').hidden=!!s.live;$('sample-tools').hidden=!!s.live;
   $('solar').disabled=!s.solar;$('status').textContent=s.solar?'· 선택 시 질문과 분석 근거를 Upstage로 전송합니다.':'· 키 미설정, 로컬 규칙으로 답합니다.';
   return load()
 }).catch(e=>$('title').textContent=e.message);
@@ -146,7 +178,7 @@ async function loadReal(item){
   const ticket=++liveEpoch;const kind=$('live-layer').value||'gis';const params={lon:item.lon,lat:item.lat,kind};
   $('live-status').textContent='건물 도형 조회 중…';$('weather').textContent='';
   try{const r=await api('/live/map',params);if(ticket!==liveEpoch)return;
-    liveToken=r.token;liveRows=r.rows; $('live-results').replaceChildren();liveTitle=item.title+(kind==='spbd'?' · 도로명주소 참고용':' · GIS 분석용');
+    showPanel('map');liveToken=r.token;liveRows=r.rows; $('live-results').replaceChildren();liveTitle=item.title+(kind==='spbd'?' · 도로명주소 참고용':' · GIS 분석용');
     if(!Array.from($('source').options).some(o=>o.value==='live'))$('source').add(new Option('실제 VWorld 건물 도형','live'));
     $('source').value='live';await load();if(ticket!==liveEpoch)return;$('live-status').textContent=r.rows.length?'실제 건물 도형 조회 완료':'조회된 건물이 없습니다.';
     if(ticket!==liveEpoch)return;
