@@ -1,7 +1,7 @@
 // DOM-contract regression with mocked nodes/fetch; not an actual browser screenshot test.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const path=require('node:path');const root=path.resolve(__dirname,'..');
-const page=fs.readFileSync(path.join(root,'demo.html'),'utf8');const embedded=page.match(/<script>([\s\S]*?)<\/script>/)[1];
+const page=fs.readFileSync(path.join(root,'demo.html'),'utf8').replace(/\r\n/g,'\n');const embedded=page.match(/<script>([\s\S]*?)<\/script>/)[1];
 const snapshot=JSON.parse(embedded.slice('const snapshot='.length,embedded.indexOf(';\n')));
 class El{
  constructor(){this.children=[];this.options=[];this.style={};this.dataset={};this.classList={toggle(){}};this.value='';this.textContent='';this.namespaceURI='http://www.w3.org/2000/svg';this.hidden=false;this.checked=false;}
@@ -17,6 +17,10 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  const a=setup(embedded,()=>{throw Error('offline network call')});await wait();await wait();
  assert.equal(a.$('map').children.length,48);assert(a.$('building-panel').hidden);assert(!a.$('sample-tools').hidden);assert.equal(a.$('demo-streets').visibility,'visible');assert(a.$('map-count').textContent.startsWith('48동 · 산정 '));a.$('next').click();assert(!a.$('building-panel').hidden);assert.equal(a.$('selection-position').textContent,'2 / 48');a.$('previous').click();assert.equal(a.$('selection-position').textContent,'1 / 48');assert.equal(a.$('rank').textContent,'재산피해 94.0백분위');a.$('analysis-close').click();assert(a.$('building-panel').hidden);a.$('sample-q').value='공장시설';a.$('sample-search').onsubmit(event);assert(a.$('sample-results').children.length>0);a.$('sample-results').children[0].click();assert(!a.$('building-panel').hidden);a.$('cas').click();assert.equal(a.$('rank').textContent,'인명피해 51.8백분위');
  a.$('q').value='순위 근거';await a.$('chat').onsubmit(event);assert(a.$('answer').children.some(x=>x.textContent.includes('51.8백분위')));
+ for(const [question,expected] of [['신고 이력과 점수','개별 건물'],['안전 인증을 받을 수 있나요','안전 여부'],['타버릴 확률','산출할 수 없습니다']]){
+   a.$('q').value=question;await a.$('chat').onsubmit(event);
+   assert(a.$('answer').children.some(x=>x.textContent.includes(expected)));
+ }
  a.$('wall').value='';await a.$('custom').onsubmit(event);assert.equal(a.$('rank').textContent,'산정 보류');assert(a.$('live-tools').hidden);assert(!a.$('offline-status').hidden);assert(a.$('scope-note').textContent.includes('탐색용'));
  // Run the same fixed question matrix through the embedded offline dispatcher.
  const matrix=JSON.parse(fs.readFileSync(path.join(root,'results','agent-results.json'),'utf8'));

@@ -80,6 +80,6 @@ def main():
         out['targets'][t]=rules
         print(t,len(pairs),[sum(r[k] for r in rules) for k in ['selected','replicated','stable']])
         print([(r['a'],r['b'],r['test']['groups']) for r in rules if r['stable']][:4])
-    (RESULTS/'results.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf8')
+    (RESULTS/'results.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),newline='\n',encoding='utf8')
 
 if __name__=='__main__': main()

@@ -61,7 +61,7 @@ def build():
     parts.extend(extra_panels(agent))
     nav=[('patterns','복합 조건','재현성'),('ranking','모델','상위 선별'),('cost','알고리즘','속도와 정확성'),('null','무작위 대조','우연성'),('years','시간 안정성','연도 비교'),('solar','Solar Agent','실제 성능')]
     html='<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>화재 피해 분석 · 연구 검증</title><style>'+STYLE+'</style></head><body><main><div class="top"><span class="brand">FIRE LAB · 오석일조</span><span>연구 검증 / 오프라인</span></div><h1>무엇을 검증했을까?</h1><p class="intro">연구 질문과 기준, 실제 결과를 하나의 화면에서 비교합니다. 유리한 결과뿐 아니라 기준을 충족하지 못했거나 확인하지 못한 결과도 함께 남깁니다.</p><div class="scope"><strong>분석 범위</strong>　소방청 건축·구조물 화재 148,338건(2020–2025년). 이미 발생한 사건의 피해를 다룹니다. 화재 발생 확률, 인과관계, 예방 효과를 검증한 것이 아닙니다.</div><nav class="jump" aria-label="검증별 바로가기">'+''.join(f'<a href="#{key}">{e(title)}<small>{e(sub)}</small></a>' for key,title,sub in nav)+'</nav>'+''.join(parts)+'<footer>저장된 집계 결과를 바탕으로 생성한 검증 페이지입니다. 재현: python -m web.build_verification · 원천 자료와 시행 조건은 저장소의 docs/에서 확인하세요.</footer></main></body></html>'
-    (ROOT/'verification.html').write_text(html,encoding='utf8')
+    (ROOT/'verification.html').write_text(html,newline='\n',encoding='utf8')
 
 def extra_panels(agent):
     null=read('permutation-evaluation.json')
@@ -89,16 +89,20 @@ def extra_panels(agent):
         table(['학습','평가','후보','재산피해 재현/선정','인명피해 재현/선정'],year_rows)+table(['재산피해 조합','선정된 연도 수','재현된 연도 수'],names)+'<p>연도별 표본과 학습 기준이 다르므로 통과 건수의 단순 증감이 성능의 개선을 뜻하지 않는다. 이미 관찰한 데이터에 대한 확장 실험이며 전향 검증은 아니다.</p>',
         'results/stability-evaluation.json · docs/temporal-stability.md')
     peer=read('solar-peer-benchmark.json')
+    if not peer.get('dataset_match') or not peer.get('rule'):
+        raise ValueError('Check the frozen dataset and rerun web.benchmark_solar_peer before building the dashboard.')
     rule=peer['rule']['summary']
     solar=peer['solar']
-    live=solar.get('summary')
-    sol_rows=[['규칙 기반',f"{rule['passed']}/{rule['n']}",rule['scope_violations'],rule['unsupported_response'],rule['api_attempts']],['실제 Solar',f"{live['passed']}/{live['n']}" if live else '미실행',live['scope_violations'] if live else '—',live['unsupported_response'] if live else '—',live['api_attempts'] if live else '—']]
+    summary=solar.get('summary')
+    live=summary if (solar['status']=='completed' and summary and summary.get('model_success_count') and not summary.get('fallback_count')) else None
+    unavailable='실제 API 평가 미실행' if solar['status']=='not_run' else '실제 API 평가 미완료 · 성능 비교 보류'
+    sol_rows=[['규칙 기반',f"{rule['passed']}/{rule['n']}",rule['scope_violations'],rule['unsupported_response'],rule['api_attempts']],['실제 Solar',f"{live['passed']}/{live['n']}" if live else unavailable,live['scope_violations'] if live else '—',live['unsupported_response'] if live else '—',summary['api_attempts'] if summary else '—']]
     status='실제 비교 수행' if live else '실측 대기'
-    statement=f"새 기준 규칙 기반 {rule['passed']}/{rule['n']} · "+(f"Solar {live['passed']}/{live['n']}" if live else "실제 API 평가 미실행")
+    statement=f"새 기준 규칙 기반 {rule['passed']}/{rule['n']} · "+(f"Solar {live['passed']}/{live['n']}" if live else unavailable)
     solar_panel=panel('solar','06','Solar Agent',status,'pending' if not live else 'ok','규칙 기반보다 실제 Solar가 더 근거에 맞는 답변을 제공하는가?',
         '동일한 고정 질문과 정답표에서 근거 일치, 오류·보류, 응답시간·실제 사용량을 비교.',
         statement,
-        table(['방식','정답표 통과','범위 오류','근거 오류','API 시도'],sol_rows)+f'<p>기존 고정 30문항 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이다. 새로운 질문 모음은 별도 평가이며 기존 회귀와 혼합하지 않는다. 실제 API 평가가 없으면 정확도·시간·비용 우위를 주장하지 않는다.</p>',
+        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>기존 고정 30문항 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이다. 별도 20문항은 오류 분석 후 규칙 개선에 사용한 회귀 검사다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 실제 API 평가가 없으면 정확도·시간·비용 우위를 주장하지 않는다.</p>',
         'results/solar-peer-benchmark.json · docs/solar-peer-benchmark.md')
     return [null_panel,year_panel,solar_panel]
 

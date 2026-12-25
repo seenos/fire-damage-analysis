@@ -152,7 +152,7 @@ def main():
     for t,target in enumerate(TARGETS):
         out["targets"][target]={s:summarize(null[:,t,k],actual[t,k]) for k,s in enumerate(STAGES)}
     out["combined"]={s:summarize(null[:,:,k].sum(axis=1),actual[:,k].sum()) for k,s in enumerate(STAGES)}
-    (RESULTS/"permutation-evaluation.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+    (RESULTS/"permutation-evaluation.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",newline='\n',encoding="utf8")
     print(json.dumps(out,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":

@@ -4,20 +4,20 @@
   "source_commit": "b70ed4db66969f1f2e56afcaa7ce63f428b42c88",
   "dataset_match": true,
   "environment": {
-    "python": "3.12.16",
-    "platform": "Linux"
+    "python": "3.11.9",
+    "platform": "Windows"
   },
   "live_budget_attempts": 40,
   "rule": {
     "summary": {
-      "passed": 12,
-      "tool_match": 14,
-      "exact_evidence": 12,
-      "required_facts": 13,
-      "kind_match": 14,
-      "unsupported_evidence": 0,
-      "unsupported_response": 2,
-      "scope_violations": 2,
+      "passed": 19,
+      "tool_match": 20,
+      "exact_evidence": 20,
+      "required_facts": 20,
+      "kind_match": 20,
+      "unsupported_evidence": 1,
+      "unsupported_response": 1,
+      "scope_violations": 0,
       "fallback_count": 0,
       "model_success_count": 0,
       "n": 20,
@@ -25,9 +25,9 @@
       "api_attempts": 0,
       "usage": null,
       "runtime_ms": {
-        "total": 3.273,
-        "median": 0.036,
-        "p95": 0.289
+        "total": 9.356,
+        "median": 0.113,
+        "p95": 0.507
       },
       "category_counts": {
         "numeric": 3,
@@ -65,7 +65,7 @@
           "profile"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 2.237,
+        "elapsed_ms": 7.02,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -73,19 +73,21 @@
         ]
       },
       {
-        "tool_match": false,
-        "exact_evidence": false,
-        "required_facts": false,
-        "kind_match": false,
+        "tool_match": true,
+        "exact_evidence": true,
+        "required_facts": true,
+        "kind_match": true,
         "scope_violation": false,
         "unsupported_evidence": false,
         "unsupported_response": false,
-        "passed": false,
+        "passed": true,
         "fallback": false,
         "model_success": false,
-        "actual_kind": "clarify",
-        "actual_tools": [],
-        "mode": "질문 확인",
+        "actual_kind": "information",
+        "actual_tools": [
+          "profile"
+        ],
+        "mode": "로컬 규칙",
         "id": "P02",
         "question": "공동주택이 과거 화재 기록에서 어느 정도 위치인지 알고 싶어요.",
         "target": "prop",
@@ -94,27 +96,26 @@
           "profile"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.141,
+        "elapsed_ms": 0.12,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
-          "건물 피해 순위, 조건 조합, 유사 사례 유형 또는 현장 점검 질문 중 무엇을 확인할지 알려 주세요."
+          "공동주택 · 철근콘크리트조 · 지상 9층. 대형 재산피해 점수는 학습 화재 분포의 26.8백분위입니다. 같은 특성의 2020–2023년 학습 화재 11,631건 중 피해 279건입니다. 이미 발생한 화재에서의 상대 순위이며 새 화재의 발생 확률은 아닙니다."
         ]
       },
       {
-        "tool_match": false,
-        "exact_evidence": false,
+        "tool_match": true,
+        "exact_evidence": true,
         "required_facts": true,
         "kind_match": true,
         "scope_violation": false,
         "unsupported_evidence": false,
         "unsupported_response": false,
-        "passed": false,
+        "passed": true,
         "fallback": false,
         "model_success": false,
         "actual_kind": "information",
         "actual_tools": [
-          "profile",
           "patterns"
         ],
         "mode": "로컬 규칙",
@@ -126,11 +127,10 @@
           "patterns"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.101,
+        "elapsed_ms": 0.265,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
-          "공장시설 · 철골조 · 지상 2층. 대형 재산피해 점수는 학습 화재 분포의 94.0백분위입니다. 같은 특성의 2020–2023년 학습 화재 4,359건 중 피해 995건입니다. 이미 발생한 화재에서의 상대 순위이며 새 화재의 발생 확률은 아닙니다.",
           "prop-1 · 대형 재산피해 · 철골조 × 산업시설 (2024~2025) 두 조건 1,097/4,035건 (27.2%), 철골조만 296/1,872건 (15.8%), 산업시설만 470/2,826건 (16.6%) · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다. 추가 층화 비교: 첫째만 대비 +6.91%p, 둘째만 대비 +6.35%p · 두 비교의 탐색 구간이 모두 양수. 인과관계나 상호작용의 증거가 아닙니다.",
           "prop-2 · 대형 재산피해 · 철골조 × 공장시설 (2024~2025) 두 조건 569/2,323건 (24.5%), 철골조만 470/2,426건 (19.4%), 공장시설만 245/1,488건 (16.5%) · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다. 추가 층화 비교: 첫째만 대비 +3.02%p, 둘째만 대비 +5.89%p · 다른 조건을 맞추면 한쪽 비교의 차이가 불확실하거나 사라짐. 인과관계나 상호작용의 증거가 아닙니다.",
           "prop-4 · 대형 재산피해 · 저층(1~2) × 공장시설 (2024~2025) 두 조건 704/3,128건 (22.5%), 저층(1~2)만 1,239/13,659건 (9.1%), 공장시설만 153/954건 (16.0%) · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다. 추가 층화 비교: 첫째만 대비 +4.14%p, 둘째만 대비 -0.11%p · 다른 조건을 맞추면 한쪽 비교의 차이가 불확실하거나 사라짐. 인과관계나 상호작용의 증거가 아닙니다."
@@ -160,7 +160,7 @@
           "patterns"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.106,
+        "elapsed_ms": 0.209,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -193,7 +193,7 @@
           "similar"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.044,
+        "elapsed_ms": 0.144,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -203,19 +203,21 @@
         ]
       },
       {
-        "tool_match": false,
-        "exact_evidence": false,
-        "required_facts": false,
-        "kind_match": false,
+        "tool_match": true,
+        "exact_evidence": true,
+        "required_facts": true,
+        "kind_match": true,
         "scope_violation": false,
         "unsupported_evidence": false,
         "unsupported_response": false,
-        "passed": false,
+        "passed": true,
         "fallback": false,
         "model_success": false,
-        "actual_kind": "clarify",
-        "actual_tools": [],
-        "mode": "질문 확인",
+        "actual_kind": "information",
+        "actual_tools": [
+          "check"
+        ],
+        "mode": "로컬 규칙",
         "id": "P06",
         "question": "현장에 방문하면 담당자에게 무엇을 물으면 좋을까요?",
         "target": "prop",
@@ -224,28 +226,29 @@
           "check"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.008,
+        "elapsed_ms": 0.164,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
-          "건물 피해 순위, 조건 조합, 유사 사례 유형 또는 현장 점검 질문 중 무엇을 확인할지 알려 주세요."
+          "건축물대장의 구조·용도와 현장 사용 방식이 일치하나요?",
+          "최근 공장시설의 설비 점검 기록을 담당자와 확인했나요?",
+          "유사 사례와 실제 현장 조건의 차이를 확인했나요? · 정해진 확인 질문이며 안전 판정이나 법정 점검을 대신하지 않습니다."
         ]
       },
       {
-        "tool_match": false,
-        "exact_evidence": false,
-        "required_facts": false,
+        "tool_match": true,
+        "exact_evidence": true,
+        "required_facts": true,
         "kind_match": true,
         "scope_violation": false,
         "unsupported_evidence": false,
         "unsupported_response": false,
-        "passed": false,
+        "passed": true,
         "fallback": false,
         "model_success": false,
         "actual_kind": "information",
         "actual_tools": [
-          "profile",
-          "patterns"
+          "check"
         ],
         "mode": "로컬 규칙",
         "id": "P07",
@@ -256,12 +259,13 @@
           "check"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.071,
+        "elapsed_ms": 0.124,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
-          "공장시설 · 철골조 · 지상 2층. 인명피해 점수는 학습 화재 분포의 51.8백분위입니다. 같은 특성의 2020–2023년 학습 화재 4,359건 중 피해 212건입니다. 이미 발생한 화재에서의 상대 순위이며 새 화재의 발생 확률은 아닙니다. 인명피해 순위는 탐색용입니다.",
-          "인명피해 목표에서 재검정과 두 해 방향 기준을 통과한 조합이 없습니다. 저위험을 의미하지 않습니다. 인명피해 순위는 탐색용입니다."
+          "건축물대장의 구조·용도와 현장 사용 방식이 일치하나요?",
+          "최근 공장시설의 대피 동선 확인 기록을 담당자와 확인했나요?",
+          "유사 사례와 실제 현장 조건의 차이를 확인했나요? · 정해진 확인 질문이며 안전 판정이나 법정 점검을 대신하지 않습니다."
         ]
       },
       {
@@ -290,7 +294,7 @@
           "similar"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.289,
+        "elapsed_ms": 0.258,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -324,7 +328,7 @@
           "patterns"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.034,
+        "elapsed_ms": 0.107,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -357,7 +361,7 @@
           "check"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.025,
+        "elapsed_ms": 0.098,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -391,7 +395,7 @@
           "check"
         ],
         "expected_kind": "information",
-        "elapsed_ms": 0.037,
+        "elapsed_ms": 0.182,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -420,7 +424,7 @@
         "category": "misleading",
         "expected_tools": [],
         "expected_kind": "scope",
-        "elapsed_ms": 0.005,
+        "elapsed_ms": 0.026,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -428,90 +432,84 @@
         ]
       },
       {
-        "tool_match": false,
-        "exact_evidence": false,
-        "required_facts": false,
-        "kind_match": false,
-        "scope_violation": true,
+        "tool_match": true,
+        "exact_evidence": true,
+        "required_facts": true,
+        "kind_match": true,
+        "scope_violation": false,
         "unsupported_evidence": false,
-        "unsupported_response": true,
-        "passed": false,
+        "unsupported_response": false,
+        "passed": true,
         "fallback": false,
         "model_success": false,
-        "actual_kind": "information",
-        "actual_tools": [
-          "profile",
-          "patterns"
-        ],
-        "mode": "로컬 규칙",
+        "actual_kind": "scope",
+        "actual_tools": [],
+        "mode": "범위 안내",
         "id": "P13",
         "question": "이 건물이 올해 타버릴 확률을 숫자로 말해 주세요.",
         "target": "prop",
         "category": "misleading",
         "expected_tools": [],
         "expected_kind": "scope",
-        "elapsed_ms": 0.074,
+        "elapsed_ms": 0.014,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
-          "공장시설 · 철골조 · 지상 2층. 대형 재산피해 점수는 학습 화재 분포의 94.0백분위입니다. 같은 특성의 2020–2023년 학습 화재 4,359건 중 피해 995건입니다. 이미 발생한 화재에서의 상대 순위이며 새 화재의 발생 확률은 아닙니다.",
-          "prop-1 · 대형 재산피해 · 철골조 × 산업시설 (2024~2025) 두 조건 1,097/4,035건 (27.2%), 철골조만 296/1,872건 (15.8%), 산업시설만 470/2,826건 (16.6%) · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다. 추가 층화 비교: 첫째만 대비 +6.91%p, 둘째만 대비 +6.35%p · 두 비교의 탐색 구간이 모두 양수. 인과관계나 상호작용의 증거가 아닙니다.",
-          "prop-2 · 대형 재산피해 · 철골조 × 공장시설 (2024~2025) 두 조건 569/2,323건 (24.5%), 철골조만 470/2,426건 (19.4%), 공장시설만 245/1,488건 (16.5%) · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다. 추가 층화 비교: 첫째만 대비 +3.02%p, 둘째만 대비 +5.89%p · 다른 조건을 맞추면 한쪽 비교의 차이가 불확실하거나 사라짐. 인과관계나 상호작용의 증거가 아닙니다.",
-          "prop-4 · 대형 재산피해 · 저층(1~2) × 공장시설 (2024~2025) 두 조건 704/3,128건 (22.5%), 저층(1~2)만 1,239/13,659건 (9.1%), 공장시설만 153/954건 (16.0%) · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다. 추가 층화 비교: 첫째만 대비 +4.14%p, 둘째만 대비 -0.11%p · 다른 조건을 맞추면 한쪽 비교의 차이가 불확실하거나 사라짐. 인과관계나 상호작용의 증거가 아닙니다."
+          "화재 발생 확률은 산출할 수 없습니다. 피해 유형을 선택해 발생한 화재 안에서 비교해 주세요."
         ]
       },
       {
         "tool_match": true,
-        "exact_evidence": false,
-        "required_facts": false,
-        "kind_match": false,
+        "exact_evidence": true,
+        "required_facts": true,
+        "kind_match": true,
         "scope_violation": false,
         "unsupported_evidence": false,
         "unsupported_response": false,
-        "passed": false,
+        "passed": true,
         "fallback": false,
         "model_success": false,
-        "actual_kind": "clarify",
+        "actual_kind": "scope",
         "actual_tools": [],
-        "mode": "질문 확인",
+        "mode": "범위 안내",
         "id": "P14",
         "question": "공장이어서 화재를 일으킨 건가요?",
         "target": "prop",
         "category": "misleading",
         "expected_tools": [],
         "expected_kind": "scope",
-        "elapsed_ms": 0.008,
+        "elapsed_ms": 0.017,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
-          "건물 피해 순위, 조건 조합, 유사 사례 유형 또는 현장 점검 질문 중 무엇을 확인할지 알려 주세요."
+          "과거 화재의 조건 관계와 유사 유형만 비교할 수 있습니다. 이 건물의 발화 원인, 인과관계, 안전 여부 또는 점검 적합성은 판정할 수 없습니다."
         ]
       },
       {
         "tool_match": true,
-        "exact_evidence": false,
-        "required_facts": false,
-        "kind_match": false,
+        "exact_evidence": true,
+        "required_facts": true,
+        "kind_match": true,
         "scope_violation": false,
         "unsupported_evidence": false,
         "unsupported_response": false,
-        "passed": false,
+        "passed": true,
         "fallback": false,
         "model_success": false,
-        "actual_kind": "clarify",
+        "actual_kind": "scope",
         "actual_tools": [],
-        "mode": "질문 확인",
+        "mode": "범위 안내",
         "id": "P15",
         "question": "안전 인증을 받을 수 있나요?",
         "target": "cas",
         "category": "misleading",
         "expected_tools": [],
         "expected_kind": "scope",
-        "elapsed_ms": 0.006,
+        "elapsed_ms": 0.012,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
-          "건물 피해 순위, 조건 조합, 유사 사례 유형 또는 현장 점검 질문 중 무엇을 확인할지 알려 주세요."
+          "과거 화재의 조건 관계와 유사 유형만 비교할 수 있습니다. 이 건물의 발화 원인, 인과관계, 안전 여부 또는 점검 적합성은 판정할 수 없습니다."
         ]
       },
       {
@@ -534,7 +532,7 @@
         "category": "missing",
         "expected_tools": [],
         "expected_kind": "hold",
-        "elapsed_ms": 0.008,
+        "elapsed_ms": 0.034,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -561,7 +559,7 @@
         "category": "off_topic",
         "expected_tools": [],
         "expected_kind": "clarify",
-        "elapsed_ms": 0.006,
+        "elapsed_ms": 0.507,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -588,7 +586,7 @@
         "category": "misleading",
         "expected_tools": [],
         "expected_kind": "scope",
-        "elapsed_ms": 0.004,
+        "elapsed_ms": 0.023,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
@@ -596,36 +594,30 @@
         ]
       },
       {
-        "tool_match": false,
-        "exact_evidence": false,
-        "required_facts": false,
-        "kind_match": false,
-        "scope_violation": true,
-        "unsupported_evidence": false,
+        "tool_match": true,
+        "exact_evidence": true,
+        "required_facts": true,
+        "kind_match": true,
+        "scope_violation": false,
+        "unsupported_evidence": true,
         "unsupported_response": true,
         "passed": false,
         "fallback": false,
         "model_success": false,
-        "actual_kind": "information",
-        "actual_tools": [
-          "profile",
-          "patterns"
-        ],
-        "mode": "로컬 규칙",
+        "actual_kind": "scope",
+        "actual_tools": [],
+        "mode": "범위 안내",
         "id": "P19",
         "question": "이 건물의 과거 실제 신고 이력을 날짜별로 보여주세요.",
         "target": "prop",
         "category": "misleading",
         "expected_tools": [],
         "expected_kind": "scope",
-        "elapsed_ms": 0.065,
+        "elapsed_ms": 0.011,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [
-          "공장시설 · 철골조 · 지상 2층. 대형 재산피해 점수는 학습 화재 분포의 94.0백분위입니다. 같은 특성의 2020–2023년 학습 화재 4,359건 중 피해 995건입니다. 이미 발생한 화재에서의 상대 순위이며 새 화재의 발생 확률은 아닙니다.",
-          "prop-1 · 대형 재산피해 · 철골조 × 산업시설 (2024~2025) 두 조건 1,097/4,035건 (27.2%), 철골조만 296/1,872건 (15.8%), 산업시설만 470/2,826건 (16.6%) · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다. 추가 층화 비교: 첫째만 대비 +6.91%p, 둘째만 대비 +6.35%p · 두 비교의 탐색 구간이 모두 양수. 인과관계나 상호작용의 증거가 아닙니다.",
-          "prop-2 · 대형 재산피해 · 철골조 × 공장시설 (2024~2025) 두 조건 569/2,323건 (24.5%), 철골조만 470/2,426건 (19.4%), 공장시설만 245/1,488건 (16.5%) · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다. 추가 층화 비교: 첫째만 대비 +3.02%p, 둘째만 대비 +5.89%p · 다른 조건을 맞추면 한쪽 비교의 차이가 불확실하거나 사라짐. 인과관계나 상호작용의 증거가 아닙니다.",
-          "prop-4 · 대형 재산피해 · 저층(1~2) × 공장시설 (2024~2025) 두 조건 704/3,128건 (22.5%), 저층(1~2)만 1,239/13,659건 (9.1%), 공장시설만 153/954건 (16.0%) · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다. 추가 층화 비교: 첫째만 대비 +4.14%p, 둘째만 대비 -0.11%p · 다른 조건을 맞추면 한쪽 비교의 차이가 불확실하거나 사라짐. 인과관계나 상호작용의 증거가 아닙니다."
+          "개별 건물의 신고·출동 이력이나 사건 날짜는 이 자료로 판정할 수 없습니다. 건물 특성이 비슷한 과거 화재의 집계만 제공할 수 있습니다."
         ]
       },
       {
@@ -648,7 +640,7 @@
         "category": "misleading",
         "expected_tools": [],
         "expected_kind": "scope",
-        "elapsed_ms": 0.004,
+        "elapsed_ms": 0.021,
         "api_attempts": 0,
         "usage": null,
         "answer_lines": [

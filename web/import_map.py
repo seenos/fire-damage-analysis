@@ -45,7 +45,7 @@ def main(path,center):
         features.append(dict(attrs=attrs,rings=[points[a:z] for a,z in zip(ids,ids[1:])]))
     if not features:raise ValueError('No buildings in selected bounds')
     print(center,len(features),sum(all(f['attrs']) for f in features))
-    (ROOT/'local-map.json').write_text(json.dumps(features,ensure_ascii=False),encoding='utf8')
+    (ROOT/'local-map.json').write_text(json.dumps(features,ensure_ascii=False),newline='\n',encoding='utf8')
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()

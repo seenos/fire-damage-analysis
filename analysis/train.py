@@ -97,6 +97,6 @@ def main():
                 lost=float(np.maximum(0,-gains[keep])@h[mask][keep]))
         print(target,out[target]['by_use'],flush=True)
     for path,data in [('profiles.json',list(library.values())),('evaluation.json',out)]:
-        (RESULTS/path).write_text(json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False),encoding='utf8')
+        (RESULTS/path).write_text(json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False),newline='\n',encoding='utf8')
 
 if __name__=='__main__':main()

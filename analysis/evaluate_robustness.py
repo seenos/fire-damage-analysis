@@ -116,5 +116,5 @@ def main():
         output['pairs'].append({'a':a,'b':b,'threshold_sensitivity':raw,'adjusted':stages})
         print(a,b,'raw95',raw['95']['ab_minus_a_only'],raw['95']['ab_minus_b_only'],'extended',
               [(k,round(v['contrast'],4) if v['contrast'] is not None else None,v['overlap_counts'],v['cluster_ci']) for k,v in stages['extended'].items()],flush=True)
-    (RESULTS/'robustness-evaluation.json').write_text(json.dumps(output,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf8')
+    (RESULTS/'robustness-evaluation.json').write_text(json.dumps(output,ensure_ascii=False,indent=2,allow_nan=False)+'\n',newline='\n',encoding='utf8')
 if __name__=='__main__':main()

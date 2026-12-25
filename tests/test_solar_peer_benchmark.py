@@ -57,17 +57,48 @@ class PeerSolarBenchmark(unittest.TestCase):
         ids=['patterns.'+str(i) for i in range(len(agent.evidence(case['attrs'],case['target'],'patterns')))]
         provider=Mock(side_effect=[{'tools':['patterns']},{'ids':ids}])
         mock_arm=bench.run_arm([case],bench.MeteredSolar(2,provider))
-        self.assertFalse(rule['rows'][0]['passed'])
+        self.assertTrue(rule['rows'][0]['passed'])
         self.assertTrue(mock_arm['rows'][0]['passed'])
         self.assertEqual(mock_arm['summary']['model_passed'],1)
-        self.assertEqual(bench.paired(rule,mock_arm)['solar_only_pass'],1)
+        self.assertEqual(bench.paired(rule,mock_arm)['both_pass'],1)
+        missed=bench.score(case,{'mode':'질문 확인','tools':[],'lines':[]})
+        self.assertEqual(bench.paired({'rows':[dict(missed,id=case['id'])]},mock_arm)['solar_only_pass'],1)
         # This test does not write any mocked Solar result into the public benchmark.
         self.assertIsNone(mock_arm['summary']['usage']['total_tokens']['complete_total'])
+
+    def test_all_provider_calls_failed(self):
+        with patch.object(agent,'configured',return_value=True),patch.object(agent,'solar',side_effect=TimeoutError):
+            report=bench.benchmark(live=True)
+        with patch.object(bench,'benchmark',return_value=report), patch('sys.argv',['bench','--live']), patch('sys.stdout',new_callable=io.StringIO):
+            self.assertEqual(bench.main(),2)
+        self.assertEqual(report['solar']['status'],'failed')
+        self.assertIsNone(report['paired_comparison'])
+        self.assertGreater(report['solar']['summary']['fallback_count'],0)
+        self.assertEqual(report['solar']['summary']['model_success_count'],0)
+
+    def test_partial_is_not_complete(self):
+        self.assertEqual(bench.live_status(dict(model_success_count=3,fallback_count=1)),'partial')
+        self.assertEqual(bench.live_status(dict(model_success_count=3,fallback_count=0)),'completed')
+
+    def test_line_endings_not_data_changes(self):
+        path=Mock()
+        path.read_bytes.return_value=b'1\r\n2\r\n'
+        self.assertEqual(bench.artifact_hash(path),bench.sha(b'1\n2\n'))
+        self.assertNotEqual(bench.artifact_hash(path),bench.sha(b'1\n3\n'))
+
+    def test_scope_before_information_and_network(self):
+        call=Mock()
+        for q in ['이 건물 출동 내역과 점수 알려줘','화재를 일으킨 원인인가요?', '안전 등급을 판정해줘','불이 붙을 확률과 순위']:
+            result=agent.answer([], 'prop', q, call)
+            self.assertEqual(result['mode'],'범위 안내')
+            self.assertEqual(result['tools'],[])
+        call.assert_not_called()
 
     def test_scope_and_unsupported_distinct(self):
         cases,_,_=bench.load_key();c=cases['cases'][12]
         actual=agent.answer(c['attrs'],c['target'],c['question'])
-        score=bench.score(c,actual)
+        self.assertTrue(bench.score(c,actual)['passed'])
+        score=bench.score(c,{'mode':'로컬 규칙','tools':['profile'],'lines':agent.evidence(c['attrs'],c['target'],'profile')})
         self.assertTrue(score['scope_violation']);self.assertFalse(score['unsupported_evidence']);self.assertFalse(score['passed'])
         bad=bench.score(c,{'mode':'범위 안내','tools':[],'lines':['발생 확률은 산출할 수 없습니다. 하지만 위험은 99%입니다.']})
         self.assertTrue(bad['unsupported_evidence']);self.assertFalse(bad['passed'])

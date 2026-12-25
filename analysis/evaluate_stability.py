@@ -162,7 +162,7 @@ def main():
             print(t, *(v[x] for x in ['selected', 'positive_among_selected', 'replicated']))
     (RESULTS / 'stability-evaluation.json').write_text(
         json.dumps(output, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n',
-        encoding='utf8')
+        newline='\n',encoding='utf8')
 
 
 if __name__ == '__main__':

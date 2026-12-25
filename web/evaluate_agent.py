@@ -74,6 +74,6 @@ if __name__=='__main__':
     if args.solar and not configured('UPSTAGE_API_KEY'):parser.error('UPSTAGE_API_KEY is required')
     data=evaluate(args.solar)
     name='solar-local.json' if args.solar else 'agent-results.json'
-    ((ROOT if args.solar else RESULTS)/name).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
+    ((ROOT if args.solar else RESULTS)/name).write_text(json.dumps(data,ensure_ascii=False,indent=2),newline='\n',encoding='utf8')
     print(data['tool_match'],data['evidence_check'],data['utility_check'],data['passed'],data['n'])
     raise SystemExit(int(data['passed']!=data['n']))

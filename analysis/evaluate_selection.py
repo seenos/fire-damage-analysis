@@ -125,7 +125,7 @@ def main():
     winner=max(NAMES,key=lambda n:(dev['overall'][n]['top10'],dev['overall'][n]['auc'],n))
     test=stage(rows,regions,2023,final_cut)
     result={'primary':'precision among top 10% eligible already-recorded fires (ties fractionally allocated)','dev_selected':winner,'development_2023':dev,'retrospective_2024_2025':test}
-    (RESULTS/'selection-evaluation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf8')
+    (RESULTS/'selection-evaluation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+'\n',newline='\n',encoding='utf8')
     for n,x in [('2023',dev),('2024–25',test)]:
         print(n,x['info'],'selected development:',winner,'base',round(x['base_rate'],4))
         for k,v in x['overall'].items():print(k,*[round(v[m],6) for m in ('auc','average_precision','top5','top10','top20','top100')],x['bootstrap']['delta_vs_pairs_ci'][k],x['selection_change'][k]['net_hits'])

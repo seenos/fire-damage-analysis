@@ -14,6 +14,7 @@ async function api(path,data){
   const R=snapshot.routing,compact=q.replace(/\s/g,'').toLowerCase();
   const hit=k=>new RegExp(R[k]).test(compact);
   const guard=(k,mode='범위 안내')=>({mode,tools:[],lines:[R.messages[k]]});
+  if(hit('history'))return guard('history');
   if(hit('occurrence'))return guard('occurrence');
   if(hit('causal'))return guard('causal');
   if(hit('prop')&&hit('cas'))return guard('target_both');

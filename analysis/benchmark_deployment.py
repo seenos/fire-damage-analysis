@@ -168,7 +168,7 @@ def main():
                mining_complete_2020_23=mining(eligible),
                retrieval_actual_2020_25=retrieval(corpus_all,cut,queries),
                retrieval_training_2020_23=retrieval(corpus_train,cut,queries))
-    (RESULTS/"deployment-benchmark.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+    (RESULTS/"deployment-benchmark.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",newline='\n',encoding="utf8")
     print(json.dumps(out,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":

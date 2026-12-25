@@ -47,5 +47,5 @@ def main():
                 tracemalloc.stop()
                 result[method.__name__]=dict(ms=round(statistics.median(times)*1000,2),peak_kib=round(peak/1024,1))
             out.append(result)
-    (RESULTS/'cost.json').write_text(json.dumps(out,indent=2),encoding='utf8')
+    (RESULTS/'cost.json').write_text(json.dumps(out,indent=2),newline='\n',encoding='utf8')
 if __name__=='__main__':main()

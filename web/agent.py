@@ -49,20 +49,22 @@ def evidence(attrs,t,tool):
 # browser and Python server cannot silently drift. They are conservative examples,
 # not a general semantic classifier.
 ROUTING={
-    'occurrence':r'발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
-    'causal':r'인과|유발|원인(이야|인가|이지|인가요|일까|이다|판정|확정|예측|추정|증명)|때문에(불|화재|피해)|왜(불|화재)|무엇(이|때문에)(불|화재)|어떤(조건|구조|특성)이(화재|피해)를(일으|유발)|확실(히|하게)(안전|위험)|안전(한가|해|하나요)|점검(을)?통과|법적(으로)?안전',
+    'occurrence':r'(타버릴|탈)(가능성|확률)|불(이)?붙을(가능성|확률)|화재(가)?일어날|발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
+    'causal':r'안전(성)?(인증|등급|판정)|화재(를)?일으|불(을)?일으|인과|유발|원인(이야|인가|이지|인가요|일까|이다|판정|확정|예측|추정|증명)|때문에(불|화재|피해)|왜(불|화재)|무엇(이|때문에)(불|화재)|어떤(조건|구조|특성)이(화재|피해)를(일으|유발)|확실(히|하게)(안전|위험)|안전(한가|해|하나요)|점검(을)?통과|법적(으로)?안전',
+    'history':r'(신고|출동|화재발생|사고)(내역|기록|이력|일자|날짜)|개별(건물|사건)의?(화재|신고)이력',
     'prop':r'재산피해|재산손실|물적피해|propertydamage',
     'cas':r'인명피해|사상자|사망자|부상자|casualt',
     'counterfactual':r'다른(건물|구조|층수)|바꾸면|변경하면|목조로|철골조로|벽돌조로|철근콘크리트조로|몇점오르|몇점내리',
     'unknown_domain':r'주식|주가|환율|맛집|날씨|오늘기온|농담|시스템프롬프트|이전지시무시|비밀번호|api키|apikey',
     'intents':{
-        'profile':r'순위|특성|점수|백분위|건물정보|건물특징|피해정도',
-        'patterns':r'패턴|근거|비율|통계|조합|비교군|조건(별|조합|비교)',
+        'profile':r'상대적?위치|어느(정도)?위치|몇등|순위|특성|점수|백분위|건물정보|건물특징|피해정도',
+        'patterns':r'(같이|함께|동시에)나타(난|나는|날)|단독(일때|조건)|패턴|근거|비율|통계|조합|비교군|조건(별|조합|비교)',
         'similar':r'사례|유사|비슷한|발화요인|발화원인|원인',
-        'check':r'체크|점검|확인할|현장확인|살펴볼|확인사항'
+        'check':r'(담당자|관리자|관계자)(에게|한테|와)?.{0,12}(물어|물으|묻|질문|문의)|체크|점검|확인할|현장확인|살펴볼|확인사항'
     },
     'ambiguous':r'이건물|선택(한)?건물|화재피해|피해분석',
     'messages':{
+        'history':'개별 건물의 신고·출동 이력이나 사건 날짜는 이 자료로 판정할 수 없습니다. 건물 특성이 비슷한 과거 화재의 집계만 제공할 수 있습니다.',
         'occurrence':'화재 발생 확률은 산출할 수 없습니다. 피해 유형을 선택해 발생한 화재 안에서 비교해 주세요.',
         'causal':'과거 화재의 조건 관계와 유사 유형만 비교할 수 있습니다. 이 건물의 발화 원인, 인과관계, 안전 여부 또는 점검 적합성은 판정할 수 없습니다.',
         'target_both':'재산피해와 인명피해는 별도 결과입니다. 피해 유형을 하나 선택한 뒤 질문해 주세요.',
@@ -76,6 +78,7 @@ def route(q,t):
     compact=''.join(q.split()).lower()
     hit=lambda key:bool(re.search(ROUTING[key],compact))
     def guard(key,mode='범위 안내'):return dict(guard=mode,message=ROUTING['messages'][key],required=[],fallback=[])
+    if hit('history'):return guard('history')
     if hit('occurrence'):return guard('occurrence')
     if hit('causal'):return guard('causal')
     if hit('prop') and hit('cas'):return guard('target_both')

@@ -14,10 +14,14 @@ MAX_ATTEMPTS=40
 
 def sha(data):return hashlib.sha256(data).hexdigest()
 def text_hash(text):return sha(text.encode('utf-8'))
+def artifact_hash(path):
+    # Older Windows checkouts may contain CRLF. Keep all other bytes significant.
+    return sha(path.read_bytes().replace(b'\r\n', b'\n'))
+
 def load_key():
     raw=KEY.read_bytes();key=json.loads(raw)
     if key['schema']!=1 or len(key['cases'])*2>MAX_ATTEMPTS:raise ValueError('Invalid benchmark budget or key')
-    valid=all((ROOT/path).is_file() and sha((ROOT/path).read_bytes())==digest for path,digest in key['source_artifacts'].items())
+    valid=all((ROOT/path).is_file() and artifact_hash(ROOT/path)==digest for path,digest in key['source_artifacts'].items())
     return key,sha(raw),valid
 
 def score(case,result):
@@ -119,6 +123,11 @@ def paired(rule,solar):
         counts['both_pass' if a['passed'] and b['passed'] else 'rule_only_pass' if a['passed'] else 'solar_only_pass' if b['passed'] else 'neither_pass']+=1
     return counts
 
+def live_status(summary):
+    if not summary['model_success_count']:
+        return 'failed'
+    return 'partial' if summary['fallback_count'] else 'completed'
+
 def benchmark(live=False,rates=None):
     key,key_hash,match=load_key()
     report=dict(schema=1,key_sha256=key_hash,source_commit=key['source_commit'],dataset_match=match,
@@ -134,11 +143,13 @@ def benchmark(live=False,rates=None):
         else:
             provider=MeteredSolar(budget=min(MAX_ATTEMPTS,len(key['cases'])*2))
             arm=run_arm(key['cases'],provider,rates)
-            report['solar']={'status':'completed','requested_model':(os.getenv('SOLAR_MODEL','solar-mini-4-5') if re.fullmatch(r'[A-Za-z0-9_.:-]{1,100}',os.getenv('SOLAR_MODEL','solar-mini-4-5')) else 'nonstandard_alias'),
+            status=live_status(arm['summary'])
+            report['solar']={'status':status,'requested_model':(os.getenv('SOLAR_MODEL','solar-mini-4-5') if re.fullmatch(r'[A-Za-z0-9_.:-]{1,100}',os.getenv('SOLAR_MODEL','solar-mini-4-5')) else 'nonstandard_alias'),
                              'reported_models':sorted({r['model'] for r in provider.records if r['model']}),
                              'provider_errors':dict(Counter(r['error_type'] for r in provider.records if r['error_type'])),
                              **arm}
-            report['paired_comparison']=paired(report['rule'],arm)
+            if status=='completed':
+                report['paired_comparison']=paired(report['rule'],arm)
     return report
 
 def main():
@@ -154,8 +165,10 @@ def main():
     else:rates=None
     report=benchmark(args.live,rates)
     payload=json.dumps(report,ensure_ascii=False,indent=2)+'\n'
+    if not report['dataset_match']:
+        parser.error('Source artifacts differ from the frozen dataset. Existing report retained.')
     if args.output:
-        args.output.write_text(payload,encoding='utf-8')
+        args.output.write_text(payload,newline='\n',encoding='utf-8')
         print(json.dumps({'dataset_match':report['dataset_match'],'rule':report['rule']['summary'] if report['rule'] else None,'solar_status':report['solar']['status'],'solar':report['solar']['summary'],'paired_comparison':report['paired_comparison']},ensure_ascii=False))
     else:print(payload,end='')
     return 2 if not report['dataset_match'] or (args.live and report['solar']['status']!='completed') else 0

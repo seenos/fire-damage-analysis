@@ -177,7 +177,7 @@ def main():
         rows = [r for key,r in out.items() if key.startswith(target+"|")]
         print(target, "profiles:", len(rows), "cases:", sum(len(r["cases"]) for r in rows),
               "empty:", sum(not r["cases"] for r in rows), "exact fallback:", sum(r["fallback"] for r in rows))
-    (RESULTS/"matches.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf8")
+    (RESULTS/"matches.json").write_text(json.dumps(out, ensure_ascii=False), newline='\n',encoding="utf8")
 
 
 if __name__ == "__main__":

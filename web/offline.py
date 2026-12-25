@@ -30,5 +30,5 @@ def build(local=False):
     script+="\n$('verification-dialog').querySelector('iframe').src='data:text/html;charset=utf-8;base64,"+base64.b64encode(verification.encode()).decode()+"';"
     script+="\n$('verification-open').onclick=()=>$('verification-dialog').showModal();$('verification-close').onclick=()=>$('verification-dialog').close();"
     html=html.replace('<script src="/app.js"></script>','<script>'+script+'</script>')
-    (ROOT/('local-view.html' if local else 'demo.html')).write_text(html,encoding='utf8')
+    (ROOT/('local-view.html' if local else 'demo.html')).write_text(html,newline='\n',encoding='utf8')
 if __name__=='__main__':build('--local' in sys.argv)
