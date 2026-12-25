@@ -94,7 +94,7 @@ class Handler(BaseHTTPRequestHandler):
                 if self.path=='/live/search':return self.send({'items':live_map.search(data['q'])})
                 lon,lat=live_map.coord(data['lon'],data['lat'])
                 if self.path=='/live/weather':return self.send(live_map.weather(lon,lat))
-                rows=live_map.layer(lon,lat);token=live_put(rows)
+                rows=live_map.layer(lon,lat,data.get('kind','gis'));token=live_put(rows)
                 return self.send(dict(token=token,rows=[public_live(r) for r in rows]))
             if self.path=='/custom':
                 attrs=data['attrs']

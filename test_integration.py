@@ -65,6 +65,12 @@ class Integration(unittest.TestCase):
             w=live_map.weather(127,36.6);self.assertEqual(w['wind_ms'],10.4);self.assertEqual(w['temperature_c'],-3.2)
         with patch('live_map.fetch_json',return_value={'current':{'relative_humidity_2m':25}}):
             with self.assertRaises(live_map.UpstreamError):live_map.weather(127,36.6)
+    def test_separate_road_address_layer(self):
+        g={'geometry':shape(),'properties':{'bd_mgt_sn':PNU+'000001','gro_flo_co':2}}
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([g])) as mock:
+            rows=live_map.layer(127,36.6,'spbd')
+        self.assertEqual(mock.call_args.args[1]['data'],'LT_C_SPBD');self.assertEqual(rows[0]['pnu'],PNU);self.assertEqual(rows[0]['attrs'],['','',2]);self.assertFalse(rows[0]['hub_pk'])
+        result=live_map.reconcile(rows[0],[R]);self.assertEqual(result['attrs'],['','',2]);self.assertEqual(result['candidate_attrs'],A);self.assertIsNone(agent.profile(result['attrs']))
     def test_actual_routes_with_mock_upstream(self):
         with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy','DATA_GO_KR_API_KEY':'dummy'},clear=True):
             with patch('live_map.fetch_json',return_value=vw_payload([geom(attrs=False)])):

@@ -103,10 +103,11 @@ def polygons(geometry,lon,lat):
             except (TypeError,ValueError,IndexError,OverflowError):continue
     return out
 
-def layer(lon,lat):
+def layer(lon,lat,kind='gis'):
+    if kind not in ('gis','spbd'):raise ValueError('지원하지 않는 지도 레이어')
     lon,lat=coord(lon,lat); dx=250/(111320*math.cos(math.radians(lat)));dy=250/110968
     bbox=','.join(f'{v:.7f}' for v in (lon-dx,lat-dy,lon+dx,lat+dy))
-    features=[];base=vw_params()|dict(service='data',request='GetFeature',data='LT_C_BLDGINFO',geomFilter='BOX('+bbox+')',size='1000')
+    features=[];base=vw_params()|dict(service='data',request='GetFeature',data='LT_C_BLDGINFO' if kind=='gis' else 'LT_C_SPBD',geomFilter='BOX('+bbox+')',size='1000')
     for page in range(1,5):
         r=response(fetch_json(VW+'data',base|{'page':str(page)}))
         if r['status']=='NOT_FOUND':break
@@ -125,14 +126,22 @@ def layer(lon,lat):
         if not rings:continue
         # Geometry duplicates with conflicting attributes must not be silently scored.
         stable=hashlib.sha256(json.dumps(rings,ensure_ascii=False).encode()).hexdigest()[:24]
-        base=attrs(p);parcel=pnu(p);pk=text(p.get('mgmBldrgstPk') or p.get('mgm_bldrgst_pk'))
+        if kind=='spbd':
+            # Road-name building management number starts with a parcel code, not the
+            # BuildingHUB management PK. It is useful only for reference lookup.
+            sid=text(p.get('bd_mgt_sn'));parcel=pnu({'pnu':sid[:19]}) if re.fullmatch(r'\d{25}',sid) else ''
+            base=['','',floors(p.get('gro_flo_co'))];pk=''
+            note='도로명주소 건물 도형 · 표제부 필지 참고용, 점수 산정 보류'
+        else:
+            base=attrs(p);parcel=pnu(p);pk=text(p.get('mgmBldrgstPk') or p.get('mgm_bldrgst_pk'))
+            note='VWorld GIS 속성 · 미확인 값은 산정 보류'
         if stable in seen:
             row=out[seen[stable]]
             if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk:
                 row.update(attrs=['','',0],gis_attrs=['','',0],pnu='',hub_pk='',data_note='중복 건물 도형의 속성이 충돌하여 산정 보류')
             continue
         seen[stable]=len(out)
-        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,data_note='VWorld GIS 속성 · 미확인 값은 산정 보류'))
+        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,data_note=note))
     count=collections.Counter(f['pnu'] for f in out if f['pnu'])
     pk_count=collections.Counter(f['hub_pk'] for f in out if f['hub_pk'])
     for f in out:
@@ -172,7 +181,7 @@ def reconcile(feature,records):
         if len(records)==1 and feature.get('single_parcel_feature'):
             return dict(attrs=original,candidate_attrs=attrs(records[0],hub=True),note='동일 필지 표제부 후보 · 건물 ID 불일치/미확인, 점수에는 미반영')
         matched=None
-    if matched is None:return dict(attrs=original,note='건축HUB 1:1 연결 미확인 · 기존 GIS 값만 사용')
+    if matched is None:return dict(attrs=original,note=f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용')
     vals=attrs(matched,hub=True); old=original; result=[]; conflict=False
     for a,b in zip(old,vals):
         if a and b and a!=b:result.append('' if isinstance(a,str) else 0);conflict=True

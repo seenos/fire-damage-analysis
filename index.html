@@ -4,7 +4,7 @@
 <section class="map">
 <div class="controls"><select id="source" aria-label="지도 선택"><option value="demo">가상 건물 배치도</option></select>
 <div id="switch"><button id="prop" aria-pressed="true">재산피해</button><button id="cas" aria-pressed="false">인명피해</button></div></div>
-<div id="live-tools" hidden><form id="live-search"><input id="live-q" maxlength="100" required placeholder="전국 장소 또는 주소" aria-label="주소 검색"><button>검색</button></form><div id="live-results" aria-live="polite"></div><p id="live-status" class="note" aria-live="polite"></p><p id="weather" class="note" aria-live="polite"></p></div>
+<div id="live-tools" hidden><label>조회 유형 <select id="live-layer" aria-label="실제 건물 자료 유형"><option value="gis">GIS 분석용 건물</option><option value="spbd">도로명주소 건물 · 건축HUB 참고</option></select></label><form id="live-search"><input id="live-q" maxlength="100" required placeholder="전국 장소 또는 주소" aria-label="주소 검색"><button>검색</button></form><div id="live-results" aria-live="polite"></div><p id="live-status" class="note" aria-live="polite"></p><p id="weather" class="note" aria-live="polite"></p></div>
 <div class="canvas"><svg id="map" viewBox="-270 -270 540 540" aria-label="건물 선택 지도"></svg>
 <div id="zoom"><button id="plus" aria-label="확대">+</button><button id="minus" aria-label="축소">−</button><button id="reset">전체</button></div><div id="north">↑ N</div></div>
 <div class="legend"><span>낮은 순위</span><i></i><span>높은 순위</span><span>◼ 회색은 산정 보류</span></div>

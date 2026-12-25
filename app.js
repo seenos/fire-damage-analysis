@@ -132,10 +132,10 @@ $('live-search').onsubmit=async e=>{
   }catch(err){if(ticket===liveEpoch)$('live-status').textContent=err.message}
 };
 async function loadReal(item){
-  const ticket=++liveEpoch;const params={lon:item.lon,lat:item.lat};
+  const ticket=++liveEpoch;const kind=$('live-layer').value||'gis';const params={lon:item.lon,lat:item.lat,kind};
   $('live-status').textContent='건물 도형 조회 중…';$('weather').textContent='';
   try{const r=await api('/live/map',params);if(ticket!==liveEpoch)return;
-    liveToken=r.token;liveRows=r.rows;liveTitle=item.title;
+    liveToken=r.token;liveRows=r.rows;liveTitle=item.title+(kind==='spbd'?' · 도로명주소 참고용':' · GIS 분석용');
     if(!Array.from($('source').options).some(o=>o.value==='live'))$('source').add(new Option('실제 VWorld 건물 도형','live'));
     $('source').value='live';await load();$('live-status').textContent=r.rows.length?'실제 건물 도형 조회 완료':'조회된 건물이 없습니다.';
     if(ticket!==liveEpoch)return;
