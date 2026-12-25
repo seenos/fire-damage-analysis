@@ -22,6 +22,15 @@ def vw_payload(features,status='OK'):
     return {'response':{'status':status,'page':{'total':1},'result':{'featureCollection':{'features':features}}}}
 
 class Integration(unittest.TestCase):
+    def test_nonempty_unsupported_not_missing(self):
+        f=geom()
+        f['properties'].update(usability='14000',strct_cd='32')
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
+            rows=live_map.layer(127.0,36.6)
+        self.assertEqual(rows[0]['attrs'],['','',2])
+        self.assertIn('값 있음(지원 분류와 대응 불가)',rows[0]['data_note'])
+        self.assertIn('reason',agent.lookup(rows[0]['attrs'],'prop'))
+
     def test_env_precedence_and_no_execution(self):
         with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{'UPSTAGE_API_KEY':'existing'},clear=True):
             p=Path(d)/'.env';p.write_text('UPSTAGE_API_KEY=override\nVWORLD_API_KEY="dummy"\nUNRELATED=bad\nDATA_GO_KR_API_KEY=\n',encoding='utf8')

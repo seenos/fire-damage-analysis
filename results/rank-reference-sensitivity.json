@@ -1,0 +1,3964 @@
+{
+  "source_commit": "a45da95 + third peer-review corrections",
+  "data_sha256": "f17bc5dd9e1930ccd3c5507360ea3803770030a5ae27702b766b7250d11ffa56",
+  "reviewed_files_sha256": {
+    "analysis/analyze.py": "8afc373220b06eec7a93ecd0ad5940b9e19ce7309b7e80d9b011417bdd8780a9",
+    "analysis/train_supplement.py": "c614e45b4aefb1bc79e473b489dd831b101624c8d4e5597147d6665d52732868",
+    "results/profiles.json": "80321b9c1f414e6730b4e271ad80268dfd70f6291089c07669d71ee2d04a947f",
+    "results/supplement.json": "8016943c4b7cf3523f1bab334835239b0976d2775f807c5cca98372008fdc1e4"
+  },
+  "scope": "Retrospective sensitivity of displayed ranks only; models, candidate and support rules unchanged.",
+  "main": {
+    "reference_n": {
+      "all_train": 99473,
+      "all_four_encoded": 66403,
+      "four_encoded_supported_30": 66145
+    },
+    "training_profiles": 57,
+    "target": {
+      "prop": {
+        "model": "pairs",
+        "published_ranks_reproduced": 57,
+        "differences": {
+          "all_train": {
+            "max_abs_percentile_points": 0.0,
+            "worst_profile": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "max_abs_unrounded_points": 0.0,
+            "all_train_rank": 55.0,
+            "rank": 55.0,
+            "changed_displayed_rank_count": 0,
+            "changed_color_bin_count": 0
+          },
+          "all_four_encoded": {
+            "max_abs_percentile_points": 9.2,
+            "worst_profile": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "max_abs_unrounded_points": 9.25488332048667,
+            "all_train_rank": 49.8,
+            "rank": 59.0,
+            "changed_displayed_rank_count": 57,
+            "changed_color_bin_count": 7
+          },
+          "four_encoded_supported_30": {
+            "max_abs_percentile_points": 9.4,
+            "worst_profile": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "max_abs_unrounded_points": 9.412609136824287,
+            "all_train_rank": 49.8,
+            "rank": 59.2,
+            "changed_displayed_rank_count": 56,
+            "changed_color_bin_count": 7
+          }
+        },
+        "profiles": [
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "train_n": 246,
+            "ranks": {
+              "all_train": 55.0,
+              "all_four_encoded": 63.0,
+              "four_encoded_supported_30": 63.1
+            },
+            "unrounded_ranks": {
+              "all_train": 54.97572205523107,
+              "all_four_encoded": 62.98058822643555,
+              "four_encoded_supported_30": 63.14611837629451
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 252,
+            "ranks": {
+              "all_train": 77.8,
+              "all_four_encoded": 79.4,
+              "four_encoded_supported_30": 79.4
+            },
+            "unrounded_ranks": {
+              "all_train": 77.78894775466709,
+              "all_four_encoded": 79.35786033763534,
+              "four_encoded_supported_30": 79.39980346209087
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 44,
+            "ranks": {
+              "all_train": 85.4,
+              "all_four_encoded": 83.3,
+              "four_encoded_supported_30": 83.3
+            },
+            "unrounded_ranks": {
+              "all_train": 85.37794175303851,
+              "all_four_encoded": 83.29593542460432,
+              "four_encoded_supported_30": 83.27462393227
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 1094,
+            "ranks": {
+              "all_train": 6.1,
+              "all_four_encoded": 8.8,
+              "four_encoded_supported_30": 8.9
+            },
+            "unrounded_ranks": {
+              "all_train": 6.088084203753782,
+              "all_four_encoded": 8.841468005963586,
+              "four_encoded_supported_30": 8.863859702169478
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 11631,
+            "ranks": {
+              "all_train": 26.8,
+              "all_four_encoded": 31.1,
+              "four_encoded_supported_30": 31.1
+            },
+            "unrounded_ranks": {
+              "all_train": 26.84999949735104,
+              "all_four_encoded": 31.077662153818352,
+              "four_encoded_supported_30": 31.13840804293597
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 129,
+            "ranks": {
+              "all_train": 0.8,
+              "all_four_encoded": 1.0,
+              "four_encoded_supported_30": 1.0
+            },
+            "unrounded_ranks": {
+              "all_train": 0.8087621766710564,
+              "all_four_encoded": 0.9946839751216061,
+              "four_encoded_supported_30": 0.9864691208708141
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 2219,
+            "ranks": {
+              "all_train": 10.2,
+              "all_four_encoded": 13.8,
+              "four_encoded_supported_30": 13.8
+            },
+            "unrounded_ranks": {
+              "all_train": 10.165069918470339,
+              "all_four_encoded": 13.805852145234402,
+              "four_encoded_supported_30": 13.835512888351351
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 617,
+            "ranks": {
+              "all_train": 46.2,
+              "all_four_encoded": 54.8,
+              "four_encoded_supported_30": 55.0
+            },
+            "unrounded_ranks": {
+              "all_train": 46.239180481135584,
+              "all_four_encoded": 54.82207129195971,
+              "four_encoded_supported_30": 54.972409101217025
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):목조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 150,
+            "ranks": {
+              "all_train": 75.9,
+              "all_four_encoded": 77.0,
+              "four_encoded_supported_30": 77.1
+            },
+            "unrounded_ranks": {
+              "all_train": 75.93517839011591,
+              "all_four_encoded": 76.99953315362256,
+              "four_encoded_supported_30": 77.07158515382872
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):목조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 223,
+            "ranks": {
+              "all_train": 76.3,
+              "all_four_encoded": 77.6,
+              "four_encoded_supported_30": 77.7
+            },
+            "unrounded_ranks": {
+              "all_train": 76.34785318629176,
+              "all_four_encoded": 77.59513877385058,
+              "four_encoded_supported_30": 77.66951394663239
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):목조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 2923,
+            "ranks": {
+              "all_train": 72.9,
+              "all_four_encoded": 72.8,
+              "four_encoded_supported_30": 72.9
+            },
+            "unrounded_ranks": {
+              "all_train": 72.8675117871181,
+              "all_four_encoded": 72.77156152583467,
+              "four_encoded_supported_30": 72.89213092448409
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):목조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 50,
+            "ranks": {
+              "all_train": 88.6,
+              "all_four_encoded": 88.0,
+              "four_encoded_supported_30": 88.0
+            },
+            "unrounded_ranks": {
+              "all_train": 88.62505403476321,
+              "all_four_encoded": 87.96439919883137,
+              "four_encoded_supported_30": 87.95978532013002
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 130,
+            "ranks": {
+              "all_train": 90.2,
+              "all_four_encoded": 88.7,
+              "four_encoded_supported_30": 88.7
+            },
+            "unrounded_ranks": {
+              "all_train": 90.15712806490204,
+              "all_four_encoded": 88.74900230411276,
+              "four_encoded_supported_30": 88.74593695668607
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 186,
+            "ranks": {
+              "all_train": 68.6,
+              "all_four_encoded": 69.0,
+              "four_encoded_supported_30": 69.2
+            },
+            "unrounded_ranks": {
+              "all_train": 68.62867310727535,
+              "all_four_encoded": 69.04507326476214,
+              "four_encoded_supported_30": 69.2025096379167
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 665,
+            "ranks": {
+              "all_train": 34.2,
+              "all_four_encoded": 40.3,
+              "four_encoded_supported_30": 40.4
+            },
+            "unrounded_ranks": {
+              "all_train": 34.213806761633805,
+              "all_four_encoded": 40.33627998734997,
+              "four_encoded_supported_30": 40.433139315140984
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 280,
+            "ranks": {
+              "all_train": 0.1,
+              "all_four_encoded": 0.2,
+              "four_encoded_supported_30": 0.2
+            },
+            "unrounded_ranks": {
+              "all_train": 0.1407417088054045,
+              "all_four_encoded": 0.2108338478683192,
+              "four_encoded_supported_30": 0.21165620984201378
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 4975,
+            "ranks": {
+              "all_train": 49.8,
+              "all_four_encoded": 59.0,
+              "four_encoded_supported_30": 59.2
+            },
+            "unrounded_ranks": {
+              "all_train": 49.78687684095181,
+              "all_four_encoded": 59.04176016143848,
+              "four_encoded_supported_30": 59.1994859777761
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 50,
+            "ranks": {
+              "all_train": 66.7,
+              "all_four_encoded": 68.6,
+              "four_encoded_supported_30": 68.7
+            },
+            "unrounded_ranks": {
+              "all_train": 66.66029977983975,
+              "all_four_encoded": 68.57220306311461,
+              "four_encoded_supported_30": 68.73535414619397
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 133,
+            "ranks": {
+              "all_train": 78.0,
+              "all_four_encoded": 79.6,
+              "four_encoded_supported_30": 79.7
+            },
+            "unrounded_ranks": {
+              "all_train": 77.98548349803464,
+              "all_four_encoded": 79.64775687845429,
+              "four_encoded_supported_30": 79.69083075062363
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 575,
+            "ranks": {
+              "all_train": 90.5,
+              "all_four_encoded": 89.3,
+              "four_encoded_supported_30": 89.3
+            },
+            "unrounded_ranks": {
+              "all_train": 90.51149558171565,
+              "all_four_encoded": 89.27985181392405,
+              "four_encoded_supported_30": 89.27885705646685
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 967,
+            "ranks": {
+              "all_train": 81.8,
+              "all_four_encoded": 80.6,
+              "four_encoded_supported_30": 80.6
+            },
+            "unrounded_ranks": {
+              "all_train": 81.81064208378153,
+              "all_four_encoded": 80.55283646823186,
+              "four_encoded_supported_30": 80.58583415224129
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 209,
+            "ranks": {
+              "all_train": 76.1,
+              "all_four_encoded": 77.3,
+              "four_encoded_supported_30": 77.3
+            },
+            "unrounded_ranks": {
+              "all_train": 76.13070883556342,
+              "all_four_encoded": 77.26985226571088,
+              "four_encoded_supported_30": 77.34295865144757
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 907,
+            "ranks": {
+              "all_train": 77.2,
+              "all_four_encoded": 78.5,
+              "four_encoded_supported_30": 78.5
+            },
+            "unrounded_ranks": {
+              "all_train": 77.15812330984286,
+              "all_four_encoded": 78.45202776982968,
+              "four_encoded_supported_30": 78.52369793635195
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 93,
+            "ranks": {
+              "all_train": 75.7,
+              "all_four_encoded": 76.8,
+              "four_encoded_supported_30": 76.9
+            },
+            "unrounded_ranks": {
+              "all_train": 75.67128768610577,
+              "all_four_encoded": 76.8060178004006,
+              "four_encoded_supported_30": 76.88789780028725
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 104,
+            "ranks": {
+              "all_train": 88.5,
+              "all_four_encoded": 87.8,
+              "four_encoded_supported_30": 87.8
+            },
+            "unrounded_ranks": {
+              "all_train": 88.54764609492022,
+              "all_four_encoded": 87.84844058250381,
+              "four_encoded_supported_30": 87.84337440471691
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "train_n": 37,
+            "ranks": {
+              "all_train": 91.8,
+              "all_four_encoded": 90.9,
+              "four_encoded_supported_30": 91.0
+            },
+            "unrounded_ranks": {
+              "all_train": 91.79123983392478,
+              "all_four_encoded": 90.9499570802524,
+              "four_encoded_supported_30": 90.95396477435936
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 4359,
+            "ranks": {
+              "all_train": 94.0,
+              "all_four_encoded": 94.3,
+              "four_encoded_supported_30": 94.3
+            },
+            "unrounded_ranks": {
+              "all_train": 94.00088466216964,
+              "all_four_encoded": 94.26004849178501,
+              "four_encoded_supported_30": 94.27696726887899
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 1563,
+            "ranks": {
+              "all_train": 97.5,
+              "all_four_encoded": 98.7,
+              "four_encoded_supported_30": 98.8
+            },
+            "unrounded_ranks": {
+              "all_train": 97.47519427382305,
+              "all_four_encoded": 98.71918437419997,
+              "four_encoded_supported_30": 98.75349610703758
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 1135,
+            "ranks": {
+              "all_train": 74.9,
+              "all_four_encoded": 75.8,
+              "four_encoded_supported_30": 76.0
+            },
+            "unrounded_ranks": {
+              "all_train": 74.90826656479648,
+              "all_four_encoded": 75.82865231992531,
+              "four_encoded_supported_30": 75.95963413712299
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 1123,
+            "ranks": {
+              "all_train": 86.0,
+              "all_four_encoded": 84.2,
+              "four_encoded_supported_30": 84.2
+            },
+            "unrounded_ranks": {
+              "all_train": 85.96453308938104,
+              "all_four_encoded": 84.17466078339834,
+              "four_encoded_supported_30": 84.15677677829012
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 174,
+            "ranks": {
+              "all_train": 83.4,
+              "all_four_encoded": 82.8,
+              "four_encoded_supported_30": 82.8
+            },
+            "unrounded_ranks": {
+              "all_train": 83.41459491520312,
+              "all_four_encoded": 82.79595801394515,
+              "four_encoded_supported_30": 82.83770504195328
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 430,
+            "ranks": {
+              "all_train": 89.8,
+              "all_four_encoded": 88.3,
+              "four_encoded_supported_30": 88.3
+            },
+            "unrounded_ranks": {
+              "all_train": 89.81432147416886,
+              "all_four_encoded": 88.32733460837612,
+              "four_encoded_supported_30": 88.32262453700204
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "train_n": 191,
+            "ranks": {
+              "all_train": 68.3,
+              "all_four_encoded": 68.8,
+              "four_encoded_supported_30": 68.9
+            },
+            "unrounded_ranks": {
+              "all_train": 68.3225598906236,
+              "all_four_encoded": 68.7551767239432,
+              "four_encoded_supported_30": 68.91752966966513
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 1481,
+            "ranks": {
+              "all_train": 87.4,
+              "all_four_encoded": 86.1,
+              "four_encoded_supported_30": 86.1
+            },
+            "unrounded_ranks": {
+              "all_train": 87.40512500879636,
+              "all_four_encoded": 86.13692152462991,
+              "four_encoded_supported_30": 86.12517952982085
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 344,
+            "ranks": {
+              "all_train": 88.3,
+              "all_four_encoded": 87.5,
+              "four_encoded_supported_30": 87.5
+            },
+            "unrounded_ranks": {
+              "all_train": 88.32245936083159,
+              "all_four_encoded": 87.51110642591449,
+              "four_encoded_supported_30": 87.5047244689697
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 1915,
+            "ranks": {
+              "all_train": 37.1,
+              "all_four_encoded": 44.6,
+              "four_encoded_supported_30": 44.7
+            },
+            "unrounded_ranks": {
+              "all_train": 37.07588993998371,
+              "all_four_encoded": 44.55898076894116,
+              "four_encoded_supported_30": 44.672310832262454
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 426,
+            "ranks": {
+              "all_train": 1.1,
+              "all_four_encoded": 1.4,
+              "four_encoded_supported_30": 1.4
+            },
+            "unrounded_ranks": {
+              "all_train": 1.087732349481769,
+              "all_four_encoded": 1.4125867807177386,
+              "four_encoded_supported_30": 1.4060019653790914
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 2608,
+            "ranks": {
+              "all_train": 57.0,
+              "all_four_encoded": 65.1,
+              "four_encoded_supported_30": 65.3
+            },
+            "unrounded_ranks": {
+              "all_train": 57.040603982990355,
+              "all_four_encoded": 65.1295875186362,
+              "four_encoded_supported_30": 65.30349988661274
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 215,
+            "ranks": {
+              "all_train": 59.2,
+              "all_four_encoded": 67.3,
+              "four_encoded_supported_30": 67.4
+            },
+            "unrounded_ranks": {
+              "all_train": 59.20852894755361,
+              "all_four_encoded": 67.25675044802193,
+              "four_encoded_supported_30": 67.43744803084134
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 752,
+            "ranks": {
+              "all_train": 70.7,
+              "all_four_encoded": 70.0,
+              "four_encoded_supported_30": 70.1
+            },
+            "unrounded_ranks": {
+              "all_train": 70.69456033295467,
+              "all_four_encoded": 70.00135536045057,
+              "four_encoded_supported_30": 70.11414317030767
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):벽돌조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 117,
+            "ranks": {
+              "all_train": 0.7,
+              "all_four_encoded": 0.8,
+              "four_encoded_supported_30": 0.8
+            },
+            "unrounded_ranks": {
+              "all_train": 0.6841052345862696,
+              "all_four_encoded": 0.8094513802087255,
+              "four_encoded_supported_30": 0.800514022223902
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 191,
+            "ranks": {
+              "all_train": 0.4,
+              "all_four_encoded": 0.6,
+              "four_encoded_supported_30": 0.6
+            },
+            "unrounded_ranks": {
+              "all_train": 0.4428337337770048,
+              "all_four_encoded": 0.5654864991039562,
+              "four_encoded_supported_30": 0.567692191397687
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 518,
+            "ranks": {
+              "all_train": 7.7,
+              "all_four_encoded": 10.1,
+              "four_encoded_supported_30": 10.1
+            },
+            "unrounded_ranks": {
+              "all_train": 7.667407236134428,
+              "all_four_encoded": 10.067316235712243,
+              "four_encoded_supported_30": 10.082394738831356
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 48,
+            "ranks": {
+              "all_train": 90.8,
+              "all_four_encoded": 89.8,
+              "four_encoded_supported_30": 89.7
+            },
+            "unrounded_ranks": {
+              "all_train": 90.82665647964774,
+              "all_four_encoded": 89.75046308148727,
+              "four_encoded_supported_30": 89.74979212336532
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 754,
+            "ranks": {
+              "all_train": 91.2,
+              "all_four_encoded": 90.4,
+              "four_encoded_supported_30": 90.4
+            },
+            "unrounded_ranks": {
+              "all_train": 91.22978094558323,
+              "all_four_encoded": 90.35435146002439,
+              "four_encoded_supported_30": 90.35603598155568
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 43,
+            "ranks": {
+              "all_train": 98.3,
+              "all_four_encoded": 99.9,
+              "four_encoded_supported_30": 100.0
+            },
+            "unrounded_ranks": {
+              "all_train": 98.28244850361403,
+              "all_four_encoded": 99.92846708733039,
+              "four_encoded_supported_30": 99.96749565348854
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 134,
+            "ranks": {
+              "all_train": 69.7,
+              "all_four_encoded": 69.3,
+              "four_encoded_supported_30": 69.4
+            },
+            "unrounded_ranks": {
+              "all_train": 69.7445537985182,
+              "all_four_encoded": 69.28602623375451,
+              "four_encoded_supported_30": 69.44440244916471
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 42,
+            "ranks": {
+              "all_train": 81.3,
+              "all_four_encoded": 79.8,
+              "four_encoded_supported_30": 79.8
+            },
+            "unrounded_ranks": {
+              "all_train": 81.25219908920009,
+              "all_four_encoded": 79.7855518575968,
+              "four_encoded_supported_30": 79.82311588177488
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 69,
+            "ranks": {
+              "all_train": 82.3,
+              "all_four_encoded": 81.3,
+              "four_encoded_supported_30": 81.4
+            },
+            "unrounded_ranks": {
+              "all_train": 82.33138640636153,
+              "all_four_encoded": 81.33292170534465,
+              "four_encoded_supported_30": 81.36896212865675
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "train_n": 726,
+            "ranks": {
+              "all_train": 66.3,
+              "all_four_encoded": 68.0,
+              "four_encoded_supported_30": 68.1
+            },
+            "unrounded_ranks": {
+              "all_train": 66.27024418686477,
+              "all_four_encoded": 67.98789211330813,
+              "four_encoded_supported_30": 68.14876407891752
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 850,
+            "ranks": {
+              "all_train": 82.8,
+              "all_four_encoded": 82.0,
+              "four_encoded_supported_30": 82.1
+            },
+            "unrounded_ranks": {
+              "all_train": 82.79332080061927,
+              "all_four_encoded": 82.02490851316959,
+              "four_encoded_supported_30": 82.06364804595964
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 180,
+            "ranks": {
+              "all_train": 85.3,
+              "all_four_encoded": 83.1,
+              "four_encoded_supported_30": 83.1
+            },
+            "unrounded_ranks": {
+              "all_train": 85.25931659847396,
+              "all_four_encoded": 83.11823260997244,
+              "four_encoded_supported_30": 83.1052989643964
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 4173,
+            "ranks": {
+              "all_train": 3.4,
+              "all_four_encoded": 4.9,
+              "four_encoded_supported_30": 4.9
+            },
+            "unrounded_ranks": {
+              "all_train": 3.3994149166105374,
+              "all_four_encoded": 4.875532731954882,
+              "four_encoded_supported_30": 4.882455212034167
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 5547,
+            "ranks": {
+              "all_train": 43.1,
+              "all_four_encoded": 50.2,
+              "four_encoded_supported_30": 50.3
+            },
+            "unrounded_ranks": {
+              "all_train": 43.14085229157661,
+              "all_four_encoded": 50.18071472674428,
+              "four_encoded_supported_30": 50.312948824552116
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 4520,
+            "ranks": {
+              "all_train": 14.0,
+              "all_four_encoded": 18.9,
+              "four_encoded_supported_30": 18.9
+            },
+            "unrounded_ranks": {
+              "all_train": 13.963588109336204,
+              "all_four_encoded": 18.8907127690014,
+              "four_encoded_supported_30": 18.92962431022753
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 1114,
+            "ranks": {
+              "all_train": 8.5,
+              "all_four_encoded": 11.3,
+              "four_encoded_supported_30": 11.3
+            },
+            "unrounded_ranks": {
+              "all_train": 8.48773033888593,
+              "all_four_encoded": 11.296176377573303,
+              "four_encoded_supported_30": 11.316048076196235
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 1514,
+            "ranks": {
+              "all_train": 35.3,
+              "all_four_encoded": 42.0,
+              "four_encoded_supported_30": 42.1
+            },
+            "unrounded_ranks": {
+              "all_train": 35.30907884551587,
+              "all_four_encoded": 41.977019110582354,
+              "four_encoded_supported_30": 42.08027817673293
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          }
+        ]
+      },
+      "cas": {
+        "model": "single",
+        "published_ranks_reproduced": 57,
+        "differences": {
+          "all_train": {
+            "max_abs_percentile_points": 0.0,
+            "worst_profile": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "max_abs_unrounded_points": 0.0,
+            "all_train_rank": 47.6,
+            "rank": 47.6,
+            "changed_displayed_rank_count": 0,
+            "changed_color_bin_count": 0
+          },
+          "all_four_encoded": {
+            "max_abs_percentile_points": 13.4,
+            "worst_profile": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "max_abs_unrounded_points": 13.399989918013816,
+            "all_train_rank": 48.9,
+            "rank": 35.5,
+            "changed_displayed_rank_count": 56,
+            "changed_color_bin_count": 23
+          },
+          "four_encoded_supported_30": {
+            "max_abs_percentile_points": 13.5,
+            "worst_profile": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "max_abs_unrounded_points": 13.417419438356838,
+            "all_train_rank": 48.9,
+            "rank": 35.4,
+            "changed_displayed_rank_count": 56,
+            "changed_color_bin_count": 23
+          }
+        },
+        "profiles": [
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "train_n": 246,
+            "ranks": {
+              "all_train": 47.6,
+              "all_four_encoded": 34.9,
+              "four_encoded_supported_30": 34.8
+            },
+            "unrounded_ranks": {
+              "all_train": 47.63503664310919,
+              "all_four_encoded": 34.85535292080178,
+              "four_encoded_supported_30": 34.84163580013606
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 252,
+            "ranks": {
+              "all_train": 48.1,
+              "all_four_encoded": 35.2,
+              "four_encoded_supported_30": 35.2
+            },
+            "unrounded_ranks": {
+              "all_train": 48.13165381560825,
+              "all_four_encoded": 35.23184193485234,
+              "four_encoded_supported_30": 35.21808148764079
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 44,
+            "ranks": {
+              "all_train": 25.7,
+              "all_four_encoded": 15.6,
+              "four_encoded_supported_30": 15.6
+            },
+            "unrounded_ranks": {
+              "all_train": 25.73864264674836,
+              "all_four_encoded": 15.571585621131575,
+              "four_encoded_supported_30": 15.600574495426715
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 1094,
+            "ranks": {
+              "all_train": 16.6,
+              "all_four_encoded": 11.5,
+              "four_encoded_supported_30": 11.5
+            },
+            "unrounded_ranks": {
+              "all_train": 16.63064349119862,
+              "all_four_encoded": 11.51303404966643,
+              "four_encoded_supported_30": 11.547358076952149
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 11631,
+            "ranks": {
+              "all_train": 66.0,
+              "all_four_encoded": 60.7,
+              "four_encoded_supported_30": 60.6
+            },
+            "unrounded_ranks": {
+              "all_train": 65.97317865149337,
+              "all_four_encoded": 60.651627185518734,
+              "four_encoded_supported_30": 60.59641696273339
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 129,
+            "ranks": {
+              "all_train": 71.9,
+              "all_four_encoded": 69.5,
+              "four_encoded_supported_30": 69.5
+            },
+            "unrounded_ranks": {
+              "all_train": 71.94967478612287,
+              "all_four_encoded": 69.50664879598814,
+              "four_encoded_supported_30": 69.48597777609797
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 2219,
+            "ranks": {
+              "all_train": 4.5,
+              "all_four_encoded": 3.4,
+              "four_encoded_supported_30": 3.4
+            },
+            "unrounded_ranks": {
+              "all_train": 4.511274416173233,
+              "all_four_encoded": 3.423791093775884,
+              "four_encoded_supported_30": 3.4371456648272734
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:고층(6+)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 617,
+            "ranks": {
+              "all_train": 13.7,
+              "all_four_encoded": 8.8,
+              "four_encoded_supported_30": 8.8
+            },
+            "unrounded_ranks": {
+              "all_train": 13.71276627828657,
+              "all_four_encoded": 8.757887444844359,
+              "four_encoded_supported_30": 8.792047773830221
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):목조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 150,
+            "ranks": {
+              "all_train": 37.3,
+              "all_four_encoded": 26.6,
+              "four_encoded_supported_30": 26.7
+            },
+            "unrounded_ranks": {
+              "all_train": 37.320679983513116,
+              "all_four_encoded": 26.607231600981883,
+              "four_encoded_supported_30": 26.674729760374934
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):목조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 223,
+            "ranks": {
+              "all_train": 29.5,
+              "all_four_encoded": 18.1,
+              "four_encoded_supported_30": 18.2
+            },
+            "unrounded_ranks": {
+              "all_train": 29.461763493611333,
+              "all_four_encoded": 18.127946026534943,
+              "four_encoded_supported_30": 18.16690603976113
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):목조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 2923,
+            "ranks": {
+              "all_train": 78.3,
+              "all_four_encoded": 71.8,
+              "four_encoded_supported_30": 71.8
+            },
+            "unrounded_ranks": {
+              "all_train": 78.29712585324661,
+              "all_four_encoded": 71.83937472704545,
+              "four_encoded_supported_30": 71.79303046337591
+            },
+            "color_bins": {
+              "all_train": 4,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):목조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 50,
+            "ranks": {
+              "all_train": 20.9,
+              "all_four_encoded": 14.8,
+              "four_encoded_supported_30": 14.9
+            },
+            "unrounded_ranks": {
+              "all_train": 20.93130799312376,
+              "all_four_encoded": 14.838185021761067,
+              "four_encoded_supported_30": 14.879431551893568
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 130,
+            "ranks": {
+              "all_train": 55.1,
+              "all_four_encoded": 44.7,
+              "four_encoded_supported_30": 44.6
+            },
+            "unrounded_ranks": {
+              "all_train": 55.141596212037435,
+              "all_four_encoded": 44.66816258301583,
+              "four_encoded_supported_30": 44.6080580542747
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 186,
+            "ranks": {
+              "all_train": 41.4,
+              "all_four_encoded": 30.7,
+              "four_encoded_supported_30": 30.7
+            },
+            "unrounded_ranks": {
+              "all_train": 41.38610477214923,
+              "all_four_encoded": 30.65222956794121,
+              "four_encoded_supported_30": 30.673520296318696
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 665,
+            "ranks": {
+              "all_train": 39.7,
+              "all_four_encoded": 29.6,
+              "four_encoded_supported_30": 29.7
+            },
+            "unrounded_ranks": {
+              "all_train": 39.69971751128447,
+              "all_four_encoded": 29.58375374606569,
+              "four_encoded_supported_30": 29.65379091390128
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 280,
+            "ranks": {
+              "all_train": 92.3,
+              "all_four_encoded": 91.1,
+              "four_encoded_supported_30": 91.1
+            },
+            "unrounded_ranks": {
+              "all_train": 92.25518482402259,
+              "all_four_encoded": 91.12540096079996,
+              "four_encoded_supported_30": 91.13160480761962
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 4975,
+            "ranks": {
+              "all_train": 95.1,
+              "all_four_encoded": 95.1,
+              "four_encoded_supported_30": 95.1
+            },
+            "unrounded_ranks": {
+              "all_train": 95.14189780141345,
+              "all_four_encoded": 95.08380645452765,
+              "four_encoded_supported_30": 95.10393831733313
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 50,
+            "ranks": {
+              "all_train": 29.3,
+              "all_four_encoded": 17.9,
+              "four_encoded_supported_30": 18.0
+            },
+            "unrounded_ranks": {
+              "all_train": 29.324540327526062,
+              "all_four_encoded": 17.922383024863333,
+              "four_encoded_supported_30": 17.960541235165167
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):벽돌조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 133,
+            "ranks": {
+              "all_train": 35.4,
+              "all_four_encoded": 26.4,
+              "four_encoded_supported_30": 26.5
+            },
+            "unrounded_ranks": {
+              "all_train": 35.39000532807898,
+              "all_four_encoded": 26.394138819029262,
+              "four_encoded_supported_30": 26.460805805427473
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 575,
+            "ranks": {
+              "all_train": 43.4,
+              "all_four_encoded": 31.8,
+              "four_encoded_supported_30": 31.8
+            },
+            "unrounded_ranks": {
+              "all_train": 43.42836749670765,
+              "all_four_encoded": 31.830640181919495,
+              "four_encoded_supported_30": 31.80512510393832
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 967,
+            "ranks": {
+              "all_train": 15.6,
+              "all_four_encoded": 10.0,
+              "four_encoded_supported_30": 10.0
+            },
+            "unrounded_ranks": {
+              "all_train": 15.594683984598836,
+              "all_four_encoded": 9.96114633374998,
+              "four_encoded_supported_30": 9.9894171895079
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 209,
+            "ranks": {
+              "all_train": 5.9,
+              "all_four_encoded": 5.3,
+              "four_encoded_supported_30": 5.3
+            },
+            "unrounded_ranks": {
+              "all_train": 5.891548460386235,
+              "all_four_encoded": 5.252021746005451,
+              "four_encoded_supported_30": 5.272507370171593
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 907,
+            "ranks": {
+              "all_train": 57.0,
+              "all_four_encoded": 47.3,
+              "four_encoded_supported_30": 47.2
+            },
+            "unrounded_ranks": {
+              "all_train": 57.04412252571049,
+              "all_four_encoded": 47.28325527461109,
+              "four_encoded_supported_30": 47.17590142867942
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 93,
+            "ranks": {
+              "all_train": 0.2,
+              "all_four_encoded": 0.1,
+              "four_encoded_supported_30": 0.1
+            },
+            "unrounded_ranks": {
+              "all_train": 0.21865229760839625,
+              "all_four_encoded": 0.07002695661340602,
+              "four_encoded_supported_30": 0.07030009826895457
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 104,
+            "ranks": {
+              "all_train": 2.6,
+              "all_four_encoded": 0.5,
+              "four_encoded_supported_30": 0.5
+            },
+            "unrounded_ranks": {
+              "all_train": 2.587636846179365,
+              "all_four_encoded": 0.5421441802328208,
+              "four_encoded_supported_30": 0.5442588253080354
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "train_n": 37,
+            "ranks": {
+              "all_train": 48.9,
+              "all_four_encoded": 35.5,
+              "four_encoded_supported_30": 35.4
+            },
+            "unrounded_ranks": {
+              "all_train": 48.85396037115599,
+              "all_four_encoded": 35.453970453142176,
+              "four_encoded_supported_30": 35.436540932799154
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 4359,
+            "ranks": {
+              "all_train": 51.8,
+              "all_four_encoded": 39.9,
+              "four_encoded_supported_30": 39.9
+            },
+            "unrounded_ranks": {
+              "all_train": 51.82159983110996,
+              "all_four_encoded": 39.876963390208275,
+              "four_encoded_supported_30": 39.85713205835664
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 1563,
+            "ranks": {
+              "all_train": 38.2,
+              "all_four_encoded": 27.9,
+              "four_encoded_supported_30": 28.0
+            },
+            "unrounded_ranks": {
+              "all_train": 38.189760035386485,
+              "all_four_encoded": 27.903106787343944,
+              "four_encoded_supported_30": 27.969612215586963
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 1135,
+            "ranks": {
+              "all_train": 30.2,
+              "all_four_encoded": 19.2,
+              "four_encoded_supported_30": 19.2
+            },
+            "unrounded_ranks": {
+              "all_train": 30.15642435635801,
+              "all_four_encoded": 19.150490188696292,
+              "four_encoded_supported_30": 19.193438657494898
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 1123,
+            "ranks": {
+              "all_train": 80.4,
+              "all_four_encoded": 74.9,
+              "four_encoded_supported_30": 74.9
+            },
+            "unrounded_ranks": {
+              "all_train": 80.39920380404733,
+              "all_four_encoded": 74.88592382874268,
+              "four_encoded_supported_30": 74.85146269559301
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 174,
+            "ranks": {
+              "all_train": 17.3,
+              "all_four_encoded": 12.5,
+              "four_encoded_supported_30": 12.5
+            },
+            "unrounded_ranks": {
+              "all_train": 17.26800237250309,
+              "all_four_encoded": 12.467810189298676,
+              "four_encoded_supported_30": 12.505858341522414
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철골조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 430,
+            "ranks": {
+              "all_train": 22.7,
+              "all_four_encoded": 15.2,
+              "four_encoded_supported_30": 15.2
+            },
+            "unrounded_ranks": {
+              "all_train": 22.748886632553557,
+              "all_four_encoded": 15.199614475249613,
+              "four_encoded_supported_30": 15.242270768765593
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "train_n": 191,
+            "ranks": {
+              "all_train": 42.6,
+              "all_four_encoded": 31.2,
+              "four_encoded_supported_30": 31.2
+            },
+            "unrounded_ranks": {
+              "all_train": 42.5728589667548,
+              "all_four_encoded": 31.18759694592112,
+              "four_encoded_supported_30": 31.161085493990477
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 1481,
+            "ranks": {
+              "all_train": 44.6,
+              "all_four_encoded": 33.6,
+              "four_encoded_supported_30": 33.5
+            },
+            "unrounded_ranks": {
+              "all_train": 44.583454806832,
+              "all_four_encoded": 33.5549598662711,
+              "four_encoded_supported_30": 33.53617053443193
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 344,
+            "ranks": {
+              "all_train": 17.5,
+              "all_four_encoded": 12.9,
+              "four_encoded_supported_30": 12.9
+            },
+            "unrounded_ranks": {
+              "all_train": 17.52837453379309,
+              "all_four_encoded": 12.857852807855066,
+              "four_encoded_supported_30": 12.897422329730137
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 1915,
+            "ranks": {
+              "all_train": 7.7,
+              "all_four_encoded": 6.9,
+              "four_encoded_supported_30": 6.9
+            },
+            "unrounded_ranks": {
+              "all_train": 7.707116503975953,
+              "all_four_encoded": 6.851347077692273,
+              "four_encoded_supported_30": 6.878070904830297
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 426,
+            "ranks": {
+              "all_train": 56.4,
+              "all_four_encoded": 46.3,
+              "four_encoded_supported_30": 46.2
+            },
+            "unrounded_ranks": {
+              "all_train": 56.37409146200476,
+              "all_four_encoded": 46.279535563152265,
+              "four_encoded_supported_30": 46.1682666868244
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 2608,
+            "ranks": {
+              "all_train": 58.8,
+              "all_four_encoded": 49.9,
+              "four_encoded_supported_30": 49.8
+            },
+            "unrounded_ranks": {
+              "all_train": 58.81093362017833,
+              "all_four_encoded": 49.929973043386596,
+              "four_encoded_supported_30": 49.83294277723184
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 215,
+            "ranks": {
+              "all_train": 0.4,
+              "all_four_encoded": 0.3,
+              "four_encoded_supported_30": 0.3
+            },
+            "unrounded_ranks": {
+              "all_train": 0.3825158585746886,
+              "all_four_encoded": 0.30194418926855715,
+              "four_encoded_supported_30": 0.30312192909516966
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:저층(1~2)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 752,
+            "ranks": {
+              "all_train": 3.0,
+              "all_four_encoded": 1.2,
+              "four_encoded_supported_30": 1.2
+            },
+            "unrounded_ranks": {
+              "all_train": 3.0179043559558876,
+              "all_four_encoded": 1.1866933722873965,
+              "four_encoded_supported_30": 1.1913220953964774
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):벽돌조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 117,
+            "ranks": {
+              "all_train": 43.8,
+              "all_four_encoded": 32.4,
+              "four_encoded_supported_30": 32.3
+            },
+            "unrounded_ranks": {
+              "all_train": 43.78022176872116,
+              "all_four_encoded": 32.351700977365475,
+              "four_encoded_supported_30": 32.328218308262144
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 191,
+            "ranks": {
+              "all_train": 99.3,
+              "all_four_encoded": 99.1,
+              "four_encoded_supported_30": 99.1
+            },
+            "unrounded_ranks": {
+              "all_train": 99.32795834045419,
+              "all_four_encoded": 99.07609595951989,
+              "four_encoded_supported_30": 99.07249225187088
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):벽돌조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 518,
+            "ranks": {
+              "all_train": 99.7,
+              "all_four_encoded": 99.6,
+              "four_encoded_supported_30": 99.6
+            },
+            "unrounded_ranks": {
+              "all_train": 99.70142651774853,
+              "all_four_encoded": 99.6099573814436,
+              "four_encoded_supported_30": 99.60843601179226
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):샌드위치패널조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 48,
+            "ranks": {
+              "all_train": 54.1,
+              "all_four_encoded": 43.2,
+              "four_encoded_supported_30": 43.2
+            },
+            "unrounded_ranks": {
+              "all_train": 54.08502809807686,
+              "all_four_encoded": 43.19533756004999,
+              "four_encoded_supported_30": 43.18844961826291
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 754,
+            "ranks": {
+              "all_train": 55.8,
+              "all_four_encoded": 45.4,
+              "four_encoded_supported_30": 45.3
+            },
+            "unrounded_ranks": {
+              "all_train": 55.75080675158084,
+              "all_four_encoded": 45.35789045675647,
+              "four_encoded_supported_30": 45.276286945347344
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 43,
+            "ranks": {
+              "all_train": 43.1,
+              "all_four_encoded": 31.4,
+              "four_encoded_supported_30": 31.3
+            },
+            "unrounded_ranks": {
+              "all_train": 43.11773043941572,
+              "all_four_encoded": 31.36529976055299,
+              "four_encoded_supported_30": 31.337969612215588
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 134,
+            "ranks": {
+              "all_train": 42.3,
+              "all_four_encoded": 30.9,
+              "four_encoded_supported_30": 30.9
+            },
+            "unrounded_ranks": {
+              "all_train": 42.347169583706126,
+              "all_four_encoded": 30.909748053551795,
+              "four_encoded_supported_30": 30.915413107566707
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 42,
+            "ranks": {
+              "all_train": 99.2,
+              "all_four_encoded": 98.9,
+              "four_encoded_supported_30": 98.9
+            },
+            "unrounded_ranks": {
+              "all_train": 99.2027987494094,
+              "all_four_encoded": 98.90065207897234,
+              "four_encoded_supported_30": 98.89636404868092
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철골조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 69,
+            "ranks": {
+              "all_train": 41.2,
+              "all_four_encoded": 30.5,
+              "four_encoded_supported_30": 30.5
+            },
+            "unrounded_ranks": {
+              "all_train": 41.247876308143915,
+              "all_four_encoded": 30.457208258663016,
+              "four_encoded_supported_30": 30.48076196235543
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:교육시설",
+              "장소중:교육시설"
+            ],
+            "train_n": 726,
+            "ranks": {
+              "all_train": 49.3,
+              "all_four_encoded": 36.0,
+              "four_encoded_supported_30": 36.0
+            },
+            "unrounded_ranks": {
+              "all_train": 49.252560996451294,
+              "all_four_encoded": 36.031504600695754,
+              "four_encoded_supported_30": 36.01330410461864
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:공장시설"
+            ],
+            "train_n": 850,
+            "ranks": {
+              "all_train": 54.5,
+              "all_four_encoded": 43.9,
+              "four_encoded_supported_30": 43.9
+            },
+            "unrounded_ranks": {
+              "all_train": 54.53741216209424,
+              "all_four_encoded": 43.87301778534102,
+              "four_encoded_supported_30": 43.867261319827655
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 3,
+              "four_encoded_supported_30": 3
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:산업시설",
+              "장소중:창고시설"
+            ],
+            "train_n": 180,
+            "ranks": {
+              "all_train": 40.8,
+              "all_four_encoded": 30.3,
+              "four_encoded_supported_30": 30.3
+            },
+            "unrounded_ranks": {
+              "all_train": 40.78795250972626,
+              "all_four_encoded": 30.26971672966583,
+              "four_encoded_supported_30": 30.292539118603067
+            },
+            "color_bins": {
+              "all_train": 3,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:생활서비스",
+              "장소중:음식점"
+            ],
+            "train_n": 4173,
+            "ranks": {
+              "all_train": 33.2,
+              "all_four_encoded": 23.2,
+              "four_encoded_supported_30": 23.2
+            },
+            "unrounded_ranks": {
+              "all_train": 33.183376393594244,
+              "all_four_encoded": 23.151815430025753,
+              "four_encoded_supported_30": 23.205835664071355
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 2,
+              "four_encoded_supported_30": 2
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:공동주택"
+            ],
+            "train_n": 5547,
+            "ranks": {
+              "all_train": 83.8,
+              "all_four_encoded": 79.9,
+              "four_encoded_supported_30": 79.9
+            },
+            "unrounded_ranks": {
+              "all_train": 83.75187236737607,
+              "all_four_encoded": 79.90828727617728,
+              "four_encoded_supported_30": 79.89341598004384
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 4,
+              "four_encoded_supported_30": 4
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:주거",
+              "장소중:단독주택"
+            ],
+            "train_n": 4520,
+            "ranks": {
+              "all_train": 89.8,
+              "all_four_encoded": 87.5,
+              "four_encoded_supported_30": 87.5
+            },
+            "unrounded_ranks": {
+              "all_train": 89.81432147416886,
+              "all_four_encoded": 87.50056473352107,
+              "four_encoded_supported_30": 87.50321263889938
+            },
+            "color_bins": {
+              "all_train": 5,
+              "all_four_encoded": 5,
+              "four_encoded_supported_30": 5
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:일반업무"
+            ],
+            "train_n": 1114,
+            "ranks": {
+              "all_train": 19.2,
+              "all_four_encoded": 14.0,
+              "four_encoded_supported_30": 14.0
+            },
+            "unrounded_ranks": {
+              "all_train": 19.216269741537904,
+              "all_four_encoded": 13.961718597051338,
+              "four_encoded_supported_30": 13.999546450978908
+            },
+            "color_bins": {
+              "all_train": 1,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          },
+          {
+            "attrs": [
+              "건물규모:중층(3~5)",
+              "구조(기둥벽):철근콘크리트조",
+              "장소대:판매,업무시설",
+              "장소중:판매시설"
+            ],
+            "train_n": 1514,
+            "ranks": {
+              "all_train": 26.5,
+              "all_four_encoded": 16.7,
+              "four_encoded_supported_30": 16.8
+            },
+            "unrounded_ranks": {
+              "all_train": 26.521769726458437,
+              "all_four_encoded": 16.74472538891315,
+              "four_encoded_supported_30": 16.77829012019049
+            },
+            "color_bins": {
+              "all_train": 2,
+              "all_four_encoded": 1,
+              "four_encoded_supported_30": 1
+            }
+          }
+        ]
+      }
+    },
+    "damage_cut": 35492.0,
+    "color_bin_note": "Five map bins using min(4, floor(displayed_rank/20)) + 1."
+  },
+  "supplement": {
+    "reference_n": {
+      "all_train": 99473,
+      "all_three_encoded": 72307,
+      "expanded_supported_30": 71647,
+      "supplement_only_supported_30": 5502
+    },
+    "supplement_profiles": 24,
+    "expanded_supported_profiles": 81,
+    "added_uses": [
+      "노유자시설",
+      "숙박시설"
+    ],
+    "added_walls": [
+      "블록조",
+      "철골철근콘크리트조"
+    ],
+    "target": {
+      "prop": {
+        "published_ranks_reproduced": 24,
+        "differences": {
+          "all_train": {
+            "max_abs_percentile_points": 0.0,
+            "worst_profile": [
+              "공동주택",
+              "철골철근콘크리트조",
+              3
+            ],
+            "max_abs_unrounded_points": 0.0,
+            "all_train_rank": 66.4,
+            "rank": 66.4,
+            "changed_displayed_rank_count": 0
+          },
+          "all_three_encoded": {
+            "max_abs_percentile_points": 13.6,
+            "worst_profile": [
+              "일반업무",
+              "철골철근콘크리트조",
+              6
+            ],
+            "max_abs_unrounded_points": 13.685841479762018,
+            "all_train_rank": 43.3,
+            "rank": 56.9,
+            "changed_displayed_rank_count": 24
+          },
+          "expanded_supported_30": {
+            "max_abs_percentile_points": 14.0,
+            "worst_profile": [
+              "일반업무",
+              "철골철근콘크리트조",
+              6
+            ],
+            "max_abs_unrounded_points": 14.044250544571327,
+            "all_train_rank": 43.3,
+            "rank": 57.3,
+            "changed_displayed_rank_count": 24
+          },
+          "supplement_only_supported_30": {
+            "max_abs_percentile_points": 30.6,
+            "worst_profile": [
+              "단독주택",
+              "블록조",
+              3
+            ],
+            "max_abs_unrounded_points": 30.56947919973009,
+            "all_train_rank": 36.2,
+            "rank": 5.6,
+            "changed_displayed_rank_count": 24
+          }
+        },
+        "displayed_rank_auc_n": 2210,
+        "displayed_rank_auc": {
+          "all_train": 0.676291632775941,
+          "all_three_encoded": 0.676291632775941,
+          "expanded_supported_30": 0.6762986750046655,
+          "supplement_only_supported_30": 0.676291632775941
+        },
+        "profiles": [
+          {
+            "attrs": [
+              "공동주택",
+              "철골철근콘크리트조",
+              3
+            ],
+            "train_n": 38,
+            "ranks": {
+              "all_train": 66.4,
+              "all_three_encoded": 69.8,
+              "expanded_supported_30": 70.2,
+              "supplement_only_supported_30": 79.4
+            },
+            "unrounded_ranks": {
+              "all_train": 66.44818191871161,
+              "all_three_encoded": 69.83971123127775,
+              "expanded_supported_30": 70.18995910505673,
+              "supplement_only_supported_30": 79.37113776808434
+            }
+          },
+          {
+            "attrs": [
+              "공동주택",
+              "철골철근콘크리트조",
+              6
+            ],
+            "train_n": 171,
+            "ranks": {
+              "all_train": 45.9,
+              "all_three_encoded": 58.5,
+              "expanded_supported_30": 58.8,
+              "supplement_only_supported_30": 35.3
+            },
+            "unrounded_ranks": {
+              "all_train": 45.9426175947242,
+              "all_three_encoded": 58.5054005836226,
+              "expanded_supported_30": 58.84335701425042,
+              "supplement_only_supported_30": 35.32351872046529
+            }
+          },
+          {
+            "attrs": [
+              "공장시설",
+              "블록조",
+              1
+            ],
+            "train_n": 197,
+            "ranks": {
+              "all_train": 87.5,
+              "all_three_encoded": 87.2,
+              "expanded_supported_30": 87.2,
+              "supplement_only_supported_30": 94.8
+            },
+            "unrounded_ranks": {
+              "all_train": 87.45237401103817,
+              "all_three_encoded": 87.23705865268923,
+              "expanded_supported_30": 87.20602397867322,
+              "supplement_only_supported_30": 94.7564521992003
+            }
+          },
+          {
+            "attrs": [
+              "공장시설",
+              "철골철근콘크리트조",
+              1
+            ],
+            "train_n": 68,
+            "ranks": {
+              "all_train": 94.0,
+              "all_three_encoded": 91.8,
+              "expanded_supported_30": 91.7,
+              "supplement_only_supported_30": 99.4
+            },
+            "unrounded_ranks": {
+              "all_train": 94.01244558825009,
+              "all_three_encoded": 91.76289985755183,
+              "expanded_supported_30": 91.68702108950828,
+              "supplement_only_supported_30": 99.38204289349328
+            }
+          },
+          {
+            "attrs": [
+              "공장시설",
+              "철골철근콘크리트조",
+              3
+            ],
+            "train_n": 62,
+            "ranks": {
+              "all_train": 87.7,
+              "all_three_encoded": 87.4,
+              "expanded_supported_30": 87.4,
+              "supplement_only_supported_30": 97.1
+            },
+            "unrounded_ranks": {
+              "all_train": 87.67002101072653,
+              "all_three_encoded": 87.42307107195707,
+              "expanded_supported_30": 87.38677125350678,
+              "supplement_only_supported_30": 97.11014176663032
+            }
+          },
+          {
+            "attrs": [
+              "노유자시설",
+              "벽돌조",
+              1
+            ],
+            "train_n": 30,
+            "ranks": {
+              "all_train": 22.9,
+              "all_three_encoded": 30.6,
+              "expanded_supported_30": 30.9,
+              "supplement_only_supported_30": 4.8
+            },
+            "unrounded_ranks": {
+              "all_train": 22.930845556080545,
+              "all_three_encoded": 30.629123044795108,
+              "expanded_supported_30": 30.863818443200696,
+              "supplement_only_supported_30": 4.761904761904762
+            }
+          },
+          {
+            "attrs": [
+              "노유자시설",
+              "철근콘크리트조",
+              1
+            ],
+            "train_n": 116,
+            "ranks": {
+              "all_train": 36.9,
+              "all_three_encoded": 48.3,
+              "expanded_supported_30": 48.6,
+              "supplement_only_supported_30": 11.9
+            },
+            "unrounded_ranks": {
+              "all_train": 36.86528002573563,
+              "all_three_encoded": 48.3009943712227,
+              "expanded_supported_30": 48.59938308652142,
+              "supplement_only_supported_30": 11.941112322791712
+            }
+          },
+          {
+            "attrs": [
+              "노유자시설",
+              "철근콘크리트조",
+              3
+            ],
+            "train_n": 199,
+            "ranks": {
+              "all_train": 8.4,
+              "all_three_encoded": 11.0,
+              "expanded_supported_30": 11.1,
+              "supplement_only_supported_30": 2.7
+            },
+            "unrounded_ranks": {
+              "all_train": 8.429925708483708,
+              "all_three_encoded": 11.027286431465834,
+              "expanded_supported_30": 11.084204502630953,
+              "supplement_only_supported_30": 2.6808433296982916
+            }
+          },
+          {
+            "attrs": [
+              "노유자시설",
+              "철근콘크리트조",
+              6
+            ],
+            "train_n": 48,
+            "ranks": {
+              "all_train": 1.4,
+              "all_three_encoded": 1.7,
+              "expanded_supported_30": 1.7,
+              "supplement_only_supported_30": 0.4
+            },
+            "unrounded_ranks": {
+              "all_train": 1.4305389402149327,
+              "all_three_encoded": 1.723207988161589,
+              "expanded_supported_30": 1.723728837215794,
+              "supplement_only_supported_30": 0.43620501635768816
+            }
+          },
+          {
+            "attrs": [
+              "단독주택",
+              "블록조",
+              1
+            ],
+            "train_n": 2319,
+            "ranks": {
+              "all_train": 65.3,
+              "all_three_encoded": 68.2,
+              "expanded_supported_30": 68.5,
+              "supplement_only_supported_30": 58.0
+            },
+            "unrounded_ranks": {
+              "all_train": 65.26243302202607,
+              "all_three_encoded": 68.20847220877647,
+              "expanded_supported_30": 68.54508911747874,
+              "supplement_only_supported_30": 57.95165394402035
+            }
+          },
+          {
+            "attrs": [
+              "단독주택",
+              "블록조",
+              3
+            ],
+            "train_n": 66,
+            "ranks": {
+              "all_train": 36.2,
+              "all_three_encoded": 47.4,
+              "expanded_supported_30": 47.7,
+              "supplement_only_supported_30": 5.6
+            },
+            "unrounded_ranks": {
+              "all_train": 36.20379399435023,
+              "all_three_encoded": 47.39375164230296,
+              "expanded_supported_30": 47.724259215319556,
+              "supplement_only_supported_30": 5.6343147946201375
+            }
+          },
+          {
+            "attrs": [
+              "단독주택",
+              "철골철근콘크리트조",
+              1
+            ],
+            "train_n": 68,
+            "ranks": {
+              "all_train": 79.3,
+              "all_three_encoded": 79.9,
+              "expanded_supported_30": 80.0,
+              "supplement_only_supported_30": 85.3
+            },
+            "unrounded_ranks": {
+              "all_train": 79.2787992721643,
+              "all_three_encoded": 79.87746691191724,
+              "expanded_supported_30": 79.97962231496084,
+              "supplement_only_supported_30": 85.31443111595783
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "목조",
+              1
+            ],
+            "train_n": 83,
+            "ranks": {
+              "all_train": 81.1,
+              "all_three_encoded": 82.3,
+              "expanded_supported_30": 82.3,
+              "supplement_only_supported_30": 86.7
+            },
+            "unrounded_ranks": {
+              "all_train": 81.06973751671308,
+              "all_three_encoded": 82.2610535632788,
+              "expanded_supported_30": 82.33073261964911,
+              "supplement_only_supported_30": 86.68665939658307
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "벽돌조",
+              1
+            ],
+            "train_n": 34,
+            "ranks": {
+              "all_train": 66.5,
+              "all_three_encoded": 69.9,
+              "expanded_supported_30": 70.2,
+              "supplement_only_supported_30": 80.0
+            },
+            "unrounded_ranks": {
+              "all_train": 66.51453158143416,
+              "all_three_encoded": 69.88949894201116,
+              "expanded_supported_30": 70.24020545172863,
+              "supplement_only_supported_30": 80.02544529262086
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "철골조",
+              1
+            ],
+            "train_n": 60,
+            "ranks": {
+              "all_train": 88.9,
+              "all_three_encoded": 89.2,
+              "expanded_supported_30": 89.1,
+              "supplement_only_supported_30": 98.2
+            },
+            "unrounded_ranks": {
+              "all_train": 88.93166990037497,
+              "all_three_encoded": 89.1573429958372,
+              "expanded_supported_30": 89.09095984479463,
+              "supplement_only_supported_30": 98.21882951653944
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "철근콘크리트조",
+              1
+            ],
+            "train_n": 131,
+            "ranks": {
+              "all_train": 69.7,
+              "all_three_encoded": 71.0,
+              "expanded_supported_30": 71.2,
+              "supplement_only_supported_30": 82.3
+            },
+            "unrounded_ranks": {
+              "all_train": 69.72796638283756,
+              "all_three_encoded": 70.99796700181172,
+              "expanded_supported_30": 71.2304772007202,
+              "supplement_only_supported_30": 82.30643402399127
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "철근콘크리트조",
+              3
+            ],
+            "train_n": 538,
+            "ranks": {
+              "all_train": 45.6,
+              "all_three_encoded": 58.0,
+              "expanded_supported_30": 58.3,
+              "supplement_only_supported_30": 28.9
+            },
+            "unrounded_ranks": {
+              "all_train": 45.55809114030943,
+              "all_three_encoded": 58.0151299320951,
+              "expanded_supported_30": 58.348570072717635,
+              "supplement_only_supported_30": 28.880407124681934
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "철근콘크리트조",
+              6
+            ],
+            "train_n": 508,
+            "ranks": {
+              "all_train": 42.3,
+              "all_three_encoded": 55.7,
+              "expanded_supported_30": 56.0,
+              "supplement_only_supported_30": 18.5
+            },
+            "unrounded_ranks": {
+              "all_train": 42.323042433625204,
+              "all_three_encoded": 55.68755445530861,
+              "expanded_supported_30": 56.04700824877524,
+              "supplement_only_supported_30": 18.50236277717194
+            }
+          },
+          {
+            "attrs": [
+              "음식점",
+              "블록조",
+              1
+            ],
+            "train_n": 256,
+            "ranks": {
+              "all_train": 36.4,
+              "all_three_encoded": 47.6,
+              "expanded_supported_30": 47.9,
+              "supplement_only_supported_30": 8.6
+            },
+            "unrounded_ranks": {
+              "all_train": 36.37871583243694,
+              "all_three_encoded": 47.634392244181065,
+              "expanded_supported_30": 47.948972043491,
+              "supplement_only_supported_30": 8.56052344601963
+            }
+          },
+          {
+            "attrs": [
+              "음식점",
+              "철골철근콘크리트조",
+              1
+            ],
+            "train_n": 43,
+            "ranks": {
+              "all_train": 66.9,
+              "all_three_encoded": 70.4,
+              "expanded_supported_30": 70.7,
+              "supplement_only_supported_30": 80.7
+            },
+            "unrounded_ranks": {
+              "all_train": 66.89202095040865,
+              "all_three_encoded": 70.40881242479982,
+              "expanded_supported_30": 70.72801373400142,
+              "supplement_only_supported_30": 80.72519083969465
+            }
+          },
+          {
+            "attrs": [
+              "음식점",
+              "철골철근콘크리트조",
+              3
+            ],
+            "train_n": 49,
+            "ranks": {
+              "all_train": 36.9,
+              "all_three_encoded": 48.4,
+              "expanded_supported_30": 48.7,
+              "supplement_only_supported_30": 13.4
+            },
+            "unrounded_ranks": {
+              "all_train": 36.94821710413881,
+              "all_three_encoded": 48.415091208320085,
+              "expanded_supported_30": 48.71453096431114,
+              "supplement_only_supported_30": 13.440567066521265
+            }
+          },
+          {
+            "attrs": [
+              "일반업무",
+              "철골철근콘크리트조",
+              6
+            ],
+            "train_n": 48,
+            "ranks": {
+              "all_train": 43.3,
+              "all_three_encoded": 56.9,
+              "expanded_supported_30": 57.3,
+              "supplement_only_supported_30": 23.6
+            },
+            "unrounded_ranks": {
+              "all_train": 43.25193771174087,
+              "all_three_encoded": 56.93777919150289,
+              "expanded_supported_30": 57.2961882563122,
+              "supplement_only_supported_30": 23.555070883315157
+            }
+          },
+          {
+            "attrs": [
+              "창고시설",
+              "블록조",
+              1
+            ],
+            "train_n": 304,
+            "ranks": {
+              "all_train": 81.3,
+              "all_three_encoded": 82.6,
+              "expanded_supported_30": 82.7,
+              "supplement_only_supported_30": 90.2
+            },
+            "unrounded_ranks": {
+              "all_train": 81.31754345400259,
+              "all_three_encoded": 82.60196108260611,
+              "expanded_supported_30": 82.67059332561027,
+              "supplement_only_supported_30": 90.20356234096691
+            }
+          },
+          {
+            "attrs": [
+              "판매시설",
+              "블록조",
+              1
+            ],
+            "train_n": 66,
+            "ranks": {
+              "all_train": 74.1,
+              "all_three_encoded": 77.0,
+              "expanded_supported_30": 77.1,
+              "supplement_only_supported_30": 84.1
+            },
+            "unrounded_ranks": {
+              "all_train": 74.11759975068611,
+              "all_three_encoded": 76.96211985008367,
+              "expanded_supported_30": 77.11558055466384,
+              "supplement_only_supported_30": 84.0966921119593
+            }
+          }
+        ]
+      },
+      "cas": {
+        "published_ranks_reproduced": 24,
+        "differences": {
+          "all_train": {
+            "max_abs_percentile_points": 0.0,
+            "worst_profile": [
+              "공동주택",
+              "철골철근콘크리트조",
+              3
+            ],
+            "max_abs_unrounded_points": 0.0,
+            "all_train_rank": 95.0,
+            "rank": 95.0,
+            "changed_displayed_rank_count": 0
+          },
+          "all_three_encoded": {
+            "max_abs_percentile_points": 16.5,
+            "worst_profile": [
+              "공장시설",
+              "철골철근콘크리트조",
+              1
+            ],
+            "max_abs_unrounded_points": 16.494264019310734,
+            "all_train_rank": 51.0,
+            "rank": 34.5,
+            "changed_displayed_rank_count": 23
+          },
+          "expanded_supported_30": {
+            "max_abs_percentile_points": 16.6,
+            "worst_profile": [
+              "공장시설",
+              "철골철근콘크리트조",
+              1
+            ],
+            "max_abs_unrounded_points": 16.60802895339279,
+            "all_train_rank": 51.0,
+            "rank": 34.4,
+            "changed_displayed_rank_count": 23
+          },
+          "supplement_only_supported_30": {
+            "max_abs_percentile_points": 63.3,
+            "worst_profile": [
+              "공동주택",
+              "철골철근콘크리트조",
+              3
+            ],
+            "max_abs_unrounded_points": 63.32017898629667,
+            "all_train_rank": 95.0,
+            "rank": 31.7,
+            "changed_displayed_rank_count": 24
+          }
+        },
+        "displayed_rank_auc_n": 2210,
+        "displayed_rank_auc": {
+          "all_train": 0.6270611044468295,
+          "all_three_encoded": 0.6270611044468295,
+          "expanded_supported_30": 0.6270611044468295,
+          "supplement_only_supported_30": 0.6270611044468295
+        },
+        "profiles": [
+          {
+            "attrs": [
+              "공동주택",
+              "철골철근콘크리트조",
+              3
+            ],
+            "train_n": 38,
+            "ranks": {
+              "all_train": 95.0,
+              "all_three_encoded": 93.2,
+              "expanded_supported_30": 93.3,
+              "supplement_only_supported_30": 31.7
+            },
+            "unrounded_ranks": {
+              "all_train": 95.01774350828867,
+              "all_three_encoded": 93.16248772594632,
+              "expanded_supported_30": 93.31584016078831,
+              "supplement_only_supported_30": 31.697564521992007
+            }
+          },
+          {
+            "attrs": [
+              "공동주택",
+              "철골철근콘크리트조",
+              6
+            ],
+            "train_n": 171,
+            "ranks": {
+              "all_train": 76.8,
+              "all_three_encoded": 68.1,
+              "expanded_supported_30": 68.1,
+              "supplement_only_supported_30": 29.8
+            },
+            "unrounded_ranks": {
+              "all_train": 76.76505182310778,
+              "all_three_encoded": 68.09091789176705,
+              "expanded_supported_30": 68.09566346113584,
+              "supplement_only_supported_30": 29.798255179934575
+            }
+          },
+          {
+            "attrs": [
+              "공장시설",
+              "블록조",
+              1
+            ],
+            "train_n": 197,
+            "ranks": {
+              "all_train": 58.4,
+              "all_three_encoded": 44.4,
+              "expanded_supported_30": 44.3,
+              "supplement_only_supported_30": 25.2
+            },
+            "unrounded_ranks": {
+              "all_train": 58.395242930242375,
+              "all_three_encoded": 44.42377639785913,
+              "expanded_supported_30": 44.262146356442,
+              "supplement_only_supported_30": 25.21810250817885
+            }
+          },
+          {
+            "attrs": [
+              "공장시설",
+              "철골철근콘크리트조",
+              1
+            ],
+            "train_n": 68,
+            "ranks": {
+              "all_train": 51.0,
+              "all_three_encoded": 34.5,
+              "expanded_supported_30": 34.4,
+              "supplement_only_supported_30": 21.7
+            },
+            "unrounded_ranks": {
+              "all_train": 50.96257275843696,
+              "all_three_encoded": 34.46830873912623,
+              "expanded_supported_30": 34.35454380504417,
+              "supplement_only_supported_30": 21.68302435478008
+            }
+          },
+          {
+            "attrs": [
+              "공장시설",
+              "철골철근콘크리트조",
+              3
+            ],
+            "train_n": 62,
+            "ranks": {
+              "all_train": 57.4,
+              "all_three_encoded": 43.0,
+              "expanded_supported_30": 42.8,
+              "supplement_only_supported_30": 22.9
+            },
+            "unrounded_ranks": {
+              "all_train": 57.35124104028229,
+              "all_three_encoded": 42.9958371941859,
+              "expanded_supported_30": 42.84757212444346,
+              "supplement_only_supported_30": 22.864412940748817
+            }
+          },
+          {
+            "attrs": [
+              "노유자시설",
+              "벽돌조",
+              1
+            ],
+            "train_n": 30,
+            "ranks": {
+              "all_train": 23.9,
+              "all_three_encoded": 18.8,
+              "expanded_supported_30": 18.8,
+              "supplement_only_supported_30": 8.5
+            },
+            "unrounded_ranks": {
+              "all_train": 23.88487328219718,
+              "all_three_encoded": 18.768583954527223,
+              "expanded_supported_30": 18.785154996022165,
+              "supplement_only_supported_30": 8.524173027989823
+            }
+          },
+          {
+            "attrs": [
+              "노유자시설",
+              "철근콘크리트조",
+              1
+            ],
+            "train_n": 116,
+            "ranks": {
+              "all_train": 0.6,
+              "all_three_encoded": 0.2,
+              "expanded_supported_30": 0.2,
+              "supplement_only_supported_30": 1.1
+            },
+            "unrounded_ranks": {
+              "all_train": 0.5710092185819268,
+              "all_three_encoded": 0.21712973847621944,
+              "expanded_supported_30": 0.21075550965148573,
+              "supplement_only_supported_30": 1.054162122864413
+            }
+          },
+          {
+            "attrs": [
+              "노유자시설",
+              "철근콘크리트조",
+              3
+            ],
+            "train_n": 199,
+            "ranks": {
+              "all_train": 10.6,
+              "all_three_encoded": 11.4,
+              "expanded_supported_30": 11.4,
+              "supplement_only_supported_30": 6.4
+            },
+            "unrounded_ranks": {
+              "all_train": 10.620469876247824,
+              "all_three_encoded": 11.422822133403406,
+              "expanded_supported_30": 11.412201487850155,
+              "supplement_only_supported_30": 6.443111595783352
+            }
+          },
+          {
+            "attrs": [
+              "노유자시설",
+              "철근콘크리트조",
+              6
+            ],
+            "train_n": 48,
+            "ranks": {
+              "all_train": 1.2,
+              "all_three_encoded": 0.8,
+              "expanded_supported_30": 0.8,
+              "supplement_only_supported_30": 2.5
+            },
+            "unrounded_ranks": {
+              "all_train": 1.1691614810048958,
+              "all_three_encoded": 0.77170951636771,
+              "expanded_supported_30": 0.7704439823021202,
+              "supplement_only_supported_30": 2.5445292620865136
+            }
+          },
+          {
+            "attrs": [
+              "단독주택",
+              "블록조",
+              1
+            ],
+            "train_n": 2319,
+            "ranks": {
+              "all_train": 96.5,
+              "all_three_encoded": 95.2,
+              "expanded_supported_30": 95.4,
+              "supplement_only_supported_30": 53.1
+            },
+            "unrounded_ranks": {
+              "all_train": 96.53323012274687,
+              "all_three_encoded": 95.24043315308339,
+              "expanded_supported_30": 95.4101358047092,
+              "supplement_only_supported_30": 53.117048346055974
+            }
+          },
+          {
+            "attrs": [
+              "단독주택",
+              "블록조",
+              3
+            ],
+            "train_n": 66,
+            "ranks": {
+              "all_train": 99.2,
+              "all_three_encoded": 99.0,
+              "expanded_supported_30": 99.0,
+              "supplement_only_supported_30": 87.5
+            },
+            "unrounded_ranks": {
+              "all_train": 99.23697887869069,
+              "all_three_encoded": 98.95030909870414,
+              "expanded_supported_30": 99.03973648582634,
+              "supplement_only_supported_30": 87.49545619774628
+            }
+          },
+          {
+            "attrs": [
+              "단독주택",
+              "철골철근콘크리트조",
+              1
+            ],
+            "train_n": 68,
+            "ranks": {
+              "all_train": 75.4,
+              "all_three_encoded": 66.4,
+              "expanded_supported_30": 66.4,
+              "supplement_only_supported_30": 27.6
+            },
+            "unrounded_ranks": {
+              "all_train": 75.43051883425653,
+              "all_three_encoded": 66.35318848797488,
+              "expanded_supported_30": 66.36146663503007,
+              "supplement_only_supported_30": 27.62631770265358
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "목조",
+              1
+            ],
+            "train_n": 83,
+            "ranks": {
+              "all_train": 99.3,
+              "all_three_encoded": 99.1,
+              "expanded_supported_30": 99.1,
+              "supplement_only_supported_30": 88.8
+            },
+            "unrounded_ranks": {
+              "all_train": 99.31187357373358,
+              "all_three_encoded": 99.05334200008298,
+              "expanded_supported_30": 99.14371850880009,
+              "supplement_only_supported_30": 88.8495092693566
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "벽돌조",
+              1
+            ],
+            "train_n": 34,
+            "ranks": {
+              "all_train": 99.9,
+              "all_three_encoded": 99.9,
+              "expanded_supported_30": 100.0,
+              "supplement_only_supported_30": 99.7
+            },
+            "unrounded_ranks": {
+              "all_train": 99.93968212479768,
+              "all_three_encoded": 99.91702048211101,
+              "expanded_supported_30": 99.97627255851607,
+              "supplement_only_supported_30": 99.69102144674663
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "철골조",
+              1
+            ],
+            "train_n": 60,
+            "ranks": {
+              "all_train": 99.0,
+              "all_three_encoded": 98.6,
+              "expanded_supported_30": 98.7,
+              "supplement_only_supported_30": 86.4
+            },
+            "unrounded_ranks": {
+              "all_train": 98.9816332070009,
+              "all_three_encoded": 98.5990291396407,
+              "expanded_supported_30": 98.68522059541921,
+              "supplement_only_supported_30": 86.35041802980736
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "철근콘크리트조",
+              1
+            ],
+            "train_n": 131,
+            "ranks": {
+              "all_train": 97.8,
+              "all_three_encoded": 97.0,
+              "expanded_supported_30": 97.1,
+              "supplement_only_supported_30": 75.4
+            },
+            "unrounded_ranks": {
+              "all_train": 97.81800086455623,
+              "all_three_encoded": 97.0078968841191,
+              "expanded_supported_30": 97.11990732340503,
+              "supplement_only_supported_30": 75.38167938931298
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "철근콘크리트조",
+              3
+            ],
+            "train_n": 538,
+            "ranks": {
+              "all_train": 99.6,
+              "all_three_encoded": 99.5,
+              "expanded_supported_30": 99.6,
+              "supplement_only_supported_30": 94.5
+            },
+            "unrounded_ranks": {
+              "all_train": 99.64311923838629,
+              "all_three_encoded": 99.50903785249008,
+              "expanded_supported_30": 99.57709324884503,
+              "supplement_only_supported_30": 94.4929116684842
+            }
+          },
+          {
+            "attrs": [
+              "숙박시설",
+              "철근콘크리트조",
+              6
+            ],
+            "train_n": 508,
+            "ranks": {
+              "all_train": 98.2,
+              "all_three_encoded": 97.5,
+              "expanded_supported_30": 97.6,
+              "supplement_only_supported_30": 81.2
+            },
+            "unrounded_ranks": {
+              "all_train": 98.15326772088909,
+              "all_three_encoded": 97.46912470438546,
+              "expanded_supported_30": 97.56584365011794,
+              "supplement_only_supported_30": 81.18865866957469
+            }
+          },
+          {
+            "attrs": [
+              "음식점",
+              "블록조",
+              1
+            ],
+            "train_n": 256,
+            "ranks": {
+              "all_train": 37.2,
+              "all_three_encoded": 29.4,
+              "expanded_supported_30": 29.4,
+              "supplement_only_supported_30": 13.2
+            },
+            "unrounded_ranks": {
+              "all_train": 37.17792767886763,
+              "all_three_encoded": 29.44666491487685,
+              "expanded_supported_30": 29.389925607492284,
+              "supplement_only_supported_30": 13.213376953834969
+            }
+          },
+          {
+            "attrs": [
+              "음식점",
+              "철골철근콘크리트조",
+              1
+            ],
+            "train_n": 43,
+            "ranks": {
+              "all_train": 10.0,
+              "all_three_encoded": 10.6,
+              "expanded_supported_30": 10.6,
+              "supplement_only_supported_30": 4.2
+            },
+            "unrounded_ranks": {
+              "all_train": 10.030359997185165,
+              "all_three_encoded": 10.611005850056012,
+              "expanded_supported_30": 10.643153237400032,
+              "supplement_only_supported_30": 4.243911304980007
+            }
+          },
+          {
+            "attrs": [
+              "음식점",
+              "철골철근콘크리트조",
+              3
+            ],
+            "train_n": 49,
+            "ranks": {
+              "all_train": 35.6,
+              "all_three_encoded": 27.5,
+              "expanded_supported_30": 27.4,
+              "supplement_only_supported_30": 9.2
+            },
+            "unrounded_ranks": {
+              "all_train": 35.56995365576589,
+              "all_three_encoded": 27.473826877065843,
+              "expanded_supported_30": 27.412871439139114,
+              "supplement_only_supported_30": 9.242093784078516
+            }
+          },
+          {
+            "attrs": [
+              "일반업무",
+              "철골철근콘크리트조",
+              6
+            ],
+            "train_n": 48,
+            "ranks": {
+              "all_train": 8.7,
+              "all_three_encoded": 8.8,
+              "expanded_supported_30": 8.8,
+              "supplement_only_supported_30": 3.4
+            },
+            "unrounded_ranks": {
+              "all_train": 8.683763433293457,
+              "all_three_encoded": 8.794445904269296,
+              "expanded_supported_30": 8.809859449802504,
+              "supplement_only_supported_30": 3.4169392948018906
+            }
+          },
+          {
+            "attrs": [
+              "창고시설",
+              "블록조",
+              1
+            ],
+            "train_n": 304,
+            "ranks": {
+              "all_train": 46.3,
+              "all_three_encoded": 30.5,
+              "expanded_supported_30": 30.4,
+              "supplement_only_supported_30": 18.3
+            },
+            "unrounded_ranks": {
+              "all_train": 46.34021292209947,
+              "all_three_encoded": 30.47284495277082,
+              "expanded_supported_30": 30.366937903889905,
+              "supplement_only_supported_30": 18.302435478007997
+            }
+          },
+          {
+            "attrs": [
+              "판매시설",
+              "블록조",
+              1
+            ],
+            "train_n": 66,
+            "ranks": {
+              "all_train": 36.4,
+              "all_three_encoded": 28.6,
+              "expanded_supported_30": 28.5,
+              "supplement_only_supported_30": 10.3
+            },
+            "unrounded_ranks": {
+              "all_train": 36.448081388919604,
+              "all_three_encoded": 28.568465017218248,
+              "expanded_supported_30": 28.51759319999442,
+              "supplement_only_supported_30": 10.287168302435479
+            }
+          }
+        ]
+      }
+    },
+    "reference_note": "Supplement uses its own model's all_train score distribution; it is purple on the map, not a 5-color rank bin."
+  }
+}

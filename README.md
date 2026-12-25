@@ -56,7 +56,7 @@
 
 [실험 결과](docs/experiments.md) · [모델 선택](docs/model-selection.md) · [교란 민감도](docs/robustness.md) · [알고리즘 비교](docs/deployment-benchmark.md) · [무작위 대조](docs/permutation.md) · [연도별 재현](docs/temporal-stability.md) · [별도 Agent 평가](docs/solar-peer-benchmark.md)
 
-지도에서 **검증**을 열면 산정을 보류한 원인을 확인할 수 있습니다. 조치원역 주변 938동의 코드 조합을 다시 계산한 결과, 기존 146동(15.6%)에 탐색용 47동을 추가해 총 193동(20.6%)을 산정했습니다. **보라색은 별도 확장 모형**으로 순위 색상과 직접 비교할 수 없습니다. 나머지 745동은 보류했습니다. 추가 47동 중 10동은 같은 조건의 전국 화재가 2024년 또는 2025년에 30건 미만이어서 표본 주의 문구를 표시합니다. [보류 원인과 확장 모형 검증](docs/verification.md#coverage)
+지도에서 **검증**을 열면 산정을 보류한 원인을 확인할 수 있습니다. 조치원역 주변 938동의 코드 조합을 다시 계산한 결과, 기존 146동(15.6%)에 탐색용 47동을 추가해 총 193동(20.6%)을 산정했습니다. **보라색은 별도 확장 모형**으로 순위 색상과 직접 비교할 수 없습니다. 나머지 745동은 미확인·지원 분류 밖·학습 조합 부족으로 보류했습니다. 표시 백분위는 미분류를 포함한 전체 학습 건축·구조물 화재 99,473건의 모형 점수 분포를 기준으로 합니다. [참조 집단 민감도](docs/service.md#백분위-기준-민감도-2026-12-26-추가-검토). 추가 47동 중 10동은 같은 조건의 전국 화재가 2024년 또는 2025년에 30건 미만이어서 표본 주의 문구를 표시합니다. [보류 원인과 확장 모형 검증](docs/verification.md#coverage)
 
 ## 4. 재현과 검증
 
@@ -70,7 +70,7 @@ python -m venv .venv
 
 Linux/macOS: `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, `python verify_all.py`. Windows 및 Linux에서 실행을 검증했으며 macOS는 미검증입니다.
 
-**101개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
+**111개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
 
 ## 5. 저장소 구조
 

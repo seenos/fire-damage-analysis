@@ -49,7 +49,7 @@ map.onpointerup=e=>{
 };
 $('previous').onclick=()=>{if(rows.length)select((chosen-1+rows.length)%rows.length)};
 $('next').onclick=()=>{if(rows.length)select((chosen+1)%rows.length)};
-function color(v){return v==null?'#b9c1c4':['#a5d9d1','#499e99','#1a6270','#eea04c','#bd472e'][Math.min(4,Math.floor(v/20))]}
+function color(v){return v==null?'#b9c1c4':['#a5d9d1','#72b8ac','#579e9c','#b56924','#8f3327'][Math.min(4,Math.floor(v/20))]}
 function draw(){
   map.replaceChildren();
   rows.forEach((f,i)=>{
@@ -71,7 +71,7 @@ function draw(){
   $('map-location').textContent=source==='demo'?'가상 건물 배치도':source==='live'?liveTitle:'로컬 건물 도형';
   $('map-source-label').textContent=source==='demo'?'가상 배치도 · 실제 위치 아님':source==='live'?'건물 도형: VWorld · 조회 영역만 표시':'건물 도형: AL_D010 · 연구용';
   $('map-count').textContent=fmt(rows.length)+'동 · 산정 '+fmt(n)+'동';
-  $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 가로·세로 약 500m · '+liveTitle+' · 정보 미확인 시 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
+  $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 가로·세로 약 500m · '+liveTitle+' · 미확인·지원 분류 밖은 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
   if(extra){
     $('coverage').textContent+=' · 보라색 '+extra+'동은 별도 확장 모형으로 산정한 탐색용 결과입니다.';
     $('map-count').textContent=fmt(rows.length)+'동 · 기존 '+fmt(n-extra)+'동 · 확장 '+fmt(extra)+'동';
@@ -103,22 +103,22 @@ function render(){
   $('previous').disabled=$('next').disabled=!rows.length;
   $('map-hint').textContent=custom?'건물 선택으로 지도 분석에 돌아갑니다.':'건물을 선택하면 분석 결과를 볼 수 있습니다.';
   $('target-badge').textContent=target==='cas'?'인명피해 · 탐색용':'재산피해 상대 순위';
-  $('scope-note').textContent=(target==='cas'?'인명피해 순위는 탐색용입니다. ':'')+'화재가 발생한 사례 안에서의 상대 순위입니다. 이 건물에서 불이 날 확률은 알 수 없습니다.';
+  $('scope-note').textContent=(target==='cas'?'인명피해 순위는 탐색용입니다. ':'')+'미분류 행을 포함한 전체 학습 화재 99,473건의 모형 점수 대비 상대 순위입니다. 화재 발생 확률은 아닙니다.';
   const item=custom||rows[chosen];
   $('hub').hidden=!(source==='live'&&!custom&&item?.hub_available);$('hub').disabled=pendingHub.has(liveToken+':'+chosen);
   $('data-note').textContent=$('hub').disabled?'표제부 자료 확인 중…':(!custom&&source==='live'&&item?.data_note)||'';
-  if(!custom&&source==='live'&&item?.hub_candidate){const [u,w,h]=item.hub_candidate;$('data-note').textContent+=' · 후보: '+(u||'용도 미확인')+' / '+(w||'구조 미확인')+' / '+(h?h+'층':'층수 미확인');}
+  if(!custom&&source==='live'&&item?.hub_candidate){const [u,w,h]=item.hub_candidate;$('data-note').textContent+=' · 후보: '+(u||'용도 미확인·미지원')+' / '+(w||'구조 미확인·미지원')+' / '+(h?h+'층':'층수 미확인');}
   if(!item){$('tag').textContent='';$('title').textContent='표시할 건물이 없습니다';for(const id of ['attr','rank','desc','rules','cases'])$(id).replaceChildren();return;}
   const [u,w,h]=item.attrs,x=item.values[target];
   $('tag').textContent=custom?'직접 입력 · 가정한 조건':(source==='demo'?'가상 건물':source==='live'?'실제 VWorld 건물':'로컬 지도')+' / '+String(chosen+1).padStart(2,'0');
-  $('title').textContent=u||'용도 미확인';$('attr').textContent=(w||'구조 미확인')+' · '+(h?'지상 '+h+'층':'층수 미확인');
+  $('title').textContent=u||'용도 미확인·미지원';$('attr').textContent=(w||'구조 미확인·미지원')+' · '+(h?'지상 '+h+'층':'층수 미확인');
   $('rank').textContent=x.reason?'산정 보류':(target==='prop'?'재산':'인명')+'피해 '+x.rank.toFixed(1)+'백분위';
   $('desc').textContent=x.reason?holdReason(item.attrs)+' · 산정 보류':('같은 조건의 학습 화재 '+fmt(x.n)+'건 중 '+(target==='prop'?'대형 재산피해 ':'인명피해 ')+fmt(x.hits)+'건 · 2020–2023');
   const rules=$('rules');rules.replaceChildren();
   if(x.supplement){
     $('target-badge').textContent='확장 모형 · 탐색용';
     $('rank').textContent='확장 · '+$('rank').textContent;
-    $('scope-note').textContent='별도 모형의 학습 화재 내 순위입니다. 기존 모형과 직접 비교할 수 없으며 화재 발생 확률이 아닙니다.';
+    $('scope-note').textContent='별도 모형의 전체 학습 화재 99,473건(미분류 포함) 내 순위입니다. 기존 모형과 직접 비교할 수 없으며 화재 발생 확률이 아닙니다.';
     put(rules,'strong','같은 조건의 전국 화재 기록');
     put(rules,'p',x.validation,'note');
     put(rules,'p','이 건물의 실제 이력이 아닙니다. 확장 분류는 기존 조합 검정 대상에 포함되지 않았습니다.');
@@ -149,7 +149,7 @@ function holdReason([use,wall,height]){
   if(!use)missing.push('용도');
   if(!wall)missing.push('구조');
   if(!Number.isInteger(height)||height<1||height>=200)missing.push('층수');
-  return missing.length?missing.join('·')+' 미확인':'지원하는 학습 조합 없음';
+  return missing.length?missing.join('·')+' 미확인·미지원':'지원하는 학습 조합 없음';
 }
 function showCoverage(){
   const counts=new Map(),box=$('coverage-detail');

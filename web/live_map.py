@@ -13,7 +13,7 @@ WEATHER='https://api.open-meteo.com/v1/forecast'
 USE_NAMES={'숙박시설':'숙박시설','노유자시설':'노유자시설','공장':'공장시설','공장시설':'공장시설','창고시설':'창고시설','단독주택':'단독주택','공동주택':'공동주택','판매시설':'판매시설','교육연구시설':'교육시설','교육시설':'교육시설','일반업무시설':'일반업무','일반업무':'일반업무','음식점':'음식점','일반음식점':'음식점'}
 # Only narrower, direct classes; never infer a restaurant from a neighborhood facility.
 USE_CODES={'01':'단독주택','02':'공동주택','07':'판매시설','17':'공장시설','18':'창고시설'}
-WALL_NAMES={'블록구조':'블록조','블록조':'블록조','철골철근콘크리트구조':'철골철근콘크리트조','철골철근콘크리트조':'철골철근콘크리트조','철근콘크리트구조':'철근콘크리트조','철근콘크리트조':'철근콘크리트조','일반철골구조':'철골조','철골조':'철골조','일반철골조':'철골조','일반목구조':'목조','목조':'목조','벽돌구조':'벽돌조','벽돌조':'벽돌조','샌드위치패널조':'샌드위치패널조'}
+WALL_NAMES={'블록구조':'블록조','블록조':'블록조','블럭조':'블록조','블럭구조':'블록조','철골철근콘크리트구조':'철골철근콘크리트조','철골철근콘크리트조':'철골철근콘크리트조','철근콘크리트구조':'철근콘크리트조','철근콘크리트조':'철근콘크리트조','일반철골구조':'철골조','철골조':'철골조','일반철골조':'철골조','일반목구조':'목조','목조':'목조','벽돌구조':'벽돌조','벽돌조':'벽돌조','샌드위치패널조':'샌드위치패널조'}
 WALL_CODES={'12':'블록조','42':'철골철근콘크리트조','11':'벽돌조','21':'철근콘크리트조','31':'철골조','51':'목조'}
 class UpstreamError(RuntimeError): pass
 
@@ -110,8 +110,10 @@ def text(x):return str(x or '').strip()
 def attrs(p,hub=False):
     use=text(p.get('mainPurpsCdNm') if hub else p.get('usability'))
     wall=text(p.get('strctCdNm') if hub else p.get('strct_cd'))
-    # Extend only exact confirmed codes. Do not infer use from a neighborhood category.
-    mapped={'15000':'숙박시설','11000':'노유자시설'}.get(use)
+    # Map only compatible categories or confirmed narrower codes.
+    # 14000 also includes public offices; 08000 includes transport classes not trained here.
+    # Do not equate either with 일반업무 or another existing model.
+    mapped={'15000':'숙박시설','11000':'노유자시설','14200':'일반업무','10000':'교육시설','10004':'교육시설'}.get(use)
     if not mapped:
         mapped=USE_NAMES.get(use,USE_CODES.get(use[:2],'') if use.isdigit() else '')
     return [mapped,WALL_NAMES.get(wall,WALL_CODES.get(wall,'') if wall.isdigit() else ''),floors(p.get('grndFlrCnt') if hub else p.get('grnd_flr'))]
@@ -242,7 +244,12 @@ def layer(lon,lat,kind='gis'):
             note='도로명주소 건물 도형 · 표제부 필지 참고용, 점수 산정 보류'
         else:
             base=attrs(p);parcel=pnu(p);pk=text(p.get('mgmBldrgstPk') or p.get('mgm_bldrgst_pk'))
-            note='VWorld GIS 속성 · 미확인 값은 산정 보류'
+            note='VWorld GIS 속성 · 미확인·미지원 값은 산정 보류'
+            unsupported=[]
+            for raw,normalized,label in ((p.get('usability'),base[0],'용도'),(p.get('strct_cd'),base[1],'구조')):
+                if text(raw) not in ('','0','미상','미확인','해당없음') and not normalized:
+                    unsupported.append(label)
+            if unsupported:note+=' · 원자료 '+ '·'.join(unsupported)+' 값 있음(지원 분류와 대응 불가)'
         if stable in seen:
             row=out[seen[stable]]
             if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk:

@@ -15,6 +15,21 @@ function setup(script,fetch){
 const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
 (async()=>{
  const a=setup(embedded,()=>{throw Error('offline network call')});await wait();await wait();
+ // The legend uses the exact same five discrete score bands as the paths.
+ const css=fs.readFileSync(path.join(root,'web','style.css'),'utf8');
+ const palette=['#a5d9d1','#72b8ac','#579e9c','#b56924','#8f3327'];
+ const lum=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
+ for(let i=0;i<palette.length;i++){
+   assert.equal(vm.runInContext('color('+i*20+')',a.context),palette[i]);
+   assert.equal(vm.runInContext('color('+(i*20+19.99)+')',a.context),palette[i]);
+   assert(css.includes(palette[i]+' '+i*20+'% '+(i+1)*20+'%'));
+   if(i)assert(lum(palette[i])<lum(palette[i-1]),'rank band luminance must decrease');
+ }
+ assert.equal(vm.runInContext('color(100)',a.context),palette[4]);
+ assert.equal(vm.runInContext('color(null)',a.context),'#b9c1c4');
+ const formHover=css.match(/form button:hover:not\(:disabled\)\{background:(#[0-9a-f]{6});color:#fff;/i);
+ assert(formHover,'primary form hover needs explicit contrasting foreground/background');
+ assert(1.05/(lum(formHover[1])+.05)>=4.5,'white hover label contrast');
  assert.equal(a.$('map').children.length,48);assert(a.$('building-panel').hidden);assert(!a.$('sample-tools').hidden);assert.equal(a.$('demo-streets').visibility,'visible');assert(a.$('map-count').textContent.startsWith('48동 · 산정 '));a.$('next').click();assert(!a.$('building-panel').hidden);assert.equal(a.$('selection-position').textContent,'2 / 48');a.$('previous').click();assert.equal(a.$('selection-position').textContent,'1 / 48');assert.equal(a.$('rank').textContent,'재산피해 94.0백분위');a.$('analysis-close').click();assert(a.$('building-panel').hidden);a.$('sample-q').value='공장시설';a.$('sample-search').onsubmit(event);assert(a.$('sample-results').children.length>0);a.$('sample-results').children[0].click();assert(!a.$('building-panel').hidden);a.$('cas').click();assert.equal(a.$('rank').textContent,'인명피해 51.8백분위');
  a.$('q').value='순위 근거';await a.$('chat').onsubmit(event);assert(a.$('answer').children.some(x=>x.textContent.includes('51.8백분위')));
  for(const [question,expected] of [['신고 이력과 점수','개별 건물'],['안전 인증을 받을 수 있나요','안전 여부'],['타버릴 확률','산출할 수 없습니다']]){
@@ -90,7 +105,7 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  assert(delayed.$('attr').textContent.includes('4층'));
  const b=setup(fs.readFileSync(path.join(root,'web','app.js'),'utf8'),get);await wait();await wait();assert(!b.$('live-tools').hidden);assert(b.$('sample-tools').hidden);assert(b.$('building-panel').hidden);
  b.$('live-q').value='공개 장소';await b.$('live-search').onsubmit(event);assert.equal(b.$('live-results').children.length,1);await b.$('live-results').children[0].onclick();assert.equal(b.$('rank').textContent,'산정 보류');assert.equal(b.$('demo-streets').visibility,'hidden');assert.equal(b.$('selection-position').textContent,'1 / 1');assert.equal(b.$('live-results').children.length,0);assert(b.$('weather').textContent.includes('10.4m/s'));assert(b.$('weather').textContent.includes('피해 순위에 반영하지 않음'));
- assert(b.$('coverage-detail').children[1].textContent.includes('용도·구조·층수 미확인 · 1동'));
+ assert(b.$('coverage-detail').children[1].textContent.includes('용도·구조·층수 미확인·미지원 · 1동'));
  assert(b.$('coverage').textContent.includes('가로·세로 약 500m'));
  await Promise.all([b.$('hub').onclick(),b.$('hub').onclick()]);
  assert.equal(called.filter(x=>x[0]==='/live/hub').length,1);

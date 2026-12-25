@@ -56,11 +56,21 @@ def build():
     supplement=('<h3>확장 모형의 연도별 검증</h3>'
         +table(['평가 연도','화재 건수','재산피해 AUC (95% 구간)','인명피해 AUC (95% 구간)'],tests)
         +'<p>확장 조건에 해당하는 전국 화재를 연도별로 평가했습니다. 피해 유무별로 2,000회 재표집한 구간입니다. 위 모형과 표본이 달라 AUC를 직접 비교할 수 없습니다.</p>')
+    reference=read('rank-reference-sensitivity.json')['main']
+    reference_rows=[]
+    for target,label in [('prop','재산피해'),('cas','인명피해')]:
+        for key,name in [('all_four_encoded','네 속성 분류 가능'),('four_encoded_supported_30','산정 가능한 30건 이상 조합')]:
+            d=reference['target'][target]['differences'][key]
+            reference_rows.append([label,name,f"{reference['reference_n'][key]:,}",f"{d['max_abs_unrounded_points']:.1f}",d['changed_color_bin_count']])
+    reference_html=('<h3>백분위 비교 기준 민감도</h3>'
+        +'<p>표시 백분위는 미분류 33,070건을 포함한 전체 학습 화재 99,473건의 모형 점수 분포 기준입니다. 기준을 바꾸면 백분위와 색상 구간도 달라집니다.</p>'
+        +table(['목표','대체 기준','학습 화재 건수','최대 차이(백분위점, 반올림 전)','색상 구간 변경(57개 중)'],reference_rows)
+        +'<p>모형 자체와 현재 점수 정의를 바꾸지 않은 민감도 확인입니다. 실제 건물 전체의 순위나 발생 확률이 아니며, 색상은 통계적 위험 등급이 아닙니다.</p>')
     parts.append(panel('ranking','02','실제 선별 지표','우위 미입증','warn','복합 조건을 쓰면 상위 점검 대상 선택이 더 나아지는가?',
         '같은 지도 산정 가능 평가 집단에서 단일 조건 모형의 AUC와 Precision@10%를 함께 비교.',
         f"복합 모형 AUC {m['pairs']['auc']:.4f} · 상위 10% {pct(m['pairs']['top10'],2)}",
-        table(['모형','AUC','Precision@10%'],modelrows)+'<p>상위 10% 선별에서 더 좋은 방법이라는 확실한 근거는 없다. 순위 비교와 피해 사례 선별을 구분하며, 비화재 건물에 대한 성능은 알 수 없다.</p>'+supplement,
-        'results/selection-evaluation.json · results/supplement.json · docs/model-selection.md'))
+        table(['모형','AUC','Precision@10%'],modelrows)+'<p>상위 10% 선별에서 더 좋은 방법이라는 확실한 근거는 없다. 순위 비교와 피해 사례 선별을 구분하며, 비화재 건물에 대한 성능은 알 수 없다.</p>'+supplement+reference_html,
+        'results/selection-evaluation.json · results/supplement.json · results/rank-reference-sensitivity.json · docs/service.md'))
     mine=benchmark['mining_actual_2020_23']
     parts.append(panel('cost','03','알고리즘의 실제 비용','trade-off 확인','ok','PCY와 LSH가 동일한 결과를 유지하며 실제 계산량을 줄이는가?',
         '동일 입력·출력 기준으로 비교량, 실행시간, 자료구조 비용을 비교.',

@@ -42,7 +42,8 @@ def test_pair(groups):
                for m,k in groups[1:])
 
 def compare(counts,a,b):
-    # Unknown categories are excluded from controls, never treated as absence.
+    # Only encoded, map-supported categories are included in controls.
+    # Missing AND known-but-unsupported categories are excluded, never treated as absence.
     fa,fb=a.split(':')[0],b.split(':')[0]
     total=[[0,0] for _ in range(3)]
     for (bag,y),n in counts.items():

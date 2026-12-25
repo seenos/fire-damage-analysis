@@ -46,6 +46,17 @@ class Supplement(unittest.TestCase):
         for wall in ['32','19','33']:
             self.assertEqual(live_map.attrs({'strct_cd':wall})[1],'')
 
+    def test_confirmed_use_and_spelling_mappings(self):
+        from analysis.train_supplement import group
+        for code,want in [('14200','일반업무'),('10000','교육시설'),('10004','교육시설')]:
+            self.assertEqual(live_map.attrs({'usability':code})[0],want)
+        for wall in ('블럭조','블록조'):
+            self.assertEqual(live_map.attrs({'strct_cd':wall})[1],'블록조')
+            self.assertEqual(group({'FCLT_PLC_MCLSF_NM':'단독주택','FCLT_PLC_LCLSF_NM':'주거','BLDG_STRCTR_NM':wall,'GRND_NOFL':'1'}),('단독주택','블록조',1))
+        for raw in ('시멘트벽돌조','시멘트블럭조','치장벽돌조'):
+            self.assertEqual(live_map.attrs({'strct_cd':raw})[1],'')
+            self.assertEqual(group({'FCLT_PLC_MCLSF_NM':'단독주택','FCLT_PLC_LCLSF_NM':'주거','BLDG_STRCTR_NM':raw,'GRND_NOFL':'1'})[1],'')
+    
     def test_separate_profiles(self):
         self.assertEqual(len(agent.SUPPLEMENT),24)
         for a,p in agent.SUPPLEMENT.items():

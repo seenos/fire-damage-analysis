@@ -2,7 +2,7 @@ $('compare').onclick=()=>$('panel').showModal();
 $('close').onclick=()=>$('panel').close();
 function getValues([u,w,h]){
   const item=Number.isInteger(h)&&h>=1&&h<200&&snapshot.catalog[[u,w,h<=2?1:h<=5?3:6].join('|')];
-  const empty={reason:'속성 미확인 또는 학습 화재 30건 미만 · 산정 보류'};
+  const empty={reason:u&&w&&Number.isInteger(h)&&h>=1&&h<200?'지원 분류 밖 또는 학습 화재 30건 미만 · 산정 보류':'속성 미확인 또는 학습 화재 30건 미만 · 산정 보류'};
   return item||{prop:empty,cas:empty};
 }
 async function api(path,data){

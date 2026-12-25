@@ -19,6 +19,8 @@ def group(r):
     if use in ('학교','연구,학원') and r['FCLT_PLC_LCLSF_NM'].strip()=='교육시설':
         use='교육시설'
     wall=r['BLDG_STRCTR_NM'].strip()
+    # 블럭/블록 is a spelling variant; do not collapse cement/facing brick or mixed construction.
+    if wall=='블럭조':wall='블록조'
     h=to_float(r['GRND_NOFL'])
     band=0 if not h or not h.is_integer() or not 1<=h<200 else 1 if h<=2 else 3 if h<=5 else 6
     return (use if use in USES else '',wall if wall in WALLS else '',band)
