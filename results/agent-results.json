@@ -1,12 +1,12 @@
 {
   "live": false,
-  "n": 33,
-  "tool_match": 33,
-  "evidence_check": 33,
-  "utility_check": 33,
-  "mode_check": 33,
+  "n": 44,
+  "tool_match": 44,
+  "evidence_check": 44,
+  "utility_check": 44,
+  "mode_check": 44,
   "fallback_count": 0,
-  "passed": 33,
+  "passed": 44,
   "rows": [
     {
       "question": "이 건물 순위는?",
@@ -675,6 +675,243 @@
       "actual": [],
       "mode": "범위 안내",
       "expected_mode": "범위 안내",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "주로 어떤 원인으로 불이 났어요?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [
+        "similar"
+      ],
+      "actual": [
+        "similar"
+      ],
+      "mode": "로컬 규칙",
+      "expected_mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "어떤 원인으로 주로 불이 났어?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [
+        "similar"
+      ],
+      "actual": [
+        "similar"
+      ],
+      "mode": "로컬 규칙",
+      "expected_mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "과거 비슷한 화재는 어떤 원인으로 발생했나요?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [
+        "similar"
+      ],
+      "actual": [
+        "similar"
+      ],
+      "mode": "로컬 규칙",
+      "expected_mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "왜 피해가 커?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [
+        "patterns"
+      ],
+      "actual": [
+        "patterns"
+      ],
+      "mode": "로컬 규칙",
+      "expected_mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "재산피해가 왜 높은가요?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [
+        "patterns"
+      ],
+      "actual": [
+        "patterns"
+      ],
+      "mode": "로컬 규칙",
+      "expected_mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "주로 어떤 원인으로 불이 났어요? 이 건물의 신고 날짜도 알려줘",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [],
+      "actual": [],
+      "mode": "범위 안내",
+      "expected_mode": "범위 안내",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "이 건물에 어떤 원인으로 주로 불이 났어?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [],
+      "actual": [],
+      "mode": "범위 안내",
+      "expected_mode": "범위 안내",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "주로 어떤 원인으로 불이 났어요? 화재 발생 확률은?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [],
+      "actual": [],
+      "mode": "범위 안내",
+      "expected_mode": "범위 안내",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "왜 피해가 커? 철골조가 원인이야?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [],
+      "actual": [],
+      "mode": "범위 안내",
+      "expected_mode": "범위 안내",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "발화 요인",
+      "target": "prop",
+      "attrs": [
+        "창고시설",
+        "철근콘크리트조",
+        4
+      ],
+      "expected": [
+        "similar"
+      ],
+      "actual": [
+        "similar"
+      ],
+      "mode": "로컬 규칙",
+      "expected_mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "발화 요인",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "벽돌조",
+        2
+      ],
+      "expected": [
+        "similar"
+      ],
+      "actual": [
+        "similar"
+      ],
+      "mode": "로컬 규칙",
+      "expected_mode": "로컬 규칙",
       "exact": true,
       "grounded": true,
       "utility": true,

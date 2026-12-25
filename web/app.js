@@ -140,7 +140,7 @@ function render(){
   }
   const cases=$('cases');cases.replaceChildren();
   put(cases,'div','2020–2025년 최고 유사도 화재의 발화 요인별 빈도 상위 3개 · 선택 피해 유형 내 구성비 · 개별 건물 이력이 아닙니다.','note');
-  for(const r of x.similar||[])put(cases,'p','최고 Jaccard '+r.similarity.toFixed(3)+' · '+r.pattern_count+'개 동률 프로필 · '+r.cause+' '+fmt(r.count)+' / '+fmt(r.denominator)+'건 ('+(100*r.share).toFixed(1)+'%) · 2020–2025년 '+(r.target==='prop'?'대형 재산피해':'인명피해')+' 화재 집계');
+  for(const r of x.similar||[])put(cases,'p','최고 Jaccard '+r.similarity.toFixed(3)+' · '+r.pattern_count+'개 동률 프로필 · '+r.cause+' '+fmt(r.count)+' / '+fmt(r.denominator)+'건 ('+(100*r.share).toFixed(1)+'%) · 2020–2025년 '+(r.target==='prop'?'대형 재산피해':'인명피해')+' 화재 집계'+(r.denominator<30?' · 표본 주의: 전체 사례가 30건 미만으로 대표성이 검증되지 않았습니다.':''));
   if(!x.reason&&!x.similar?.length)put(cases,'p','해당 피해 유형의 유사 사례가 없습니다.');
   if(x.reason)put(cases,'p','사례 조회를 보류합니다.');
 }

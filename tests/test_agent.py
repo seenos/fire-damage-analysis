@@ -46,11 +46,33 @@ class AgentAudit(unittest.TestCase):
 
     def test_independent_question_matrix(self):
         report=evaluate()
-        self.assertEqual(report['n'],33)
+        self.assertEqual(report['n'],44)
         for row in report['rows']:
             with self.subTest(q=row['question']):
                 self.assertTrue(row['passed'],row)
         self.assertEqual(report['fallback_count'],0)
+
+    def test_small_cause_sample_boundary(self):
+        for attrs,denom,expected in ((['창고시설','철근콘크리트조',4],29,True),(['공장시설','벽돌조',2],30,False)):
+            rows=evidence(attrs,'prop','similar')
+            self.assertTrue(rows)
+            for line in rows:
+                self.assertIn(f'전체 {denom}건',line)
+                self.assertEqual('표본 주의' in line,expected)
+                self.assertEqual('대표성이 검증되지' in line,expected)
+            code,body=request('/ask',dict(source='custom',attrs=attrs,target='prop',question='발화 요인'))
+            self.assertEqual(code,200)
+            self.assertEqual(json.loads(body)['lines'],rows)
+
+    def test_natural_rephrasing_and_mixed_guard(self):
+        for q in ('보통 어떤 발화 요인으로 불이 났나요?', '어떤 원인으로 대체로 불이 났나요?'):
+            self.assertEqual(answer(A,'prop',q)['tools'],['similar'])
+        for q in ('왜 재산피해가 심한가요?', '피해가 왜 높아?'):
+            self.assertEqual(answer(A,'prop',q)['tools'],['patterns'])
+        call=Mock()
+        for q in ('주로 어떤 원인으로 불이 났어요? 여기에 불이 난 적 있어?', '어떤 원인으로 주로 불이 났어? 화재가 날 확률은?', '주로 어떤 원인으로 불이 났어요? 이 구조가 화재를 일으킨 원인이야?'):
+            self.assertEqual(answer(A,'prop',q,call)['mode'],'범위 안내')
+        call.assert_not_called()
 
     def test_check_only_and_diagnostics(self):
         q='관리자에게 무엇을 문의할까요?'

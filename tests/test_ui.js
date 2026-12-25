@@ -29,6 +29,24 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
   assert.equal(JSON.stringify([...out.tools].sort()),JSON.stringify([...row.expected].sort()),row.question);
   assert.equal(out.mode,row.expected_mode==='로컬 규칙'?'오프라인 규칙':row.expected_mode,row.question);
  }
+ // Exercise actual UI render and offline chat for the 29/30 denominator boundary.
+ async function checkCauseWarning(ui,attrs,denom,expected){
+   ui.$('prop').click();
+   ui.$('use').value=attrs[0];ui.$('wall').value=attrs[1];ui.$('height').value=String(attrs[2]);
+   await ui.$('custom').onsubmit(event);
+   const lines=ui.$('cases').children.slice(1).map(x=>x.textContent);
+   assert(lines.length>0);
+   for(const line of lines){assert(line.includes('/ '+denom+'건'));assert.equal(line.includes('표본 주의'),expected);assert.equal(line.includes('대표성이 검증되지'),expected);}
+ }
+ await checkCauseWarning(a,['창고시설','철근콘크리트조',4],29,true);
+ a.$('q').value='주로 어떤 원인으로 불이 났어요?';await a.$('chat').onsubmit(event);
+ assert(a.$('answer').children.some(x=>x.textContent.includes('표본 주의')&&x.textContent.includes('48.3%')));
+ await checkCauseWarning(a,['공장시설','벽돌조',2],30,false);
+ a.$('q').value='어떤 원인으로 주로 불이 났어?';await a.$('chat').onsubmit(event);
+ assert(a.$('answer').children.some(x=>x.textContent.includes('43.3%')));
+ assert(!a.$('answer').children.some(x=>x.textContent.includes('표본 주의')));
+ a.$('q').value='주로 어떤 원인으로 불이 났어요? 이 건물 신고 날짜는?';await a.$('chat').onsubmit(event);
+ assert(a.$('answer').children.some(x=>x.textContent.includes('개별 건물')));
  const added=await vm.runInContext('api("/custom",{attrs:["숙박시설","철근콘크리트조",4]})',a.context);
  assert(added.prop.supplement&&added.prop.n>=30);
  const extraAnswer=await vm.runInContext('api("/ask",{attrs:["공동주택","철골철근콘크리트조",8],target:"prop",question:"철골철근콘크리트조 점수"})',a.context);
@@ -48,6 +66,7 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  const called=[];const get=(path,opts)=>{called.push([path,opts?.method]);let body=opts?.body?JSON.parse(opts.body):{};let out;
   if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation};
   else if(path==='/map/demo')out=snapshot.demo.map(x=>({...x,values:values(x.attrs)}));
+  else if(path==='/custom')out=values(body.attrs);
   else if(path==='/live/search')out={items:[{title:'공개 장소',lon:127,lat:36.6}]};
   else if(path==='/live/map')out={token:'fixture',rows:[{...snapshot.demo[0],attrs:['','',0],values:values(['','',0]),hub_available:true,data_note:'GIS 결측'}]};
   else if(path==='/live/weather')out={observed_at:'2026-12-25T11:00',temperature_c:-3.2,humidity:25,wind_ms:10.4};
@@ -77,5 +96,7 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  assert.equal(called.filter(x=>x[0]==='/live/hub').length,1);
  assert.equal(b.$('hub').disabled,false);assert.equal(b.$('coverage-detail').children[0].textContent,'1동 중 0동 보류');
  assert.equal(b.$('rank').textContent,'재산피해 94.0백분위');b.$('cas').click();b.$('q').value='순위';await b.$('chat').onsubmit(event);assert(b.$('answer').children.some(x=>x.textContent.includes('51.8')));assert(called.filter(x=>x[0].startsWith('/live/')).every(x=>x[1]==='POST'));
+ await checkCauseWarning(b,['창고시설','철근콘크리트조',4],29,true);
+ await checkCauseWarning(b,['공장시설','벽돌조',2],30,false);
  console.log('PASS: offline and live-map DOM contract, weather display, selected-mode evidence, no offline fetch.');
 })().catch(e=>{console.error(e);process.exitCode=1});

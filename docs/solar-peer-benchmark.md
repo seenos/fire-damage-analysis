@@ -47,7 +47,7 @@ API 연결이 정상인지에 대한 과거 두 건의 profile 검증은 이 독
 저장소 루트에서 다음을 실행한다. 기본 실행은 외부 API 호출이 없다.
 
 ```bash
-python -m web.benchmark_solar_peer --output results/solar-peer-cause-v2.json
+python -m web.benchmark_solar_peer
 python -m unittest -v tests.test_solar_peer_benchmark
 ```
 
@@ -62,3 +62,5 @@ python -m web.benchmark_solar_peer --live --output solar-local.json
 각 답변의 벽시계 실행 시간(ms), API 요청 시도 수, 응답의 `usage.prompt_tokens`, `usage.completion_tokens`, `usage.total_tokens`, 제공 시 cached tokens 및 반환 모델 이름을 기록한다. 사용량이 빠졌거나 실패한 요청은 총합을 임의로 추정하지 않는다. 비용 계산은 운영자가 확인한 실제 요율을 `--input-usd-per-million` 및 `--output-usd-per-million`으로 함께 지정한 경우만 계산하는 총액 추정(캐시 할인·세금 미반영)이다. [API 사용량 공식 문서](https://console.upstage.ai/docs/capabilities/generate/chat)와 [모델 가격 안내](https://console.upstage.ai/docs/models/solar-mini-4-5)를 참조한다. 프로모션 및 실제 청구 조건은 달라질 수 있다.
 
 시간 값은 단일 실행 환경에서의 관찰값으로 일반적인 지연/비용을 보장하지 않는다. 모델 별칭의 변경, 실제 API 지연, 입력 표현, 소규모 비확률 표본의 영향을 받는다. 과제 평가 범위에서는 고정 시험지에 대해 Solar가 **실제로** 개선하는 질문과 실패하는 질문을 확인한 후에만 일반 사용자 대상 평가로 확대하는 것이 타당하다.
+
+후속 변경: 30건 미만의 발화 요인 집계에는 표본 주의를 표시하고 자연스러운 질문 표현 및 혼합 범위 제한을 추가했다. 기존 v2 정답표의 20문항 결과를 새로 로컬 대조하니 여전히 19/20(기존 P19 안내 문구 차이), 필수 사실·도구 20/20, 범위 위반 0건이었다. 이전 실제 Solar 및 v2 로컬 보고서를 덮어쓰지 않았으며 새 계약의 실제 API 호출은 하지 않았다. 추가 문항은 [현재 고정 로컬 회귀 44개](../results/agent-results.json)에 포함한다.
