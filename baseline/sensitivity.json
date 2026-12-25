@@ -1,0 +1,236 @@
+{
+  "types": {
+    "건축,구조물": 148338,
+    "선박,항공기": 697,
+    "기타(쓰레기 화재등)": 1681,
+    "위험물,가스제조소등": 177
+  },
+  "missing": {
+    "BLDG_STRCTR_NM": 2427,
+    "GRND_NOFL": 2496
+  },
+  "False": {
+    "train": 101220,
+    "test": 49673,
+    "staticprop": {
+      "single": {
+        "auc": 0.7399,
+        "auc_ci95": [
+          0.7306,
+          0.7492
+        ],
+        "top10_hit_rate": 0.259,
+        "top10_vs_base": 3.39,
+        "distinct_scores": 214
+      },
+      "pairs": {
+        "auc": 0.7476,
+        "auc_ci95": [
+          0.7384,
+          0.7569
+        ],
+        "top10_hit_rate": 0.2652,
+        "top10_vs_base": 3.47,
+        "distinct_scores": 214
+      },
+      "delta": [
+        0.007750948093940058,
+        0.004147304492537047,
+        0.011354591695343069
+      ]
+    },
+    "staticcas": {
+      "single": {
+        "auc": 0.6132,
+        "auc_ci95": [
+          0.6019,
+          0.6244
+        ],
+        "top10_hit_rate": 0.0937,
+        "top10_vs_base": 1.63,
+        "distinct_scores": 214
+      },
+      "pairs": {
+        "auc": 0.6138,
+        "auc_ci95": [
+          0.6026,
+          0.6251
+        ],
+        "top10_hit_rate": 0.094,
+        "top10_vs_base": 1.63,
+        "distinct_scores": 214
+      },
+      "delta": [
+        0.0006776468642148981,
+        -0.003674985859760369,
+        0.005030279588190165
+      ]
+    },
+    "contextprop": {
+      "single": {
+        "auc": 0.7516,
+        "auc_ci95": [
+          0.7424,
+          0.7608
+        ],
+        "top10_hit_rate": 0.2701,
+        "top10_vs_base": 3.54,
+        "distinct_scores": 6563
+      },
+      "pairs": {
+        "auc": 0.7642,
+        "auc_ci95": [
+          0.7551,
+          0.7733
+        ],
+        "top10_hit_rate": 0.2732,
+        "top10_vs_base": 3.58,
+        "distinct_scores": 6563
+      },
+      "delta": [
+        0.012593645753626315,
+        0.008423161373852113,
+        0.016764130133400515
+      ]
+    },
+    "contextcas": {
+      "single": {
+        "auc": 0.624,
+        "auc_ci95": [
+          0.6127,
+          0.6352
+        ],
+        "top10_hit_rate": 0.1147,
+        "top10_vs_base": 1.99,
+        "distinct_scores": 6563
+      },
+      "pairs": {
+        "auc": 0.6261,
+        "auc_ci95": [
+          0.6148,
+          0.6373
+        ],
+        "top10_hit_rate": 0.1083,
+        "top10_vs_base": 1.88,
+        "distinct_scores": 6563
+      },
+      "delta": [
+        0.002112881827743829,
+        -0.004452656431262767,
+        0.008678420086750425
+      ]
+    }
+  },
+  "True": {
+    "train": 99473,
+    "test": 48865,
+    "staticprop": {
+      "single": {
+        "auc": 0.7415,
+        "auc_ci95": [
+          0.7322,
+          0.7509
+        ],
+        "top10_hit_rate": 0.2611,
+        "top10_vs_base": 3.41,
+        "distinct_scores": 214
+      },
+      "pairs": {
+        "auc": 0.7495,
+        "auc_ci95": [
+          0.7403,
+          0.7588
+        ],
+        "top10_hit_rate": 0.2661,
+        "top10_vs_base": 3.47,
+        "distinct_scores": 214
+      },
+      "delta": [
+        0.00800380617996932,
+        0.004234407109267613,
+        0.011773205250671026
+      ]
+    },
+    "staticcas": {
+      "single": {
+        "auc": 0.6141,
+        "auc_ci95": [
+          0.6028,
+          0.6255
+        ],
+        "top10_hit_rate": 0.0952,
+        "top10_vs_base": 1.65,
+        "distinct_scores": 214
+      },
+      "pairs": {
+        "auc": 0.6148,
+        "auc_ci95": [
+          0.6035,
+          0.6261
+        ],
+        "top10_hit_rate": 0.0946,
+        "top10_vs_base": 1.64,
+        "distinct_scores": 214
+      },
+      "delta": [
+        0.0006720435481266662,
+        -0.0035235976420938675,
+        0.0048676847383472
+      ]
+    },
+    "contextprop": {
+      "single": {
+        "auc": 0.7534,
+        "auc_ci95": [
+          0.7442,
+          0.7627
+        ],
+        "top10_hit_rate": 0.2712,
+        "top10_vs_base": 3.54,
+        "distinct_scores": 6524
+      },
+      "pairs": {
+        "auc": 0.7663,
+        "auc_ci95": [
+          0.7572,
+          0.7754
+        ],
+        "top10_hit_rate": 0.2738,
+        "top10_vs_base": 3.57,
+        "distinct_scores": 6524
+      },
+      "delta": [
+        0.012833683911162908,
+        0.008691728637562637,
+        0.016975639184763178
+      ]
+    },
+    "contextcas": {
+      "single": {
+        "auc": 0.6256,
+        "auc_ci95": [
+          0.6143,
+          0.6369
+        ],
+        "top10_hit_rate": 0.1154,
+        "top10_vs_base": 2.0,
+        "distinct_scores": 6524
+      },
+      "pairs": {
+        "auc": 0.6271,
+        "auc_ci95": [
+          0.6158,
+          0.6384
+        ],
+        "top10_hit_rate": 0.1078,
+        "top10_vs_base": 1.86,
+        "distinct_scores": 6524
+      },
+      "delta": [
+        0.0014966746884201854,
+        -0.004949356328759179,
+        0.007942705705599549
+      ]
+    }
+  }
+}
