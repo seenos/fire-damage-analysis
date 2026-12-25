@@ -8,7 +8,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe verify_all.py
 ```
 
-91개 자동 테스트(분석·선택·민감도·알고리즘·서비스·Agent 등 84개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
+95개 자동 테스트(분석·선택·민감도·알고리즘·서비스·Agent 등 88개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
 
 Linux/macOS에서는 다음처럼 가상환경을 활성화한 뒤 같은 명령을 사용할 수 있다. macOS 자체는 직접 검증하지 않았다.
 
@@ -70,6 +70,7 @@ python -m web.evaluate_agent
 
 ```bash
 python -m analysis.train
+python -m analysis.train_supplement
 python -m analysis.cases
 python -m analysis.cost
 python -m web.evaluate_agent
@@ -131,6 +132,7 @@ Node.js가 이미 설치된 경우 `node test_ui.js`로 오프라인 및 실지�
 python prepare_data.py
 python -m analysis.analyze
 python -m analysis.train
+python -m analysis.train_supplement
 python -m analysis.cases
 python -m analysis.evaluate_selection
 python -m analysis.evaluate_robustness
@@ -161,3 +163,5 @@ python -m web.offline
 ```
 
 위 통계 실험은 원천 자료가 필요하다. Agent 기본 테스트는 저장된 자료만 사용하며 키나 외부 호출이 필요 없다. **실제 Solar 비교는 별도 승인 및 키가 필요하며 최초 기준선 실행에서 미실행**이다. [실제 비교 명령과 비용 제한](solar-peer-benchmark.md)을 참조한다. 기본 재현 명령은 실제 API를 부르지 않는다.
+
+확장 모형은 python -m analysis.train_supplement로 results/supplement.json을 재생성한다. python -m unittest tests.test_supplement는 저장된 조치원역 코드 조합을 다시 계산한다. 모형을 재생성한 뒤 python -m web.offline을 실행하고 서버를 다시 시작한다.

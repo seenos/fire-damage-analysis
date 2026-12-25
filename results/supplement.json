@@ -1,0 +1,425 @@
+{
+  "cut": 35492.0,
+  "train_n": 99473,
+  "evaluation_n": 2137,
+  "evaluation": {
+    "prop": {
+      "positive": 129,
+      "auc": 0.67802
+    },
+    "cas": {
+      "positive": 182,
+      "auc": 0.62944
+    }
+  },
+  "profiles": [
+    {
+      "attrs": [
+        "공동주택",
+        "철골철근콘크리트조",
+        3
+      ],
+      "n": 38,
+      "supplement": true,
+      "prop": {
+        "rank": 66.5,
+        "hits": 3
+      },
+      "cas": {
+        "rank": 95.0,
+        "hits": 4
+      }
+    },
+    {
+      "attrs": [
+        "공동주택",
+        "철골철근콘크리트조",
+        6
+      ],
+      "n": 171,
+      "supplement": true,
+      "prop": {
+        "rank": 45.9,
+        "hits": 3
+      },
+      "cas": {
+        "rank": 76.8,
+        "hits": 7
+      }
+    },
+    {
+      "attrs": [
+        "공장시설",
+        "블록조",
+        1
+      ],
+      "n": 197,
+      "supplement": true,
+      "prop": {
+        "rank": 87.5,
+        "hits": 53
+      },
+      "cas": {
+        "rank": 58.4,
+        "hits": 10
+      }
+    },
+    {
+      "attrs": [
+        "공장시설",
+        "철골철근콘크리트조",
+        1
+      ],
+      "n": 68,
+      "supplement": true,
+      "prop": {
+        "rank": 94.0,
+        "hits": 13
+      },
+      "cas": {
+        "rank": 51.0,
+        "hits": 3
+      }
+    },
+    {
+      "attrs": [
+        "공장시설",
+        "철골철근콘크리트조",
+        3
+      ],
+      "n": 62,
+      "supplement": true,
+      "prop": {
+        "rank": 87.7,
+        "hits": 15
+      },
+      "cas": {
+        "rank": 57.4,
+        "hits": 6
+      }
+    },
+    {
+      "attrs": [
+        "노유자시설",
+        "벽돌조",
+        1
+      ],
+      "n": 30,
+      "supplement": true,
+      "prop": {
+        "rank": 22.9,
+        "hits": 0
+      },
+      "cas": {
+        "rank": 23.9,
+        "hits": 1
+      }
+    },
+    {
+      "attrs": [
+        "노유자시설",
+        "철근콘크리트조",
+        1
+      ],
+      "n": 116,
+      "supplement": true,
+      "prop": {
+        "rank": 36.9,
+        "hits": 6
+      },
+      "cas": {
+        "rank": 0.6,
+        "hits": 5
+      }
+    },
+    {
+      "attrs": [
+        "노유자시설",
+        "철근콘크리트조",
+        3
+      ],
+      "n": 199,
+      "supplement": true,
+      "prop": {
+        "rank": 8.4,
+        "hits": 3
+      },
+      "cas": {
+        "rank": 10.6,
+        "hits": 5
+      }
+    },
+    {
+      "attrs": [
+        "노유자시설",
+        "철근콘크리트조",
+        6
+      ],
+      "n": 48,
+      "supplement": true,
+      "prop": {
+        "rank": 1.4,
+        "hits": 1
+      },
+      "cas": {
+        "rank": 1.2,
+        "hits": 2
+      }
+    },
+    {
+      "attrs": [
+        "단독주택",
+        "블록조",
+        1
+      ],
+      "n": 2314,
+      "supplement": true,
+      "prop": {
+        "rank": 65.3,
+        "hits": 83
+      },
+      "cas": {
+        "rank": 96.5,
+        "hits": 212
+      }
+    },
+    {
+      "attrs": [
+        "단독주택",
+        "블록조",
+        3
+      ],
+      "n": 65,
+      "supplement": true,
+      "prop": {
+        "rank": 36.2,
+        "hits": 2
+      },
+      "cas": {
+        "rank": 99.2,
+        "hits": 7
+      }
+    },
+    {
+      "attrs": [
+        "단독주택",
+        "철골철근콘크리트조",
+        1
+      ],
+      "n": 68,
+      "supplement": true,
+      "prop": {
+        "rank": 79.3,
+        "hits": 6
+      },
+      "cas": {
+        "rank": 75.4,
+        "hits": 2
+      }
+    },
+    {
+      "attrs": [
+        "숙박시설",
+        "목조",
+        1
+      ],
+      "n": 83,
+      "supplement": true,
+      "prop": {
+        "rank": 81.1,
+        "hits": 19
+      },
+      "cas": {
+        "rank": 99.3,
+        "hits": 6
+      }
+    },
+    {
+      "attrs": [
+        "숙박시설",
+        "벽돌조",
+        1
+      ],
+      "n": 34,
+      "supplement": true,
+      "prop": {
+        "rank": 66.5,
+        "hits": 3
+      },
+      "cas": {
+        "rank": 99.9,
+        "hits": 6
+      }
+    },
+    {
+      "attrs": [
+        "숙박시설",
+        "철골조",
+        1
+      ],
+      "n": 60,
+      "supplement": true,
+      "prop": {
+        "rank": 88.9,
+        "hits": 14
+      },
+      "cas": {
+        "rank": 99.0,
+        "hits": 4
+      }
+    },
+    {
+      "attrs": [
+        "숙박시설",
+        "철근콘크리트조",
+        1
+      ],
+      "n": 131,
+      "supplement": true,
+      "prop": {
+        "rank": 69.7,
+        "hits": 7
+      },
+      "cas": {
+        "rank": 97.8,
+        "hits": 17
+      }
+    },
+    {
+      "attrs": [
+        "숙박시설",
+        "철근콘크리트조",
+        3
+      ],
+      "n": 538,
+      "supplement": true,
+      "prop": {
+        "rank": 45.6,
+        "hits": 7
+      },
+      "cas": {
+        "rank": 99.6,
+        "hits": 53
+      }
+    },
+    {
+      "attrs": [
+        "숙박시설",
+        "철근콘크리트조",
+        6
+      ],
+      "n": 508,
+      "supplement": true,
+      "prop": {
+        "rank": 42.3,
+        "hits": 19
+      },
+      "cas": {
+        "rank": 98.2,
+        "hits": 53
+      }
+    },
+    {
+      "attrs": [
+        "음식점",
+        "블록조",
+        1
+      ],
+      "n": 253,
+      "supplement": true,
+      "prop": {
+        "rank": 36.4,
+        "hits": 9
+      },
+      "cas": {
+        "rank": 37.2,
+        "hits": 10
+      }
+    },
+    {
+      "attrs": [
+        "음식점",
+        "철골철근콘크리트조",
+        1
+      ],
+      "n": 43,
+      "supplement": true,
+      "prop": {
+        "rank": 66.9,
+        "hits": 0
+      },
+      "cas": {
+        "rank": 10.0,
+        "hits": 3
+      }
+    },
+    {
+      "attrs": [
+        "음식점",
+        "철골철근콘크리트조",
+        3
+      ],
+      "n": 49,
+      "supplement": true,
+      "prop": {
+        "rank": 37.0,
+        "hits": 2
+      },
+      "cas": {
+        "rank": 35.6,
+        "hits": 2
+      }
+    },
+    {
+      "attrs": [
+        "일반업무",
+        "철골철근콘크리트조",
+        6
+      ],
+      "n": 48,
+      "supplement": true,
+      "prop": {
+        "rank": 43.3,
+        "hits": 0
+      },
+      "cas": {
+        "rank": 8.7,
+        "hits": 2
+      }
+    },
+    {
+      "attrs": [
+        "창고시설",
+        "블록조",
+        1
+      ],
+      "n": 302,
+      "supplement": true,
+      "prop": {
+        "rank": 81.3,
+        "hits": 23
+      },
+      "cas": {
+        "rank": 46.3,
+        "hits": 13
+      }
+    },
+    {
+      "attrs": [
+        "판매시설",
+        "블록조",
+        1
+      ],
+      "n": 66,
+      "supplement": true,
+      "prop": {
+        "rank": 76.2,
+        "hits": 9
+      },
+      "cas": {
+        "rank": 36.5,
+        "hits": 2
+      }
+    }
+  ]
+}

@@ -20,8 +20,8 @@
 <div class="map-legend"><div class="legend" aria-label="범례: 낮은 순위부터 높은 순위, 회색은 산정 보류"><span>낮은 순위</span><i></i><span>높은 순위</span><span><span class="unknown-swatch"></span> 산정 보류</span></div>
 <p id="coverage"></p></div>
 <section id="edit" class="floating-panel" aria-label="직접 입력" hidden><div class="panel-heading"><strong>건물 정보 직접 입력</strong><button id="edit-close" class="panel-close" aria-label="닫기">×</button></div><p class="note">실제 건물 정보와 별개로 가정한 조건을 분석합니다.</p>
-<form id="custom"><select id="use" aria-label="용도"><option>공장시설</option><option>창고시설</option><option>단독주택</option><option>공동주택</option><option>교육시설</option><option>판매시설</option><option>일반업무</option><option>음식점</option></select>
-<select id="wall" aria-label="구조"><option>철골조</option><option>벽돌조</option><option>목조</option><option>철근콘크리트조</option><option>샌드위치패널조</option><option value="">미확인</option></select>
+<form id="custom"><select id="use" aria-label="용도"><option>공장시설</option><option>창고시설</option><option>단독주택</option><option>공동주택</option><option>교육시설</option><option>판매시설</option><option>일반업무</option><option>음식점</option><option>숙박시설</option><option>노유자시설</option></select>
+<select id="wall" aria-label="구조"><option>철골조</option><option>벽돌조</option><option>목조</option><option>블록조</option><option>철골철근콘크리트조</option><option>철근콘크리트조</option><option>샌드위치패널조</option><option value="">미확인</option></select>
 <label>층수 <input id="height" type="number" min="1" max="199" required value="2"></label><button>분석</button></form></section>
 </section>
 <aside id="building-panel" class="floating-panel" aria-label="선택 건물 분석" hidden><div class="panel-heading"><small>선택 건물</small><span id="target-badge" class="research-badge">재산피해 상대 순위</span><button id="analysis-close" class="panel-close" aria-label="분석 닫기">×</button></div><small id="tag"></small><h1 id="title">불러오는 중</h1><div id="attr"></div><p id="data-note" class="note"></p><button id="hub" hidden>건축HUB 표제부 확인</button>

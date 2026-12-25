@@ -1,14 +1,17 @@
 """Bundle a self-contained offline viewer. Local geometry is opt-in only."""
 import sys,json
 from project_paths import WEB
-from web.agent import ROOT,read,PROFILES,evidence,TOOLS,ROUTING
+from web.agent import ROOT,read,PROFILES,SUPPLEMENT,evidence,TOOLS,ROUTING
 from server import demo,details
 
 def build(local=False):
     catalog={}
-    for p in PROFILES:
-        size,wall,_,use=[s.split(':')[1] for s in p['items']]
-        h={'저층(1~2)':1,'중층(3~5)':3,'고층(6+)':6}[size]
+    for p in [*PROFILES,*SUPPLEMENT.values()]:
+        if p.get('supplement'):
+            use,wall,h=p['attrs']
+        else:
+            size,wall,_,use=[s.split(':')[1] for s in p['items']]
+            h={'저층(1~2)':1,'중층(3~5)':3,'고층(6+)':6}[size]
         attrs=[use,wall,h]
         row=details(attrs)
         for t,data in row.items():

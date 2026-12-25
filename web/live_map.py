@@ -10,11 +10,11 @@ from web.config import configured
 VW='https://api.vworld.kr/req/'
 HUB='https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo'
 WEATHER='https://api.open-meteo.com/v1/forecast'
-USE_NAMES={'공장':'공장시설','공장시설':'공장시설','창고시설':'창고시설','단독주택':'단독주택','공동주택':'공동주택','판매시설':'판매시설','교육연구시설':'교육시설','교육시설':'교육시설','일반업무시설':'일반업무','일반업무':'일반업무','음식점':'음식점','일반음식점':'음식점'}
+USE_NAMES={'숙박시설':'숙박시설','노유자시설':'노유자시설','공장':'공장시설','공장시설':'공장시설','창고시설':'창고시설','단독주택':'단독주택','공동주택':'공동주택','판매시설':'판매시설','교육연구시설':'교육시설','교육시설':'교육시설','일반업무시설':'일반업무','일반업무':'일반업무','음식점':'음식점','일반음식점':'음식점'}
 # Only narrower, direct classes; never infer a restaurant from a neighborhood facility.
 USE_CODES={'01':'단독주택','02':'공동주택','07':'판매시설','17':'공장시설','18':'창고시설'}
-WALL_NAMES={'철근콘크리트구조':'철근콘크리트조','철근콘크리트조':'철근콘크리트조','일반철골구조':'철골조','철골조':'철골조','일반철골조':'철골조','일반목구조':'목조','목조':'목조','벽돌구조':'벽돌조','벽돌조':'벽돌조','샌드위치패널조':'샌드위치패널조'}
-WALL_CODES={'11':'벽돌조','21':'철근콘크리트조','31':'철골조','51':'목조'}
+WALL_NAMES={'블록구조':'블록조','블록조':'블록조','철골철근콘크리트구조':'철골철근콘크리트조','철골철근콘크리트조':'철골철근콘크리트조','철근콘크리트구조':'철근콘크리트조','철근콘크리트조':'철근콘크리트조','일반철골구조':'철골조','철골조':'철골조','일반철골조':'철골조','일반목구조':'목조','목조':'목조','벽돌구조':'벽돌조','벽돌조':'벽돌조','샌드위치패널조':'샌드위치패널조'}
+WALL_CODES={'12':'블록조','42':'철골철근콘크리트조','11':'벽돌조','21':'철근콘크리트조','31':'철골조','51':'목조'}
 class UpstreamError(RuntimeError): pass
 
 def fetch_json(url,params):
@@ -110,7 +110,11 @@ def text(x):return str(x or '').strip()
 def attrs(p,hub=False):
     use=text(p.get('mainPurpsCdNm') if hub else p.get('usability'))
     wall=text(p.get('strctCdNm') if hub else p.get('strct_cd'))
-    return [USE_NAMES.get(use,USE_CODES.get(use[:2],'') if use.isdigit() else ''),WALL_NAMES.get(wall,WALL_CODES.get(wall,'') if wall.isdigit() else ''),floors(p.get('grndFlrCnt') if hub else p.get('grnd_flr'))]
+    # Extend only exact confirmed codes. Do not infer use from a neighborhood category.
+    mapped={'15000':'숙박시설','11000':'노유자시설'}.get(use)
+    if not mapped:
+        mapped=USE_NAMES.get(use,USE_CODES.get(use[:2],'') if use.isdigit() else '')
+    return [mapped,WALL_NAMES.get(wall,WALL_CODES.get(wall,'') if wall.isdigit() else ''),floors(p.get('grndFlrCnt') if hub else p.get('grnd_flr'))]
 
 def pnu(p):
     value=text(p.get('pnu'))

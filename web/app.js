@@ -58,16 +58,24 @@ function draw(){
     path.setAttribute('aria-label',(i+1)+'동 '+(f.attrs[0]||'미확인')+' · '+(f.values[target].rank==null?'산정 보류':f.values[target].rank.toFixed(1)+'백분위'));
     path.setAttribute('fill-rule','evenodd');
     path.setAttribute('d',f.rings.map(r=>'M'+r.map(p=>p.join(',')).join('L')+'Z').join(' '));
-    path.setAttribute('fill',color(f.values[target].rank));
+    if(f.values[target].supplement){
+      path.setAttribute('fill','#8266ac');
+      path.setAttribute('aria-label',(i+1)+'동 '+f.attrs[0]+' · 확장 모형 · 탐색용 '+f.values[target].rank.toFixed(1)+'백분위');
+    }else path.setAttribute('fill',color(f.values[target].rank));
     path.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(i)}};
     map.append(path);
   });
   const n=rows.filter(x=>x.values[target].rank!=null).length;
+  const extra=rows.filter(x=>x.values[target].supplement).length;
   $('demo-streets').setAttribute('visibility',source==='demo'?'visible':'hidden');
   $('map-location').textContent=source==='demo'?'가상 건물 배치도':source==='live'?liveTitle:'로컬 건물 도형';
   $('map-source-label').textContent=source==='demo'?'가상 배치도 · 실제 위치 아님':source==='live'?'건물 도형: VWorld · 조회 영역만 표시':'건물 도형: AL_D010 · 연구용';
   $('map-count').textContent=fmt(rows.length)+'동 · 산정 '+fmt(n)+'동';
   $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 가로·세로 약 500m · '+liveTitle+' · 정보 미확인 시 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
+  if(extra){
+    $('coverage').textContent+=' · 보라색 '+extra+'동은 별도 확장 모형으로 산정한 탐색용 결과입니다.';
+    $('map-count').textContent=fmt(rows.length)+'동 · 기존 '+fmt(n-extra)+'동 · 확장 '+fmt(extra)+'동';
+  }
   metrics();render();
 }
 function keepSelectedVisible(){
@@ -107,6 +115,15 @@ function render(){
   $('rank').textContent=x.reason?'산정 보류':(target==='prop'?'재산':'인명')+'피해 '+x.rank.toFixed(1)+'백분위';
   $('desc').textContent=x.reason?holdReason(item.attrs)+' · 산정 보류':('같은 조건의 학습 화재 '+fmt(x.n)+'건 중 '+(target==='prop'?'대형 재산피해 ':'인명피해 ')+fmt(x.hits)+'건 · 2020–2023');
   const rules=$('rules');rules.replaceChildren();
+  if(x.supplement){
+    $('target-badge').textContent='확장 모형 · 탐색용';
+    $('rank').textContent='확장 · '+$('rank').textContent;
+    $('scope-note').textContent='별도 모형의 학습 화재 내 순위입니다. 기존 모형과 직접 비교할 수 없으며 화재 발생 확률이 아닙니다.';
+    put(rules,'p','확장 분류는 기존 조합 검정 대상에 포함되지 않았습니다.');
+    $('cases').replaceChildren();
+    put($('cases'),'p','확장 분류의 유사 사례는 별도로 검증하지 않아 제공하지 않습니다.');
+    return;
+  }
   if(!x.rules?.length) put(rules,'p',x.reason?'정보가 충분하지 않습니다.':'재검정과 연도별 방향 기준을 충족한 조합이 없습니다. 저위험을 뜻하지 않습니다.');
   for(const r of x.rules||[]){
     const card=put(rules,'div','','rule');put(card,'b',r.a+' × '+r.b);
@@ -142,6 +159,8 @@ function showCoverage(){
     counts.set(reason,(counts.get(reason)||0)+1);
     held++;
   }
+  const extra=rows.filter(row=>row.values[target].supplement).length;
+  if(extra)put(box,'p','위 성능 지표는 기존 모형에만 해당합니다. 보라색 '+extra+'동은 별도의 탐색용 확장 모형으로 산정했습니다.','note');
   put(box,'strong',fmt(rows.length)+'동 중 '+fmt(held)+'동 보류');
   for(const [reason,n] of [...counts].sort((a,b)=>b[1]-a[1])){
     put(box,'p',reason+' · '+fmt(n)+'동','note');

@@ -29,6 +29,10 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
   assert.equal(JSON.stringify([...out.tools].sort()),JSON.stringify([...row.expected].sort()),row.question);
   assert.equal(out.mode,row.expected_mode==='로컬 규칙'?'오프라인 규칙':row.expected_mode,row.question);
  }
+ const added=await vm.runInContext('api("/custom",{attrs:["숙박시설","철근콘크리트조",4]})',a.context);
+ assert(added.prop.supplement&&added.prop.n>=30);
+ const extraAnswer=await vm.runInContext('api("/ask",{attrs:["공동주택","철골철근콘크리트조",8],target:"prop",question:"철골철근콘크리트조 점수"})',a.context);
+ assert(extraAnswer.lines[0].includes('확장 모형')&&extraAnswer.lines[0].includes('지상 8층'));
  const contexts=JSON.parse(fs.readFileSync(path.join(root,'benchmarks','context_questions.json'),'utf8'));
  const followup=JSON.parse(fs.readFileSync(path.join(root,'benchmarks','context_followup.json'),'utf8'));
  for(const [question,expected] of [...contexts,...followup.map(x=>[x.question,x.expected])]){
