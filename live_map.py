@@ -85,6 +85,77 @@ def pnu(p):
     value=text(p.get('pnu'))
     return value if re.fullmatch(r'\d{10}[12]\d{8}',value) else ''
 
+def interior_point(geometry):
+    """Return one strict interior point in a polygon, excluding holes.
+    Horizontal scanlines between vertex heights avoid boundary-only hits.
+    Bound the work; no result is preferable to a guessed location.
+    """
+    typ=geometry.get('type');cs=geometry.get('coordinates',[])
+    polys=[cs] if typ=='Polygon' else cs if typ=='MultiPolygon' else []
+    for poly in polys[:20] if isinstance(polys,list) else []:
+        try:
+            if not poly or sum(len(r) for r in poly)>20000:continue
+            rings=[[(float(p[0]),float(p[1])) for p in r] for r in poly]
+            if any(len(r)<4 or r[0]!=r[-1] or not all(math.isfinite(v) for q in r for v in q) for r in rings):continue
+            ys=sorted({y for r in rings for _,y in r})
+            mids=[(a+b)/2 for a,b in zip(ys,ys[1:])]
+            center=(ys[0]+ys[-1])/2
+            for y in sorted(mids,key=lambda y:abs(y-center))[:12]:
+                xs=sorted(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1])
+                          for r in rings for a,b in zip(r,r[1:]) if (a[1]>y)!=(b[1]>y))
+                if not xs or len(xs)%2:continue
+                pairs=list(zip(xs[::2],xs[1::2]))
+                lo,hi=max(pairs,key=lambda pair:pair[1]-pair[0])
+                if hi-lo>1e-9:return coord((lo+hi)/2,y)
+        except (TypeError,ValueError,IndexError,OverflowError):continue
+    return None
+
+def point_in_polygon(geometry,point):
+    """Strict even-odd containment; reject points touching any boundary."""
+    typ=geometry.get('type');cs=geometry.get('coordinates',[])
+    polys=[cs] if typ=='Polygon' else cs if typ=='MultiPolygon' else []
+    x,y=point
+    for poly in polys if isinstance(polys,list) else []:
+        inside=False
+        try:
+            for r in poly:
+                ring=[(float(p[0]),float(p[1])) for p in r]
+                if len(ring)<4 or ring[0]!=ring[-1] or not all(math.isfinite(v) for q in ring for v in q):return False
+                for a,b in zip(ring,ring[1:]):
+                    cross=(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0])
+                    if abs(cross)<=1e-14 and min(a[0],b[0])-1e-10<=x<=max(a[0],b[0])+1e-10 and min(a[1],b[1])-1e-10<=y<=max(a[1],b[1])+1e-10:return False
+                    if (a[1]>y)!=(b[1]>y) and x<a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]):inside=not inside
+            if inside:return True
+        except (TypeError,ValueError,IndexError,OverflowError):return False
+    return False
+
+def candidate_parcel(feature):
+    """Current cadastral parcel at a point inside the selected footprint.
+    This is reference-only: it does NOT establish the building's register PK.
+    """
+    explicit=pnu(feature)
+    if explicit:return explicit,'GIS 필지 식별자'
+    point=feature.get('interior_point')
+    if not point:return '','건물 내부 좌표 미확인'
+    lon,lat=coord(*point)
+    d=0.00002
+    bbox=','.join(f'{v:.9f}' for v in (lon-d,lat-d,lon+d,lat+d))
+    params=vw_params()|dict(service='data',request='GetFeature',data='LP_PA_CBND_BUBUN',geomFilter='BOX('+bbox+')',size='100',page='1')
+    r=response(fetch_json(VW+'data',params))
+    if r['status']=='NOT_FOUND':return '','해당 내부 좌표의 지적도 필지 없음'
+    try:
+        total=int(r.get('page',{}).get('total',1));batch=r['result']['featureCollection']['features']
+        if total!=1 or not isinstance(batch,list) or len(batch)>100:raise ValueError()
+    except (KeyError,TypeError,ValueError):raise UpstreamError('지적도 필지 자료 불완전 또는 형식 오류.') from None
+    # Reject missing PNU, boundary-only intersections and multiple containing features.
+    containing=[]
+    for f in batch:
+        if not isinstance(f,dict):continue
+        g=f.get('geometry') or {};prop=f.get('properties') or {}
+        if isinstance(g,dict) and isinstance(prop,dict) and point_in_polygon(g,point):containing.append(pnu(prop))
+    if len(containing)!=1 or not containing[0]:return '','지적도 필지 단일 확인 불가'
+    return containing[0],'건물 내부 좌표의 연속지적도 필지 참고'
+
 def polygons(geometry,lon,lat):
     gtype=geometry.get('type'); cs=geometry.get('coordinates',[])
     polys=[cs] if gtype=='Polygon' else cs if gtype=='MultiPolygon' else []
@@ -127,9 +198,9 @@ def layer(lon,lat,kind='gis'):
         # Geometry duplicates with conflicting attributes must not be silently scored.
         stable=hashlib.sha256(json.dumps(rings,ensure_ascii=False).encode()).hexdigest()[:24]
         if kind=='spbd':
-            # Road-name building management number starts with a parcel code, not the
-            # BuildingHUB management PK. It is useful only for reference lookup.
-            sid=text(p.get('bd_mgt_sn'));parcel=pnu({'pnu':sid[:19]}) if re.fullmatch(r'\d{25}',sid) else ''
+            # A road-name building management number is not a current PNU or
+            # BuildingHUB PK; never derive either from its prefix.
+            parcel=''
             base=['','',floors(p.get('gro_flo_co'))];pk=''
             note='도로명주소 건물 도형 · 표제부 필지 참고용, 점수 산정 보류'
         else:
@@ -138,16 +209,24 @@ def layer(lon,lat,kind='gis'):
         if stable in seen:
             row=out[seen[stable]]
             if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk:
-                row.update(attrs=['','',0],gis_attrs=['','',0],pnu='',hub_pk='',data_note='중복 건물 도형의 속성이 충돌하여 산정 보류')
+                row.update(attrs=['','',0],gis_attrs=['','',0],pnu='',hub_pk='',interior_point=None,data_note='중복 건물 도형의 속성이 충돌하여 산정 보류')
             continue
         seen[stable]=len(out)
-        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,data_note=note))
+        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,interior_point=interior_point(g),data_note=note))
     count=collections.Counter(f['pnu'] for f in out if f['pnu'])
     pk_count=collections.Counter(f['hub_pk'] for f in out if f['hub_pk'])
     for f in out:
         f['single_parcel_feature']=bool(f['pnu'] and count[f['pnu']]==1)
         f['unique_pk']=bool(f['hub_pk'] and pk_count[f['hub_pk']]==1)
     return out
+
+def record_parcel(record):
+    if not isinstance(record,dict):return ''
+    s,b,g=(str(record.get(k)).strip() if record.get(k) is not None else '' for k in ('sigunguCd','bjdongCd','platGbCd'))
+    # Accept integer zero, but never confuse missing/empty values with zero.
+    bun,ji=(str(record.get(k)).strip() if record.get(k) is not None else '' for k in ('bun','ji'))
+    if not re.fullmatch(r'\d{5}',s) or not re.fullmatch(r'\d{5}',b) or g not in ('0','1') or not all(re.fullmatch(r'\d{1,4}',v) for v in (bun,ji)):return ''
+    return s+b+('1' if g=='0' else '2')+bun.zfill(4)+ji.zfill(4)
 
 def hub_records(parcel):
     if not re.fullmatch(r'\d{10}[12]\d{8}',parcel):return []
@@ -164,29 +243,31 @@ def hub_records(parcel):
     if not isinstance(raw,list):raise UpstreamError('건축HUB 자료 형식 오류.')
     try: total=int(body.get('totalCount',0))
     except (ValueError,TypeError):raise UpstreamError('건축HUB 자료 형식 오류.') from None
-    if total>len(raw):raise UpstreamError('건축HUB 결과가 너무 많아 단일 건물 확인을 보류합니다.')
+    if total!=len(raw):raise UpstreamError('건축HUB 결과가 너무 많아 단일 건물 확인을 보류합니다.')
     # API may return more than requested; enforce exact parcel ourselves.
-    expected=(parcel[:5],parcel[5:10],params['platGbCd'],parcel[11:15],parcel[15:19])
-    return [r for r in raw if isinstance(r,dict) and (text(r.get('sigunguCd')),text(r.get('bjdongCd')),text(r.get('platGbCd')),text(r.get('bun')).zfill(4),text(r.get('ji')).zfill(4))==expected]
+    return [r for r in raw if record_parcel(r)==parcel]
 
-def reconcile(feature,records):
+def reconcile(feature,records,reference_parcel='',source=''):
     # No proximity or largest-area fallback. A management PK is accepted only if
     # exact and unique in both layers; otherwise both sides must be unambiguous.
-    original=feature.get('gis_attrs',feature['attrs']);pk=feature.get('hub_pk'); matches=[r for r in records if pk and text(r.get('mgmBldrgstPk'))==pk]
+    original=feature.get('gis_attrs',feature['attrs']);pk=feature.get('hub_pk') if pnu(feature) and not reference_parcel else ''
+    parcel=reference_parcel or pnu(feature)
+    records=[r for r in records if parcel and record_parcel(r)==parcel]
+    matches=[r for r in records if pk and text(r.get('mgmBldrgstPk'))==pk]
     if pk:
         matched=matches[0] if len(matches)==1 and feature.get('unique_pk',False) else None
     else:
         # The visible subset may omit another building on the same parcel; do not
         # promote even one parcel candidate into building-level score evidence.
-        if len(records)==1 and feature.get('single_parcel_feature'):
-            return dict(attrs=original,candidate_attrs=attrs(records[0],hub=True),note='동일 필지 표제부 후보 · 건물 ID 불일치/미확인, 점수에는 미반영')
+        if len(records)==1 and (feature.get('single_parcel_feature') or reference_parcel):
+            return dict(attrs=original,candidate_attrs=attrs(records[0],hub=True),note=(source+' · ' if source else '')+'동일 필지 표제부 후보 · 건물 ID 불일치/미확인, 점수에는 미반영')
         matched=None
-    if matched is None:return dict(attrs=original,note=f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용')
+    if matched is None:return dict(attrs=original,note=(source+' · ' if source else '')+f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용')
     vals=attrs(matched,hub=True); old=original; result=[]; conflict=False
     for a,b in zip(old,vals):
         if a and b and a!=b:result.append('' if isinstance(a,str) else 0);conflict=True
         else:result.append(a or b)
-    return dict(attrs=result,note='GIS와 건축HUB 값이 달라 해당 속성 산정 보류' if conflict else '건축HUB 표제부 연결 · 확인된 값만 사용')
+    return dict(attrs=result,exact_id=True,note='GIS와 건축HUB 값이 달라 해당 속성 산정 보류' if conflict else '건축HUB 표제부 연결 · 확인된 값만 사용')
 
 def weather(lon,lat):
     lon,lat=coord(lon,lat)
@@ -196,3 +277,11 @@ def weather(lon,lat):
         if not all(map(math.isfinite,(temp,hum,wind))) or not 0<=hum<=100 or wind<0 or not w.get('time'):raise ValueError()
         return dict(temperature_c=temp,humidity=hum,wind_ms=wind,observed_at=str(w['time']),note='Open-Meteo · 참고용이며 피해 순위에 반영하지 않음')
     except (TypeError,ValueError,KeyError):raise UpstreamError('기상 자료가 누락되어 표시를 보류합니다.') from None
+
+
+def hub_for_feature(feature):
+    parcel,source=candidate_parcel(feature)
+    if not parcel:return dict(attrs=feature.get('gis_attrs',feature['attrs']),note=source+' · 건축HUB 조회 보류',api_request_ok=False,record_count=0)
+    records=hub_records(parcel)
+    result=reconcile(feature,records,reference_parcel=parcel if not pnu(feature) else '',source=source)
+    return dict(result,api_request_ok=True,record_count=len(records))

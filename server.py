@@ -49,7 +49,7 @@ def live_row(token,i):
         return dict(rows[i])
 
 def public_live(row):
-    return dict(attrs=row["attrs"],rings=row["rings"],data_note=row["data_note"],hub_candidate=row.get("hub_candidate"),hub_available=bool(row["pnu"] and (configured("DATA_GO_KR_API_KEY") or configured("BLDG_HUB_API_KEY"))),values=details(row["attrs"]))
+    return dict(attrs=row["attrs"],rings=row["rings"],data_note=row["data_note"],hub_candidate=row.get("hub_candidate"),hub_available=bool((row["pnu"] or row.get("interior_point")) and (configured("DATA_GO_KR_API_KEY") or configured("BLDG_HUB_API_KEY"))),values=details(row["attrs"]))
 
 def details(attrs):
     return {t:lookup(attrs,t) for t in agent.LABEL}
@@ -102,8 +102,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(details(attrs))
             if self.path=='/live/hub':
                 token=data['token'];i=data['id'];row=live_row(token,i)
-                if not row['pnu']:return self.send({'error':'해당 건물의 필지 식별자가 없습니다.'},code=400)
-                result=live_map.reconcile(row,live_map.hub_records(row['pnu']))
+                if not row['pnu'] and not row.get('interior_point'):return self.send({'error':'해당 건물의 필지 식별자 또는 내부 좌표가 없습니다.'},code=400)
+                result=live_map.hub_for_feature(row)
                 with LIVE_LOCK:
                     if token not in LIVE_CACHE:raise ValueError()
                     LIVE_CACHE[token][i].update(attrs=result['attrs'],data_note=result['note'],hub_candidate=result.get('candidate_attrs'))

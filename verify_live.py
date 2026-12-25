@@ -1,5 +1,5 @@
 """Explicit live smoke check. Runs only when requested; prints no API key or raw records.
-Up to three search calls, four page requests, one building-ledger request,
+Up to three search calls, four page requests, one building-ledger request, one cadastral parcel lookup if needed,
 up to four secondary road-address page requests if needed, one weather request, and optionally four short Solar chat requests.
 """
 import argparse,json
@@ -23,16 +23,13 @@ def main():
                 w=live_map.weather(item['lon'],item['lat']);out['weather']={'ok':True,'source':'Open-Meteo','time':w['observed_at'],'wind_ms':w['wind_ms'],'humidity':w['humidity'],'temperature_c':w['temperature_c']}
             except live_map.UpstreamError as exc:out['weather']={'ok':False,'reason':str(exc)};fail=True
             if configured('DATA_GO_KR_API_KEY') or configured('BLDG_HUB_API_KEY'):
-                candidates=[r for r in rows if r['pnu']]
-                if not candidates:
-                    reference_rows=live_map.layer(item['lon'],item['lat'],'spbd');candidates=[r for r in reference_rows if r['pnu']]
-                    out['road_address_reference']={'rows':len(reference_rows),'with_parcel':len(candidates),'score_enrichment':False}
-                candidates.sort(key=lambda r:not bool(r['hub_pk'] and r['unique_pk']))
+                candidates=[r for r in rows if r['pnu'] or r.get('interior_point')]
+                candidates.sort(key=lambda r:(not bool(r['pnu'] and r['hub_pk'] and r['unique_pk']),not bool(r['pnu'])))
                 if candidates:
-                    r=candidates[0];records=live_map.hub_records(r['pnu']);answer=live_map.reconcile(r,records)
-                    exact=bool(r['hub_pk'] and r.get('unique_pk') and sum(live_map.text(x.get('mgmBldrgstPk'))==r['hub_pk'] for x in records)==1)
-                    out['building_hub']={'api_request_ok':True,'ok':exact,'exact_id':exact,'record_count':len(records),'note':answer['note']};fail|=not exact
-                else:out['building_hub']={'ok':False,'reason':'조회 구역에서 필지 식별자를 찾지 못함'};fail=True
+                    answer=live_map.hub_for_feature(candidates[0])
+                    exact=bool(answer.get('exact_id'))
+                    out['building_hub']={'api_request_ok':answer['api_request_ok'],'ok':exact,'exact_id':exact,'record_count':answer['record_count'],'note':answer['note']};fail|=not exact
+                else:out['building_hub']={'ok':False,'reason':'조회 구역에서 필지 식별자 또는 건물 내부 좌표를 찾지 못함'};fail=True
             else:out['building_hub']={'ok':False,'reason':'키 미설정'};fail=True
         except (live_map.UpstreamError,ValueError,KeyError,TypeError) as exc:
             out['map_or_hub_error']={'ok':False,'reason':str(exc) if isinstance(exc,live_map.UpstreamError) else '응답 형식/좌표 확인 필요'};fail=True

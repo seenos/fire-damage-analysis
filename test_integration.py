@@ -45,7 +45,7 @@ class Integration(unittest.TestCase):
         for row in rows:
             self.assertEqual(live_map.reconcile(row,[R])['attrs'],row['attrs'])
     def test_exact_hub_and_conflict(self):
-        base={'attrs':['','',0],'hub_pk':'pk1','unique_pk':True,'single_parcel_feature':True}
+        base={'attrs':['','',0],'pnu':PNU,'hub_pk':'pk1','unique_pk':True,'single_parcel_feature':True}
         self.assertEqual(live_map.reconcile(base,[R])['attrs'],A)
         self.assertEqual(live_map.reconcile(base,[R,R])['attrs'],base['attrs'])
         result=live_map.reconcile(dict(base,attrs=['공동주택','철골조',2]),[R]);self.assertEqual(result['attrs'],['','철골조',2]);self.assertIn('보류',result['note'])
@@ -55,11 +55,32 @@ class Integration(unittest.TestCase):
         with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([g,g2])):
             rows=live_map.layer(127,36.6)
         self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],['','',0]);self.assertFalse(rows[0]['hub_pk'])
-        base={'attrs':['공동주택','철골조',2],'gis_attrs':['공동주택','철골조',2],'hub_pk':'pk1','unique_pk':True}
+        base={'attrs':['공동주택','철골조',2],'pnu':PNU,'gis_attrs':['공동주택','철골조',2],'hub_pk':'pk1','unique_pk':True}
         first=live_map.reconcile(base,[R]);self.assertEqual(first['attrs'],['','철골조',2]);self.assertEqual(live_map.reconcile(dict(base,attrs=first['attrs']),[R])['attrs'],first['attrs'])
     def test_hub_api_parcel_filter(self):
         with patch.dict(os.environ,{'DATA_GO_KR_API_KEY':'dummy%2Bkey'},clear=True),patch('live_map.fetch_json',return_value={'response':{'header':{'resultCode':'00'},'body':{'totalCount':2,'items':{'item':[R,dict(R,bun='9999')]}}}}) as mock:
             self.assertEqual(live_map.hub_records(PNU),[R]);self.assertEqual(mock.call_args.args[1]['serviceKey'],'dummy+key')
+    def test_hub_missing_and_wrong_parcel(self):
+        row={'attrs':['','',0],'pnu':PNU,'hub_pk':'pk1','unique_pk':True}
+        for bad in [dict(R,ji=None),dict(R,ji=''),dict(R,bun='9999')]:
+            self.assertEqual(live_map.reconcile(row,[bad])['attrs'],row['attrs'])
+            self.assertNotEqual(live_map.record_parcel(bad),PNU)
+        self.assertEqual(live_map.record_parcel(dict(R,ji=0,platGbCd=0,bun=1)),PNU)
+    def test_current_parcel_candidate_not_prefix_or_exact(self):
+        row={'attrs':['','',2],'pnu':'','hub_pk':'pk1','unique_pk':True,'interior_point':(127.000015,36.600015)}
+        feature={'geometry':shape(),'properties':{'pnu':PNU}}
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([feature])) as mock,patch('live_map.hub_records',return_value=[R]):
+            result=live_map.hub_for_feature(row)
+        self.assertEqual(mock.call_args.args[1]['data'],'LP_PA_CBND_BUBUN')
+        self.assertEqual(result['attrs'],row['attrs']);self.assertEqual(result['candidate_attrs'],A);self.assertFalse(result.get('exact_id'))
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([feature,feature])):
+            self.assertEqual(live_map.candidate_parcel(row)[0],'')
+        self.assertFalse(live_map.point_in_polygon(shape(),(127.0,36.6)))
+    def test_interior_point_excludes_hole(self):
+        g=shape()
+        g['coordinates'].append([[127.00001,36.60001],[127.00002,36.60001],[127.00002,36.60002],[127.00001,36.60002],[127.00001,36.60001]])
+        point=live_map.interior_point(g)
+        self.assertTrue(live_map.point_in_polygon(g,point));self.assertFalse(live_map.point_in_polygon(g,(127.000015,36.600015)))
     def test_weather_and_failure(self):
         with patch('live_map.fetch_json',return_value={'current':{'temperature_2m':-3.2,'relative_humidity_2m':25,'wind_speed_10m':10.4,'time':'2026-12-25T11:00'}}):
             w=live_map.weather(127,36.6);self.assertEqual(w['wind_ms'],10.4);self.assertEqual(w['temperature_c'],-3.2)
@@ -69,8 +90,8 @@ class Integration(unittest.TestCase):
         g={'geometry':shape(),'properties':{'bd_mgt_sn':PNU+'000001','gro_flo_co':2}}
         with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([g])) as mock:
             rows=live_map.layer(127,36.6,'spbd')
-        self.assertEqual(mock.call_args.args[1]['data'],'LT_C_SPBD');self.assertEqual(rows[0]['pnu'],PNU);self.assertEqual(rows[0]['attrs'],['','',2]);self.assertFalse(rows[0]['hub_pk'])
-        result=live_map.reconcile(rows[0],[R]);self.assertEqual(result['attrs'],['','',2]);self.assertEqual(result['candidate_attrs'],A);self.assertIsNone(agent.profile(result['attrs']))
+        self.assertEqual(mock.call_args.args[1]['data'],'LT_C_SPBD');self.assertEqual(rows[0]['pnu'],'');self.assertEqual(rows[0]['attrs'],['','',2]);self.assertFalse(rows[0]['hub_pk'])
+        result=live_map.reconcile(rows[0],[R],reference_parcel=PNU);self.assertEqual(result['attrs'],['','',2]);self.assertEqual(result['candidate_attrs'],A);self.assertIsNone(agent.profile(result['attrs']))
     def test_actual_routes_with_mock_upstream(self):
         with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy','DATA_GO_KR_API_KEY':'dummy'},clear=True):
             with patch('live_map.fetch_json',return_value=vw_payload([geom(attrs=False)])):

@@ -47,11 +47,14 @@
 저장소를 내려받아 [patterns.html](patterns.html)을 브라우저에서 열면 API 키 없이 집단별 건수와 연도별 비율을 볼 수 있습니다. GitHub 파일 화면에서는 **Download raw file**을 사용하세요.
 
 ```bash
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
 python -m pip install -r baseline/requirements.txt
 python verify_all.py
 ```
 
-위 명령은 키 없이 41개 자동 테스트와 실제 로컬 HTTP 경로를 검증합니다. Node.js가 있으면 `node test_ui.js`로 화면 상태·요청 경로의 모의 DOM 테스트도 실행할 수 있습니다. 원천 데이터부터 재생성하는 테스트와 외부 API 검증은 별도입니다. 원천 데이터 다운로드부터 전체 분석을 다시 실행하는 절차는 [재현 안내](docs/reproduction.md)에 있습니다.
+PowerShell의 활성화가 제한되면 [재현 안내](docs/reproduction.md)의 실행 파일 직접 호출 방식을 사용하세요. Python 3.11(Windows), 3.12(Linux) 실행 환경에서 확인했습니다. 위 명령은 키 없이 44개 자동 테스트와 실제 로컬 HTTP 경로를 검증합니다. Node.js가 있으면 `node test_ui.js`로 화면 상태·요청 경로의 모의 DOM 테스트도 실행할 수 있습니다. 원천 데이터부터 재생성하는 테스트와 외부 API 검증은 별도입니다. 원천 데이터 다운로드부터 전체 분석을 다시 실행하는 절차는 [재현 안내](docs/reproduction.md)에 있습니다.
 
 ## 서비스와 연구의 범위
 
@@ -69,7 +72,7 @@ python server.py --open
 python verify_live.py --query "조치원역" --solar
 ```
 
-VWorld 등록 도메인, 공공데이터포털의 건축HUB 사용 승인, Upstage 인증이 필요합니다. 건축HUB는 고유 건물 ID가 정확히 일치할 때만 분석 속성에 적용합니다. 필지만 일치하면 참고 후보를 표시하며 점수에 반영하지 않습니다. 기상은 시각과 단위를 표시하는 참고 정보로만 사용하며, 실패 시 임의값으로 채우지 않습니다. 실제 키를 사용하는 검사는 모의 API 테스트와 다른 단계입니다. [2026-12-25 실제 연결 검증 기록](docs/verification.md)에서 통과·미검증 항목을 확인할 수 있습니다.
+VWorld 등록 도메인, 공공데이터포털의 건축HUB 사용 승인, Upstage 인증이 필요합니다. 건축HUB는 명시적인 GIS 필지 식별자와 고유 건물 ID가 모두 정확히 일치할 때만 분석 속성에 적용합니다. 필지 식별자가 없으면 선택 건물 내부 좌표에서 연속지적도 필지를 조회할 수 있습니다. 필지만 일치하면 참고 후보를 표시하며 점수에 반영하지 않습니다. 이 신규 지적도 조회는 모의 응답으로 검증했으며 실제 API 데이터 연결은 별도 확인이 필요합니다. 기상은 시각과 단위를 표시하는 참고 정보로만 사용하며, 실패 시 임의값으로 채우지 않습니다. 실제 키를 사용하는 검사는 모의 API 테스트와 다른 단계입니다. [2026-12-25 실제 연결 검증 기록](docs/verification.md)에서 통과·미검증 항목을 확인할 수 있습니다.
 
 ### 개선본 검증 핵심
 
