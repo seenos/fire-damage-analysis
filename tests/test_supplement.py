@@ -5,6 +5,29 @@ from tests.test_service import request
 import json
 
 class Supplement(unittest.TestCase):
+    def test_annual_counts_and_intervals(self):
+        report=agent.read('supplement.json')
+        for target in ('prop','cas'):
+            for year,metrics in report['years'].items():
+                data=[p[target]['years'][year] for p in report['profiles']]
+                self.assertEqual(sum(n for n,h in data),metrics[target]['n'])
+                self.assertEqual(sum(h for n,h in data),metrics[target]['positive'])
+                self.assertTrue(all(0<=h<=n for n,h in data))
+                lo,hi=metrics[target]['ci95']
+                self.assertTrue(0<=lo<=metrics[target]['auc']<=hi<=1)
+            self.assertEqual(sum(d[target]['n'] for d in report['years'].values()),report['evaluation_n'])
+            self.assertEqual(sum(d[target]['positive'] for d in report['years'].values()),report['evaluation'][target]['positive'])
+
+    def test_small_group_caution(self):
+        attrs=['숙박시설','벽돌조',2]
+        for target in ('prop','cas'):
+            note=agent.lookup(attrs,target)['validation']
+            self.assertIn('2024년 화재 5건',note)
+            self.assertIn('2025년 화재 8건',note)
+            self.assertIn('30건 미만',note)
+            self.assertIn('안전을 의미하지 않습니다',note)
+            self.assertIn(note,agent.evidence(attrs,target,'profile')[0])
+
     def test_frozen_map_replay(self):
         data=agent.read('jochiwon-codes.json')
         totals=Counter()

@@ -46,11 +46,21 @@ def build():
     # Use the fixed model-selection comparison on the same eligible sample.
     m=selection['retrospective_2024_2025']['overall']
     modelrows=[[name,f"{metric['auc']:.4f}",pct(metric['top10'],2)] for name,metric in m.items() if name in ('single','pairs','cart','profile30')]
+    yearly=read('supplement.json')['years']
+    def interval(metric):
+        if metric['auc'] is None:return '표본 부족'
+        lo,hi=metric['ci95']
+        return f"{metric['auc']:.4f} ({lo:.4f}–{hi:.4f})"
+    tests=[[year,f"{scores['prop']['n']:,}",interval(scores['prop']),interval(scores['cas'])]
+           for year,scores in yearly.items()]
+    supplement=('<h3>확장 모형의 연도별 검증</h3>'
+        +table(['평가 연도','화재 건수','재산피해 AUC (95% 구간)','인명피해 AUC (95% 구간)'],tests)
+        +'<p>확장 조건에 해당하는 전국 화재를 연도별로 평가했습니다. 피해 유무별로 2,000회 재표집한 구간입니다. 위 모형과 표본이 달라 AUC를 직접 비교할 수 없습니다.</p>')
     parts.append(panel('ranking','02','실제 선별 지표','우위 미입증','warn','복합 조건을 쓰면 상위 점검 대상 선택이 더 나아지는가?',
         '같은 지도 산정 가능 평가 집단에서 단일 조건 모형의 AUC와 Precision@10%를 함께 비교.',
         f"복합 모형 AUC {m['pairs']['auc']:.4f} · 상위 10% {pct(m['pairs']['top10'],2)}",
-        table(['모형','AUC','Precision@10%'],modelrows)+'<p>상위 10% 선별에서 더 좋은 방법이라는 확실한 근거는 없다. 순위 비교와 피해 사례 선별을 구분하며, 비화재 건물에 대한 성능은 알 수 없다.</p>',
-        'results/selection-evaluation.json · docs/model-selection.md'))
+        table(['모형','AUC','Precision@10%'],modelrows)+'<p>상위 10% 선별에서 더 좋은 방법이라는 확실한 근거는 없다. 순위 비교와 피해 사례 선별을 구분하며, 비화재 건물에 대한 성능은 알 수 없다.</p>'+supplement,
+        'results/selection-evaluation.json · results/supplement.json · docs/model-selection.md'))
     mine=benchmark['mining_actual_2020_23']
     parts.append(panel('cost','03','알고리즘의 실제 비용','trade-off 확인','ok','PCY와 LSH가 동일한 결과를 유지하며 실제 계산량을 줄이는가?',
         '동일 입력·출력 기준으로 비교량, 실행시간, 자료구조 비용을 비교.',

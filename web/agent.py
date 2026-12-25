@@ -27,7 +27,15 @@ def lookup(attrs,t):
     p=profile(attrs)
     if not p:return {'reason':'속성 미확인 또는 학습 화재 30건 미만 · 산정 보류'}
     if p.get('supplement'):
-        return dict(supplement=True,rank=p[t]['rank'],n=p['n'],hits=p[t]['hits'],rules=[],similar=[])
+        years=p[t]['years']
+        counts=' · '.join(f'{year}년 화재 {n:,}건 중 피해 {hits:,}건' for year,(n,hits) in years.items())
+        if any(n==0 for n,_ in years.values()):
+            counts+=' · 표본이 없는 해의 피해율은 알 수 없습니다.'
+        elif any(hits==0 for _,hits in years.values()):
+            counts+=' · 피해 관측 0건이 안전을 의미하지 않습니다.'
+        if any(n<30 for n,_ in years.values()):
+            counts+=' · 연간 표본이 30건 미만인 해가 있어 해석에 주의하세요.'
+        return dict(supplement=True,rank=p[t]['rank'],n=p['n'],hits=p[t]['hits'],validation=counts,rules=[],similar=[])
     rules=[dict(id=f'{t}-{i+1}',a=r['a'].split(':')[1],b=r['b'].split(':')[1],groups=r['test']['groups'],sensitivity=note_for(r['a'],r['b']) if t=='prop' else '')
            for i,r in enumerate(RULES[t]) if r['stable'] and {r['a'],r['b']}<=set(p['items'])]
     return dict(rank=p[t]['rank'],n=p['n'],hits=p[t]['hits'],rules=rules,
@@ -40,7 +48,7 @@ def evidence(attrs,t,tool):
         if tool=='patterns':return ['확장 모형의 조건 조합은 기존 패턴 검정 대상에 포함되지 않았습니다.']
         if tool=='similar':return ['확장 모형의 유사 화재 사례는 별도로 검증하지 않아 제공하지 않습니다.']
         if tool=='profile':
-            return [f'{attrs[0]} · {attrs[1]} · 지상 {attrs[2]}층. {LABEL[t]} 확장 모형의 탐색용 순위는 {x["rank"]}백분위입니다. 같은 조건의 2020–2023년 화재 {x["n"]:,}건 중 피해 {x["hits"]:,}건입니다. 기존 모형과 직접 비교할 수 없으며 화재 발생 확률이 아닙니다.']
+            return [f'{attrs[0]} · {attrs[1]} · 지상 {attrs[2]}층. {LABEL[t]} 확장 모형의 탐색용 순위는 {x["rank"]}백분위입니다. 같은 조건의 2020–2023년 화재 {x["n"]:,}건 중 피해 {x["hits"]:,}건입니다. 기존 모형과 직접 비교할 수 없으며 화재 발생 확률이 아닙니다. 같은 조건의 전국 기록이며 개별 건물 이력이 아닙니다. '+x['validation']]
     if tool=='profile':
         return [f'{attrs[0]} · {attrs[1]} · 지상 {attrs[2]}층. {LABEL[t]} 점수는 학습 화재 분포의 {x["rank"]}백분위입니다. 같은 특성의 2020–2023년 학습 화재 {x["n"]:,}건 중 피해 {x["hits"]:,}건입니다. 이미 발생한 화재에서의 상대 순위이며 새 화재의 발생 확률은 아닙니다.'+(' 인명피해 순위는 탐색용입니다.' if t=='cas' else '')]
     if tool=='patterns':

@@ -119,7 +119,9 @@ function render(){
     $('target-badge').textContent='확장 모형 · 탐색용';
     $('rank').textContent='확장 · '+$('rank').textContent;
     $('scope-note').textContent='별도 모형의 학습 화재 내 순위입니다. 기존 모형과 직접 비교할 수 없으며 화재 발생 확률이 아닙니다.';
-    put(rules,'p','확장 분류는 기존 조합 검정 대상에 포함되지 않았습니다.');
+    put(rules,'strong','같은 조건의 전국 화재 기록');
+    put(rules,'p',x.validation,'note');
+    put(rules,'p','이 건물의 실제 이력이 아닙니다. 확장 분류는 기존 조합 검정 대상에 포함되지 않았습니다.');
     $('cases').replaceChildren();
     put($('cases'),'p','확장 분류의 유사 사례는 별도로 검증하지 않아 제공하지 않습니다.');
     return;
