@@ -8,7 +8,7 @@
 
 > 이 프로젝트는 **이미 발생한 화재의 피해를 분석**합니다. 개별 건물의 화재 발생 확률, 인과관계 또는 실제 사고 예방 효과를 추정하지 않습니다.
 
-**[지도 체험 파일 다운로드](https://github.com/seenos/fire-damage-analysis/raw/refs/heads/main/demo.html)** · [분석 결과 화면](patterns.html) · [개선 내역](CHANGES.md) · [상세 문서](docs/README.md)
+**[지도 체험 파일 다운로드](https://github.com/seenos/fire-damage-analysis/raw/refs/heads/main/demo.html)** · [분석 결과 화면](patterns.html) · [연구 검증 화면](verification.html) · [개선 내역](CHANGES.md) · [상세 문서](docs/README.md)
 
 ![오프라인 지도 실행 화면: 가상 건물 선택 및 과거 화재 피해 상대 순위](docs/images/demo-map.png)
 
@@ -16,7 +16,7 @@
 
 ## 1. 바로 실행하기
 
-- **설치·API 키 없이:** `demo.html`을 다운로드해 브라우저에서 열고 건물을 선택합니다. `patterns.html`에서는 조합별 비교 통계를 확인할 수 있습니다.
+- **설치·API 키 없이:** `demo.html`을 다운로드해 브라우저에서 열고 건물을 선택합니다. `patterns.html`에서는 조합별 비교 통계를, `verification.html`에서는 질문별 검증 결과와 한계를 확인할 수 있습니다.
 - **로컬 서비스:** 저장소를 내려받아 루트에서 `python server.py --open`을 실행합니다(Python 3.11 또는 3.12). 기본 지도는 원천 데이터와 API 키 없이 동작하며 종료는 Ctrl+C입니다.
 
 실제 장소·건물 도형 검색(VWorld), 건축HUB 및 Solar 연동은 선택 사항입니다. `.env.example`을 `.env`로 복사해 본인 키를 입력하세요. 실제 키는 GitHub에 올리지 않습니다. GIS와 건축HUB의 동일 건물 식별자가 확인되지 않으면 참고 정보만 제공하며 점수는 변경하지 않습니다. [API 설정 및 실행 자세히 보기](docs/reproduction.md#실제-외부-api-별도-검증).
@@ -50,9 +50,11 @@
 | 지도 상위 10% 선별 | 재산피해 25.30% → 25.12%; 개선 근거 없음. 추가 모형 비교에서도 확실한 우위 없음 |
 | 교란 민감도 | 저층×공장시설과 공장시설 단독의 차이는 지역·연면적·연도 등 층화 후 사라짐 |
 | 실제 입력 PCY·LSH | PCY는 후보 61.90% 감소, 그러나 직접 집계가 더 빠름. 배포 LSH는 114개 질의에서 전수 검색 상위 예시와 일치, 정확 프로필 조회 방법이 더 빠름 |
-| Solar Agent | 한정된 질문의 로컬·모의 검증 30/30 통과. 실제 일반 질의 정확도는 미검증 |
+| 무작위 대조군 | 연도·시도 내 피해 표지를 함께 섞은 1,000회에서 실제 4쌍 이상 재현 0회. 조건부 대조 실험이며 인과효과·독립 검증 아님 |
+| 연도별 재현 | 네 차례 모두 재현된 재산피해 조합은 철골조×산업시설 1쌍; 다른 조합은 일부 연도만 통과 |
+| Solar Agent | 기존 로컬·모의 회귀 30/30, 별도로 고정한 어려운 질문은 로컬 12/20(범위 오류 2건). 실제 Solar 우위는 미검증 |
 
-[실험 결과](docs/experiments.md) · [모델 선택](docs/model-selection.md) · [교란 민감도](docs/robustness.md) · [알고리즘 비교](docs/deployment-benchmark.md)
+[실험 결과](docs/experiments.md) · [모델 선택](docs/model-selection.md) · [교란 민감도](docs/robustness.md) · [알고리즘 비교](docs/deployment-benchmark.md) · [무작위 대조](docs/permutation.md) · [연도별 재현](docs/temporal-stability.md) · [별도 Agent 평가](docs/solar-peer-benchmark.md)
 
 ## 4. 재현과 검증
 
@@ -66,7 +68,7 @@ python -m venv .venv
 
 Linux/macOS: `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, `python verify_all.py`. Windows 및 Linux에서 실행을 검증했으며 macOS는 미검증입니다.
 
-**62개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
+**78개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
 
 ## 5. 저장소 구조
 
@@ -74,7 +76,8 @@ Linux/macOS: `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pi
 README.md / CHANGES.md    프로젝트 소개 및 개선 이력
 requirements.txt         분석·검증 의존성
 server.py / verify_all.py 서비스 실행·오프라인 검증
-demo.html / patterns.html 설치 없는 지도·분석 결과
+demo.html / patterns.html / verification.html 설치 없는 지도·분석·검증 결과
+benchmarks/              고정 Agent 질의·정답표
 analysis/                분석, 모형, 유사 검색, 벤치마크
 web/                     UI, Agent, 외부 API, HTML 생성기
 results/                 집계·평가·모형·검증 결과 JSON

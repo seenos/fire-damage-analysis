@@ -1,0 +1,132 @@
+{
+  "seed": 20261225,
+  "repetitions": 1000,
+  "rows": 148338,
+  "cut_thousand_krw": 35492.0,
+  "candidate_pairs": 72,
+  "alpha": 0.00034722222222222224,
+  "strata": "year × province (CTPV_NM)",
+  "joint_labels": true,
+  "strata_count": 105,
+  "smallest_stratum": 1,
+  "largest_stratum": 5917,
+  "singleton_strata": 2,
+  "missing_province_rows": 1,
+  "actual_group_pvalue_flag_parity": true,
+  "targets": {
+    "prop": {
+      "selected": {
+        "observed": 4,
+        "mean": 0.067,
+        "maximum": 2,
+        "replicates_any": 63,
+        "replicates_at_least_observed": 0,
+        "monte_carlo_tail": 0.000999000999000999,
+        "histogram": {
+          "0": 937,
+          "1": 59,
+          "2": 4
+        }
+      },
+      "replicated": {
+        "observed": 4,
+        "mean": 0.001,
+        "maximum": 1,
+        "replicates_any": 1,
+        "replicates_at_least_observed": 0,
+        "monte_carlo_tail": 0.000999000999000999,
+        "histogram": {
+          "0": 999,
+          "1": 1
+        }
+      },
+      "stable": {
+        "observed": 4,
+        "mean": 0.001,
+        "maximum": 1,
+        "replicates_any": 1,
+        "replicates_at_least_observed": 0,
+        "monte_carlo_tail": 0.000999000999000999,
+        "histogram": {
+          "0": 999,
+          "1": 1
+        }
+      }
+    },
+    "cas": {
+      "selected": {
+        "observed": 1,
+        "mean": 0.001,
+        "maximum": 1,
+        "replicates_any": 1,
+        "replicates_at_least_observed": 1,
+        "monte_carlo_tail": 0.001998001998001998,
+        "histogram": {
+          "0": 999,
+          "1": 1
+        }
+      },
+      "replicated": {
+        "observed": 0,
+        "mean": 0.0,
+        "maximum": 0,
+        "replicates_any": 0,
+        "replicates_at_least_observed": 1000,
+        "monte_carlo_tail": 1.0,
+        "histogram": {
+          "0": 1000
+        }
+      },
+      "stable": {
+        "observed": 0,
+        "mean": 0.0,
+        "maximum": 0,
+        "replicates_any": 0,
+        "replicates_at_least_observed": 1000,
+        "monte_carlo_tail": 1.0,
+        "histogram": {
+          "0": 1000
+        }
+      }
+    }
+  },
+  "combined": {
+    "selected": {
+      "observed": 5,
+      "mean": 0.068,
+      "maximum": 2,
+      "replicates_any": 64,
+      "replicates_at_least_observed": 0,
+      "monte_carlo_tail": 0.000999000999000999,
+      "histogram": {
+        "0": 936,
+        "1": 60,
+        "2": 4
+      }
+    },
+    "replicated": {
+      "observed": 4,
+      "mean": 0.001,
+      "maximum": 1,
+      "replicates_any": 1,
+      "replicates_at_least_observed": 0,
+      "monte_carlo_tail": 0.000999000999000999,
+      "histogram": {
+        "0": 999,
+        "1": 1
+      }
+    },
+    "stable": {
+      "observed": 4,
+      "mean": 0.001,
+      "maximum": 1,
+      "replicates_any": 1,
+      "replicates_at_least_observed": 0,
+      "monte_carlo_tail": 0.000999000999000999,
+      "histogram": {
+        "0": 999,
+        "1": 1
+      }
+    }
+  }
+}

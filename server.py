@@ -71,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed():return self.send({},code=403)
         path=urlsplit(self.path).path
         files={'/':('web/index.html','text/html'),'/app.js':('web/app.js','text/javascript'),
-               '/style.css':('web/style.css','text/css'),'/patterns':('patterns.html','text/html')}
+               '/style.css':('web/style.css','text/css'),'/patterns':('patterns.html','text/html'),'/verification':('verification.html','text/html')}
         if path in files:
             file,kind=files[path]
             return self.send((ROOT/file).read_bytes(),kind)

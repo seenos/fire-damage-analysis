@@ -8,7 +8,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe verify_all.py
 ```
 
-62개 자동 테스트(분석·선택·민감도·알고리즘·서비스·Agent 등 55개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
+78개 자동 테스트(분석·선택·민감도·알고리즘·서비스·Agent 등 71개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
 
 Linux/macOS에서는 다음처럼 가상환경을 활성화한 뒤 같은 명령을 사용할 수 있다. macOS 자체는 직접 검증하지 않았다.
 
@@ -132,9 +132,28 @@ python -m analysis.evaluate_selection
 python -m analysis.evaluate_robustness
 python -m web.build_view
 python -m web.evaluate_agent
-python -m web.offline
+python -m analysis.evaluate_permutation
+python -m analysis.evaluate_stability
+python -m web.benchmark_solar_peer --output results/solar-peer-benchmark.json
 python -m analysis.cost
 python -m analysis.benchmark_deployment
+python -m web.build_verification
+python -m web.offline
 python verify_all.py
 node test_ui.js # 선택: Node.js 설치 시
 ```
+
+
+## 별도 검증 화면과 Agent 비교
+
+`verification.html`을 브라우저에서 직접 열거나 지도에서 검증 → 전체 연구 검증과 근거 보기를 선택한다. 기존 결과와 무작위 대조군, 연도별 안정성, 별도 Agent 벤치마크를 같이 표시한다.
+
+```bash
+python -m analysis.evaluate_permutation
+python -m analysis.evaluate_stability
+python -m web.benchmark_solar_peer --output results/solar-peer-benchmark.json
+python -m web.build_verification
+python -m web.offline
+```
+
+위 통계 실험은 원천 자료가 필요하다. Agent 기본 테스트는 저장된 자료만 사용하며 키나 외부 호출이 필요 없다. **실제 Solar 비교는 별도 승인 및 키가 필요하며 최초 기준선 실행에서 미실행**이다. [실제 비교 명령과 비용 제한](solar-peer-benchmark.md)을 참조한다. 기본 재현 명령은 실제 API를 부르지 않는다.

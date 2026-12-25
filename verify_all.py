@@ -20,10 +20,11 @@ def main():
                         kwargs={} if body is None else {'body':json.dumps(body).encode(),'headers':{'Content-Type':'application/json','Origin':f'http://127.0.0.1:{port}'}}
                         conn.request('GET' if body is None else 'POST',path,**kwargs);r=conn.getresponse();return r.status,r.read()
                     finally:conn.close()
-                for path in ['/','/app.js','/style.css','/patterns','/info','/map/demo']:assert call(path)[0]==200,path
+                for path in ['/','/app.js','/style.css','/patterns','/verification','/info','/map/demo']:assert call(path)[0]==200,path
                 info=json.loads(call('/info')[1]);assert not info['live'] and not info['solar']
                 rows=json.loads(call('/map/demo')[1]);assert len(rows)==48
                 assert rows[0]['values']['prop']['rank']==94 and rows[0]['values']['cas']['rank']==51.8
+                assert b'FIRE LAB' in call('/verification')[1]
                 assert call('/.env')[0]==404 and call('/config.py')[0]==404
                 for target,rank in [('prop','94.0'),('cas','51.8')]:
                     code,body=call('/ask',dict(source='demo',id=0,target=target,question='순위'));data=json.loads(body);assert code==200 and rank in data['lines'][0]
