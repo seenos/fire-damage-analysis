@@ -1,0 +1,85 @@
+import json,os,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+import agent,live_map,server
+from config import load_env,configured
+from test_service import request
+
+A=['공장시설','철골조',2]
+PNU='3611010100100010000'
+R={'sigunguCd':'36110','bjdongCd':'10100','platGbCd':'0','bun':'0001','ji':'0000','mgmBldrgstPk':'pk1','mainPurpsCdNm':'공장','strctCdNm':'일반철골구조','grndFlrCnt':2}
+
+def shape(x=127.0):
+    return {'type':'Polygon','coordinates':[[[x,36.6],[x+.00003,36.6],[x+.00003,36.60003],[x,36.60003],[x,36.6]]]}
+
+def geom(x=127.0,pk='pk1',pnu=PNU,attrs=True):
+    p={'pnu':pnu,'mgmBldrgstPk':pk}
+    if attrs:p.update(usability='17000',strct_cd='31',grnd_flr=2)
+    return {'geometry':shape(x),'properties':p}
+
+def vw_payload(features,status='OK'):
+    return {'response':{'status':status,'page':{'total':1},'result':{'featureCollection':{'features':features}}}}
+
+class Integration(unittest.TestCase):
+    def test_env_precedence_and_no_execution(self):
+        with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{'UPSTAGE_API_KEY':'existing'},clear=True):
+            p=Path(d)/'.env';p.write_text('UPSTAGE_API_KEY=override\nVWORLD_API_KEY="dummy"\nUNRELATED=bad\nDATA_GO_KR_API_KEY=\n',encoding='utf8')
+            load_env(p)
+            self.assertEqual(os.getenv('UPSTAGE_API_KEY'),'existing');self.assertEqual(os.getenv('VWORLD_API_KEY'),'dummy');self.assertNotIn('UNRELATED',os.environ);self.assertFalse(configured('DATA_GO_KR_API_KEY'))
+            dct=json.loads(request('/info')[1]);self.assertTrue(dct['solar']);self.assertTrue(dct['live']);self.assertNotIn('existing',str(dct))
+    def test_solar_json(self):
+        class Fake:
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def read(self):return b'{"choices":[{"message":{"content":"{\\"tools\\":[\\"profile\\"]}"}}]}'
+        with patch.dict(os.environ,{'UPSTAGE_API_KEY':'dummy'},clear=True),patch('urllib.request.urlopen',return_value=Fake()) as mock:
+            self.assertEqual(agent.solar([{'role':'user','content':'test'}]),{'tools':['profile']})
+            req=mock.call_args.args[0];self.assertEqual(json.loads(req.data)['response_format'],{'type':'json_object'})
+    def test_scope(self):
+        self.assertEqual(agent.answer(A,'prop','이 건물에서 화재가 생길 가능성이 몇 퍼센트야?')['mode'],'범위 안내')
+    def test_layer_dedup_and_missing(self):
+        g=geom();g2=geom(127.00012,pk='pk1',attrs=False)
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([g,g,g2])):
+            rows=live_map.layer(127,36.6)
+        self.assertEqual(len(rows),2);self.assertEqual(rows[0]['attrs'],A);self.assertEqual(rows[1]['attrs'],['','',0]);self.assertFalse(rows[0]['single_parcel_feature']);self.assertFalse(rows[0]['unique_pk'])
+        for row in rows:
+            self.assertEqual(live_map.reconcile(row,[R])['attrs'],row['attrs'])
+    def test_exact_hub_and_conflict(self):
+        base={'attrs':['','',0],'hub_pk':'pk1','unique_pk':True,'single_parcel_feature':True}
+        self.assertEqual(live_map.reconcile(base,[R])['attrs'],A)
+        self.assertEqual(live_map.reconcile(base,[R,R])['attrs'],base['attrs'])
+        result=live_map.reconcile(dict(base,attrs=['공동주택','철골조',2]),[R]);self.assertEqual(result['attrs'],['','철골조',2]);self.assertIn('보류',result['note'])
+        result=live_map.reconcile(dict(base,hub_pk=''),[R]);self.assertEqual(result['attrs'],base['attrs']);self.assertEqual(result['candidate_attrs'],A)
+    def test_overlap_conflicts_and_repeated_hub(self):
+        g=geom();g2=geom();g2['properties']['grnd_flr']=7
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([g,g2])):
+            rows=live_map.layer(127,36.6)
+        self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],['','',0]);self.assertFalse(rows[0]['hub_pk'])
+        base={'attrs':['공동주택','철골조',2],'gis_attrs':['공동주택','철골조',2],'hub_pk':'pk1','unique_pk':True}
+        first=live_map.reconcile(base,[R]);self.assertEqual(first['attrs'],['','철골조',2]);self.assertEqual(live_map.reconcile(dict(base,attrs=first['attrs']),[R])['attrs'],first['attrs'])
+    def test_hub_api_parcel_filter(self):
+        with patch.dict(os.environ,{'DATA_GO_KR_API_KEY':'dummy%2Bkey'},clear=True),patch('live_map.fetch_json',return_value={'response':{'header':{'resultCode':'00'},'body':{'totalCount':2,'items':{'item':[R,dict(R,bun='9999')]}}}}) as mock:
+            self.assertEqual(live_map.hub_records(PNU),[R]);self.assertEqual(mock.call_args.args[1]['serviceKey'],'dummy+key')
+    def test_weather_and_failure(self):
+        with patch('live_map.fetch_json',return_value={'current':{'temperature_2m':-3.2,'relative_humidity_2m':25,'wind_speed_10m':10.4,'time':'2026-12-25T11:00'}}):
+            w=live_map.weather(127,36.6);self.assertEqual(w['wind_ms'],10.4);self.assertEqual(w['temperature_c'],-3.2)
+        with patch('live_map.fetch_json',return_value={'current':{'relative_humidity_2m':25}}):
+            with self.assertRaises(live_map.UpstreamError):live_map.weather(127,36.6)
+    def test_actual_routes_with_mock_upstream(self):
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy','DATA_GO_KR_API_KEY':'dummy'},clear=True):
+            with patch('live_map.fetch_json',return_value=vw_payload([geom(attrs=False)])):
+                code,body=request('/live/map',{'lon':127,'lat':36.6});self.assertEqual(code,200);res=json.loads(body);self.assertIn('reason',res['rows'][0]['values']['prop']);token=res['token']
+            with patch('live_map.hub_records',return_value=[R]):
+                code,body=request('/live/hub',{'token':token,'id':0});self.assertEqual(code,200);self.assertEqual(json.loads(body)['values']['prop']['rank'],94)
+            code,body=request('/ask',{'source':'live','token':token,'id':0,'target':'cas','question':'순위'});self.assertEqual(code,200);self.assertIn('51.8',json.loads(body)['lines'][0]);self.assertNotIn('94.0',json.loads(body)['lines'][0])
+            self.assertEqual(request('/live/map',{'lon':127,'lat':36.6},'http://evil.invalid')[0],403)
+            self.assertEqual(request('/live/map')[0],404)
+    def test_search_no_key(self):
+        with patch.dict(os.environ,{},clear=True):self.assertEqual(request('/live/search',{'q':'조치원역'})[0],502)
+    def test_search_records_and_bounds(self):
+        result={'response':{'status':'OK','result':{'items':[{'title':'<b>조치원역</b>','point':{'x':127.3,'y':36.6},'address':{'road':'테스트'}},{'title':'bad','point':{'x':'NaN','y':36.6}}]}}}
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=result):
+            items=live_map.search('조치원역');self.assertEqual(len(items),1);self.assertEqual(items[0]['title'],'조치원역')
+            self.assertEqual(request('/live/map',{'lon':'NaN','lat':36.6})[0],400)
+
+if __name__=='__main__':unittest.main()

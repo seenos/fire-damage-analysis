@@ -1,7 +1,11 @@
 """Loopback-only demo. Serve allowlisted assets, no filesystem browsing."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
-import os, json, argparse, webbrowser
+import os, json, argparse, webbrowser, secrets, threading
+from collections import OrderedDict
+from config import load_env,configured
+load_env()
+import live_map
 import agent
 from agent import ROOT,read,lookup
 
@@ -26,6 +30,26 @@ def dataset(source):
         return read('local-map.json')
     if source=='demo':return demo()
     raise ValueError()
+
+LIVE_CACHE=OrderedDict()
+LIVE_LOCK=threading.RLock()
+
+def live_put(rows):
+    token=secrets.token_urlsafe(18)
+    with LIVE_LOCK:
+        LIVE_CACHE[token]=rows
+        while len(LIVE_CACHE)>8:LIVE_CACHE.popitem(last=False)
+    return token
+
+def live_row(token,i):
+    if not isinstance(token,str) or type(i)!=int:raise ValueError()
+    with LIVE_LOCK:
+        rows=LIVE_CACHE.get(token)
+        if rows is None or not 0<=i<len(rows):raise ValueError()
+        return dict(rows[i])
+
+def public_live(row):
+    return dict(attrs=row["attrs"],rings=row["rings"],data_note=row["data_note"],hub_candidate=row.get("hub_candidate"),hub_available=bool(row["pnu"] and (configured("DATA_GO_KR_API_KEY") or configured("BLDG_HUB_API_KEY"))),values=details(row["attrs"]))
 
 def details(attrs):
     return {t:lookup(attrs,t) for t in agent.LABEL}
@@ -52,8 +76,8 @@ class Handler(BaseHTTPRequestHandler):
             file,kind=files[path]
             return self.send((ROOT/file).read_bytes(),kind)
         if path=='/info':
-            return self.send(dict(local=(ROOT/'local-map.json').is_file(),solar=bool(os.getenv('UPSTAGE_API_KEY')),
-                                  evaluation=read('evaluation.json')))
+            return self.send(dict(local=(ROOT/'local-map.json').is_file(),solar=configured('UPSTAGE_API_KEY'),
+                                  evaluation=read('evaluation.json'),live=configured('VWORLD_API_KEY'),hub=configured('DATA_GO_KR_API_KEY') or configured('BLDG_HUB_API_KEY')))
         if path in ['/map/demo','/map/local']:
             try:features=dataset(path.split('/')[-1])
             except ValueError:return self.send({},code=404)
@@ -66,20 +90,38 @@ class Handler(BaseHTTPRequestHandler):
             length=int(self.headers['Content-Length'])
             if not 0<length<=4096:raise ValueError()
             data=json.loads(self.rfile.read(length))
+            if self.path in ['/live/search','/live/map','/live/weather']:
+                if self.path=='/live/search':return self.send({'items':live_map.search(data['q'])})
+                lon,lat=live_map.coord(data['lon'],data['lat'])
+                if self.path=='/live/weather':return self.send(live_map.weather(lon,lat))
+                rows=live_map.layer(lon,lat);token=live_put(rows)
+                return self.send(dict(token=token,rows=[public_live(r) for r in rows]))
             if self.path=='/custom':
                 attrs=data['attrs']
                 if not isinstance(attrs,list) or len(attrs)!=3 or not all(isinstance(x,str) for x in attrs[:2]):raise ValueError()
                 return self.send(details(attrs))
+            if self.path=='/live/hub':
+                token=data['token'];i=data['id'];row=live_row(token,i)
+                if not row['pnu']:return self.send({'error':'해당 건물의 필지 식별자가 없습니다.'},code=400)
+                result=live_map.reconcile(row,live_map.hub_records(row['pnu']))
+                with LIVE_LOCK:
+                    if token not in LIVE_CACHE:raise ValueError()
+                    LIVE_CACHE[token][i].update(attrs=result['attrs'],data_note=result['note'],hub_candidate=result.get('candidate_attrs'))
+                    updated=dict(LIVE_CACHE[token][i])
+                return self.send(public_live(updated))
             if self.path!='/ask':return self.send({},code=404)
             if data['source']=='custom':
                 attrs=data['attrs']
                 if not isinstance(attrs,list) or len(attrs)!=3 or not all(isinstance(x,str) for x in attrs[:2]):raise ValueError()
+            elif data['source']=='live':
+                attrs=live_row(data['token'],data['id'])['attrs']
             else:
                 rows=dataset(data['source'])
                 i=data['id']
                 if type(i)!=int or not 0<=i<len(rows):raise ValueError()
                 attrs=rows[i]['attrs']
             self.send(agent.answer(attrs,data['target'],data['question'],agent.solar if data.get('solar') is True else None))
+        except live_map.UpstreamError as exc:self.send({'error':str(exc)},code=502)
         except (TypeError,ValueError,KeyError,IndexError):self.send({'error':'입력값을 확인해 주세요.'},code=400)
 
 if __name__=='__main__':

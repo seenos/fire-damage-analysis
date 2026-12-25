@@ -1,6 +1,8 @@
 """Solar plans read-only queries; only verified, verbatim evidence is rendered."""
 import os,json,urllib.request
 from pathlib import Path
+from config import load_env,configured
+load_env()
 
 ROOT=Path(__file__).resolve().parent
 def read(file):return json.loads((ROOT/file).read_text(encoding='utf8'))
@@ -34,23 +36,28 @@ def evidence(attrs,t,tool):
                 f'{label} {k:,}/{n:,}건 ({k/n:.1%})' for label,(n,k) in zip(['두 조건',r['a']+'만',r['b']+'만'],r['groups']))
                 for r in x['rules']] or ['해당 목표에서 재검정과 두 해 방향 기준을 통과한 조합이 없습니다. 저위험을 의미하지 않습니다.']
     if tool=='similar':
-        return [f'유사 사례 {i+1} · Jaccard {r["similarity"]:.3f} · 발화 요인 {r["cause"]} · 인명피해 '+('있음' if r['casualty'] else '없음') for i,r in enumerate(x['similar'])]
+        return [f'유사 사례 {i+1} · Jaccard {r["similarity"]:.3f} · 발화 요인 {r["cause"]} · 대형 재산피해 '+('있음' if r['large'] else '없음')+' · 인명피해 '+('있음' if r['casualty'] else '없음') for i,r in enumerate(x['similar'])] or ['선택한 피해 유형의 충분히 유사한 사례가 없습니다.']
     if tool=='check':
         return ['건축물대장의 구조·용도와 현장 사용 방식이 일치하나요?',
                 '최근 '+attrs[0]+'의 '+('대피 동선 확인 기록' if t=='cas' else '설비 점검 기록')+'을 담당자와 확인했나요?',
                 '유사 사례와 실제 현장 조건의 차이를 확인했나요?']
     raise ValueError('Unknown tool')
 
+def is_occurrence_question(q):
+    # Scope guard: common occurrence-probability questions, not a general semantic classifier.
+    compact=''.join(q.split()).lower()
+    return any(w in compact for w in ('발생확률','발생률','불이날','불날','화재가생길','화재가날','화재가발생할','발화확률','fireprobability','chanceoffire'))
+
 def local(q):
-    if any(w in q for w in ['발생 확률','발생률','불이 날','불날','발생확률']):return []
+    if is_occurrence_question(q):return []
     names=[name for name,words in [('profile',['순위','특성','점수','건물 정보']),('patterns',['패턴','근거','비율','통계','조합']),
           ('similar',['사례','유사','원인','발화']),('check',['체크','점검','확인할'])] if any(w in q for w in words)]
     return names or ['profile','patterns']
 
 def solar(messages):
     key=os.environ.get('UPSTAGE_API_KEY')
-    if not key:raise ValueError('No key')
-    data=dict(model=os.getenv('SOLAR_MODEL','solar-mini-4-5'),temperature=0,messages=messages,max_tokens=512)
+    if not configured('UPSTAGE_API_KEY'):raise ValueError('No key')
+    data=dict(model=os.getenv('SOLAR_MODEL','solar-mini-4-5'),temperature=0,messages=messages,max_tokens=512,response_format={'type':'json_object'})
     req=urllib.request.Request('https://api.upstage.ai/v1/chat/completions',data=json.dumps(data).encode(),
             headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'})
     with urllib.request.urlopen(req,timeout=25) as response:

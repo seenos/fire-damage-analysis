@@ -10,3 +10,5 @@ baseline/rules_*.csv
 local-map.json
 local-view.html
 solar-local.json
+
+!.env.example

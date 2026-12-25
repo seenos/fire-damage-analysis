@@ -5,11 +5,10 @@ Python 3.11.9에서 실행했다. 아래 명령은 저장소 루트 기준이다
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r baseline/requirements.txt
-.\.venv\Scripts\python.exe -m unittest -v test_analysis test_service
-.\.venv\Scripts\python.exe baseline/verify.py -v
+.\.venv\Scripts\python.exe verify_all.py
 ```
 
-두 테스트 묶음은 각각 17개와 7개다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
+40개 자동 테스트(분석·서비스·검색·통합 33개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
 
 ## 주 실험 다시 실행
 
@@ -66,7 +65,7 @@ python cases.py
 python cost.py
 python evaluate_agent.py
 python offline.py
-python -m unittest -v test_analysis test_service
+python -m unittest -v test_analysis test_service test_lsh_service test_integration
 python baseline/verify.py -v
 ```
 
@@ -82,3 +81,23 @@ python offline.py --local
 ```
 
 local-view.html을 열면 로컬 지도를 확인할 수 있다. 격자를 직접 지정하려면 import_map.py 뒤의 파일 경로 다음에 --center 161750 372750처럼 EPSG:5186 좌표를 추가한다. 실제 도형 파일은 공개하지 않는다.
+
+
+## 실제 외부 API 별도 검증
+
+`.env.example`을 `.env`로 복사하여 키를 넣는다(기존 파일이 있으면 덮어쓰지 않는다). `DATA_GO_KR_API_KEY`와 이전 별칭 `BLDG_HUB_API_KEY` 중 하나만 필요하다. `VWORLD_DOMAIN`은 발급 당시 등록한 도메인과 일치시킨다. 기상청 키는 필요하지 않다.
+
+```powershell
+python verify_live.py --query "조치원역" --solar
+```
+
+실제 네트워크를 사용하는 별도 검사다. 공공 장소 검색 결과, 건물 도형 수·산정 수, 건축HUB 필지 조회와 고유 ID 여부, 기상 자료, Solar 피해별 근거 응답을 JSON으로 출력한다. 실패 시 종료 코드 1. 키나 원본 건축물대장 응답은 출력하지 않는다. `--solar`는 최대 네 번의 실제 API 호출을 허용한다. 이 명령의 실행 결과를 오프라인 자동 검사와 구분한다.
+
+### 실제 UI 확인 순서
+
+1. `python server.py --open` 실행 후 가상 건물 1동 클릭: 재산 94.0백분위, 인명 51.8백분위.
+2. 직접 입력에서 구조 미확인 선택: 산정 보류. 재산·인명 전환과 `순위 근거` 질의의 백분위 일치.
+3. VWorld 키가 있으면 공공 장소 검색 → 위치 선택 → 건물 도형 선택 → 건축HUB 확인. 필지만 일치하는 자료는 참고 후보이며 점수는 바뀌지 않는다. 데이터 누락과 실패 안내 확인.
+4. Solar 사용 선택 후 같은 공개 질문: 모드가 `Solar · 근거 선택`인지 확인한다. 호출에 실패한 로컬 답변과 구분한다.
+
+Node.js가 이미 설치된 경우 `node test_ui.js`로 오프라인 및 실지도 화면의 DOM 계약(지도 선택, 피해 모드, 기상 단위, 결측, 근거 요청 경로)을 모의 응답과 함께 검사할 수 있다. 이 검사는 실제 브라우저 렌더링 또는 인증키 검증과 구분한다.
