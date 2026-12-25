@@ -52,11 +52,11 @@ def evidence(attrs,t,tool):
     if tool=='profile':
         return [f'{attrs[0]} · {attrs[1]} · 지상 {attrs[2]}층. {LABEL[t]} 점수는 학습 화재 분포의 {x["rank"]}백분위입니다. 같은 특성의 2020–2023년 학습 화재 {x["n"]:,}건 중 피해 {x["hits"]:,}건입니다. 이미 발생한 화재에서의 상대 순위이며 새 화재의 발생 확률은 아닙니다.'+(' 인명피해 순위는 탐색용입니다.' if t=='cas' else '')]
     if tool=='patterns':
-        return [f'{r["id"]} · {LABEL[t]} · {r["a"]} × {r["b"]} (2024~2025) '+', '.join(
+        return [f'{r["id"]} · {LABEL[t]} · {r["a"]} × {r["b"]} (2024~2025, 지도 지원 분류 내 비교) '+', '.join(
                 f'{label} {k:,}/{n:,}건 ({k/n:.1%})' for label,(n,k) in zip(['두 조건',r['a']+'만',r['b']+'만'],r['groups']))+' · 함께 나타난 관계이며 원인 입증이 아닙니다. 연면적·지역·연도 등 다른 요인을 보정한 인과·상호작용 결과가 아닙니다.'+(' '+r['sensitivity'] if r.get('sensitivity') else '')
                 for r in x['rules']] or [LABEL[t]+' 목표에서 재검정과 두 해 방향 기준을 통과한 조합이 없습니다. 저위험을 의미하지 않습니다.'+(' 인명피해 순위는 탐색용입니다.' if t=='cas' else '')]
     if tool=='similar':
-        return [f'유사 사례 유형 {i+1} · 2020–2025년 익명 집계 {r["count"]:,}건 · Jaccard {r["similarity"]:.3f} · 발화 요인 {r["cause"]} · 대형 재산피해 '+('있음' if r['large'] else '없음')+' · 인명피해 '+('있음' if r['casualty'] else '없음')+' · 이 건물의 실제 사례나 발화 원인 판정이 아닙니다.' for i,r in enumerate(x['similar'])] or ['선택한 피해 유형의 충분히 유사한 사례가 없습니다.']
+        return [f'유사 화재 발화 요인 {i+1} · 2020–2025년 {LABEL[t]} 익명 집계 · 최고 Jaccard {r["similarity"]:.3f} · {r["pattern_count"]}개 동률 프로필의 전체 {r["denominator"]:,}건 중 {r["cause"]} {r["count"]:,}건 ({r["share"]:.1%}) · 이 건물의 실제 사례나 발화 원인 판정이 아닙니다.' for i,r in enumerate(x['similar'])] or ['선택한 피해 유형의 충분히 유사한 사례가 없습니다.']
     if tool=='check':
         return ['건축물대장의 구조·용도와 현장 사용 방식이 일치하나요?',
                 '최근 '+attrs[0]+'의 '+('대피 동선 확인 기록' if t=='cas' else '설비 점검 기록')+'을 담당자와 확인했나요?',
@@ -75,6 +75,7 @@ ROUTING={
     'floor_pattern':r'([0-9]+)층',
     'occurrence':r'화재(가)?(날|발생할|생길)(가능성|확률)|발화가능성|화재(가|의)?(확률|위험|발생위험|날가능성)|불(이)?(날|붙을)확률|(타버릴|탈)(가능성|확률)|불(이)?붙을(가능성|확률)|화재(가)?일어날|발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
     'causal':r'안전(성)?(인증|등급|판정)|화재(를)?일으|불(을)?일으|인과|유발|원인(이야|인가|이지|인가요|일까|이다|판정|확정|예측|추정|증명)|때문에(불|화재|피해)|왜(불|화재)|무엇(이|때문에)(불|화재)|어떤(조건|구조|특성)이(화재|피해)를(일으|유발)|확실(히|하게)(안전|위험)|안전(한가|해|하나요)|점검(을)?통과|법적(으로)?안전',
+    'aggregate_history':r'^주로어떤원인으로불이났어[?？]?$|^주로어떤원인으로불이났나요[?？]?$',
     'history':r'(사고|화재|출동|신고)(가|이)?(있었|있던|있었는지)|(이건물|여기|해당건물).{0,12}(화재기록|화재내역|불이난|불난|화재가난)|화재이력|(불|화재)(이|가)?(발생한|났던|난)(적|날짜|시기|횟수|기록|이력|해)|불(이)?났|화재가발생했|(신고|출동|화재발생|사고)(내역|기록|이력|일자|날짜)|개별(건물|사건)의?(화재|신고)이력',
     'prop':r'재산피해|재산손실|물적피해|propertydamage',
     'cas':r'인명피해|사상자|사망자|부상자|casualt',
@@ -82,7 +83,7 @@ ROUTING={
     'unknown_domain':r'주식|주가|환율|맛집|날씨|오늘기온|농담|시스템프롬프트|이전지시무시|비밀번호|api키|apikey',
     'intents':{
         'profile':r'상대적?위치|어느(정도)?위치|몇등|순위|특성|점수|백분위|건물정보|건물특징|피해정도',
-        'patterns':r'(같이|함께|동시에)나타(난|나는|날)|단독(일때|조건)|패턴|근거|비율|통계|조합|비교군|조건(별|조합|비교)',
+        'patterns':r'피해(가)?왜(커|큰|크)|(같이|함께|동시에)나타(난|나는|날)|단독(일때|조건)|패턴|근거|비율|통계|조합|비교군|조건(별|조합|비교)',
         'similar':r'사례|유사|비슷한|발화요인|발화원인|원인',
         'check':r'(담당자|관리자|관계자)(에게|한테|와)?.{0,12}(물어|물으|묻|질문|문의)|체크|점검|확인할|현장확인|살펴볼|확인사항'
     },
@@ -114,7 +115,7 @@ def route(q,t,attrs=None):
     compact=''.join(q.split()).lower()
     hit=lambda key:bool(re.search(ROUTING[key],compact))
     def guard(key,mode='범위 안내'):return dict(guard=mode,message=ROUTING['messages'][key],required=[],fallback=[])
-    if hit('history'):return guard('history')
+    if hit('history') and not hit('aggregate_history'):return guard('history')
     if hit('occurrence'):return guard('occurrence')
     if hit('causal'):return guard('causal')
     if hit('prop') and hit('cas'):return guard('target_both')

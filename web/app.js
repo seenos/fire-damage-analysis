@@ -135,12 +135,12 @@ function render(){
       put(row,'i','').style.width=(100*h/n/max)+'%';put(row,'span',pct(h/n));
       row.title=fmt(h)+' / '+fmt(n)+'건';
     });
-    put(card,'p','2024–2025 · 두 조건 '+fmt(r.groups[0][1])+' / '+fmt(r.groups[0][0])+'건 · '+r.id,'note');
+    put(card,'p','2024–2025 · 지도 지원 분류 내 비교 · 두 조건 '+fmt(r.groups[0][1])+' / '+fmt(r.groups[0][0])+'건 · '+r.id,'note');
     if(r.sensitivity)put(card,'p',r.sensitivity,'note')
   }
   const cases=$('cases');cases.replaceChildren();
-  put(cases,'div','2020–2025년 같은 피해 유형의 익명 사례 유형 예시 · 개별 건물 사례가 아닙니다.','note');
-  for(const r of x.similar||[])put(cases,'p','Jaccard '+r.similarity.toFixed(3)+' · '+r.cause+' · 대형 재산피해 '+(r.large?'있음':'없음')+' · 인명피해 '+(r.casualty?'있음':'없음')+' / '+r.common.map(i=>i.split(':')[1]).join(' · ')+(r.count?' · 유형 표본 '+fmt(r.count)+'건':''));
+  put(cases,'div','2020–2025년 최고 유사도 화재의 발화 요인별 빈도 상위 3개 · 선택 피해 유형 내 구성비 · 개별 건물 이력이 아닙니다.','note');
+  for(const r of x.similar||[])put(cases,'p','최고 Jaccard '+r.similarity.toFixed(3)+' · '+r.pattern_count+'개 동률 프로필 · '+r.cause+' '+fmt(r.count)+' / '+fmt(r.denominator)+'건 ('+(100*r.share).toFixed(1)+'%) · 2020–2025년 '+(r.target==='prop'?'대형 재산피해':'인명피해')+' 화재 집계');
   if(!x.reason&&!x.similar?.length)put(cases,'p','해당 피해 유형의 유사 사례가 없습니다.');
   if(x.reason)put(cases,'p','사례 조회를 보류합니다.');
 }

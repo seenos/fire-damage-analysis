@@ -29,7 +29,7 @@ class EvidenceDashboard(unittest.TestCase):
         for f in y['folds']:
             self.assertIn(f"{f['targets']['prop']['replicated']} / {f['targets']['prop']['selected']}",p)
         a=json.loads((RESULTS/'solar-peer-benchmark.json').read_text(encoding='utf8'))
-        self.assertIn(f"새 기준 규칙 기반 {a['rule']['summary']['passed']}/{a['rule']['summary']['n']}",p)
+        self.assertIn(f"이전 계약 규칙 기반 {a['rule']['summary']['passed']}/{a['rule']['summary']['n']}",p)
         if not a['solar']['summary']:self.assertIn('실제 API 평가 미실행',p)
 
     def test_offline_embed_is_exact(self):

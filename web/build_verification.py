@@ -66,7 +66,7 @@ def build():
         '동일 입력·출력 기준으로 비교량, 실행시간, 자료구조 비용을 비교.',
         f"PCY 후보 {mine['apriori_candidate_pairs']} → {mine['pcy_candidate_pairs']} · 직접 집계가 더 빠름",
         table(['집계 방법','중앙값(ms)'],[[k, f"{v['median_ms']:.2f}"] for k,v in mine['methods'].items()])+
-        '<p>LSH 최종 검색은 114개 질의에서 정확 전수 검색 예시와 일치했지만 정확 프로필 조회가 더 빠르다. 후보 감소를 서버 전체 속도 향상으로 해석하지 않는다.</p>',
+        '<p>발화 요인을 최고 유사도 층에서 빈도순 집계한다. 실제 배포 질의는 모두 정확 프로필이 있었고, 학습 기간 제한 색인에서는 후보만 112/114 일치, 전수 보완 후 114/114 일치했다. 최종 일치는 보완 설계의 결과이며 정확 프로필 조회가 더 빠르다.</p>',
         'results/deployment-benchmark.json · docs/deployment-benchmark.md'))
     parts.extend(extra_panels(agent))
     nav=[('patterns','복합 조건','재현성'),('ranking','모델','상위 선별'),('cost','알고리즘','속도와 정확성'),('null','무작위 대조','우연성'),('years','시간 안정성','연도 비교'),('solar','Solar Agent','실제 성능')]
@@ -83,7 +83,7 @@ def extra_panels(agent):
     null_panel=panel('null','04','무작위 대조군','조건부 차이 관찰','ok','피해와 건물 특성 관계가 우연이라면 같은 규칙이 얼마나 남을까?',
         f"{null['repetitions']:,}회 연도×지역 안 피해 표지 섞기. 후보 쌍과 검정 기준 유지, 실제와 전체 통과 수 비교.",
         f"실제 재현 {combined['replicated']['observed']}쌍 · 같은 수 이상 무작위 {combined['replicated']['replicates_at_least_observed']}/{null['repetitions']:,}회",
-        table(['단계','실제','대조군 평균','대조군 최대','MC 꼬리확률'],null_rows)+'<p>피해 라벨을 섞은 조건부 무관계 실험이다. 학습 단계에서는 무작위 실험 '+str(combined['selected']['replicates_any'])+'/'+f"{null['repetitions']:,}"+'회에 하나 이상 규칙이 나온 점도 함께 고려해야 한다. Monte Carlo 꼬리확률은 보정 추정치이며 0이 아니다. 교란·원인·개별 건물 화재 확률을 검증한 것은 아니다. 사후 검증이며 새로운 외부 검증 자료가 아니다.</p>',
+        table(['단계','실제','대조군 평균','대조군 최대','MC 꼬리확률'],null_rows)+'<p>피해 라벨을 섞은 조건부 무관계 실험이다. 학습 단계에서는 무작위 실험 '+str(combined['selected']['replicates_any'])+'/'+f"{null['repetitions']:,}"+'회에 하나 이상 규칙이 나온 점도 함께 고려해야 한다. Monte Carlo 꼬리확률은 보정 추정치이며 0이 아니다. 단일 특성 효과까지 제거하므로 조합 고유 효과·상호작용의 검정이 아니다. 교란·원인·개별 건물 화재 확률을 검증한 것은 아니다. 사후 검증이며 새로운 외부 검증 자료가 아니다.</p>',
         'results/permutation-evaluation.json · docs/permutation.md')
     yrs=read('stability-evaluation.json')
     year_rows=[]
@@ -107,12 +107,12 @@ def extra_panels(agent):
     live=summary if (solar['status']=='completed' and summary and summary.get('model_success_count') and not summary.get('fallback_count')) else None
     unavailable='이 파일은 실제 API 평가 미실행' if solar['status']=='not_run' else '실제 API 평가 미완료 · 성능 비교 보류'
     sol_rows=[['규칙 기반',f"{rule['passed']}/{rule['n']}",rule['scope_violations'],rule['unsupported_response'],rule['api_attempts']],['실제 Solar',f"{live['passed']}/{live['n']}" if live else unavailable,live['scope_violations'] if live else '—',live['unsupported_response'] if live else '—',summary['api_attempts'] if summary else '—']]
-    status='실제 비교 수행' if live else '별도 실측 기록 참고'
-    statement=f"새 기준 규칙 기반 {rule['passed']}/{rule['n']} · "+(f"Solar {live['passed']}/{live['n']}" if live else unavailable)
+    status='이전 계약 실측 기록' if live else '이전 계약 실측 기록 참고'
+    statement=f"이전 계약 규칙 기반 {rule['passed']}/{rule['n']} · "+(f"Solar {live['passed']}/{live['n']}" if live else unavailable)
     solar_panel=panel('solar','06','Solar Agent',status,'pending' if not live else 'ok','규칙 기반보다 실제 Solar가 더 근거에 맞는 답변을 제공하는가?',
         '동일한 고정 질문과 정답표에서 근거 일치, 오류·보류, 응답시간·실제 사용량을 비교.',
         statement,
-        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>기존 고정 30문항 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이다. 별도 20문항은 오류 분석 후 규칙 개선에 사용한 회귀 검사다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 2026-12-25 별도 실측에서는 호출 대상 11건 중 8건에서 Solar 응답을 채택하고 3건은 로컬 규칙으로 대체했다. 전체 서비스는 19/20으로 로컬과 같았다.</p>',
+        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>현재 고정 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이다. 아래 20문항 비교는 발화 요인 집계 변경 이전 계약의 보존 기록이다. 변경된 계약은 별도 로컬 회귀만 실행했으며 Solar 실제 호출은 다시 수행하지 않았다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 2026-12-25 별도 실측에서는 호출 대상 11건 중 8건에서 Solar 응답을 채택하고 3건은 로컬 규칙으로 대체했다. 전체 서비스는 19/20으로 로컬과 같았다.</p>',
         'results/solar-peer-benchmark.json · docs/solar-peer-benchmark.md')
     return [null_panel,year_panel,solar_panel]
 

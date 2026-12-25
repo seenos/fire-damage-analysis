@@ -46,7 +46,7 @@ class AgentAudit(unittest.TestCase):
 
     def test_independent_question_matrix(self):
         report=evaluate()
-        self.assertEqual(report['n'],30)
+        self.assertEqual(report['n'],33)
         for row in report['rows']:
             with self.subTest(q=row['question']):
                 self.assertTrue(row['passed'],row)
@@ -139,6 +139,6 @@ class AgentAudit(unittest.TestCase):
         for line in evidence(A,'prop','patterns'):
             self.assertIn('다른 요인을 보정한',line)
         for line in evidence(A,'cas','similar'):
-            self.assertIn('익명 집계',line);self.assertIn('인명피해 있음',line);self.assertIn('판정이 아닙니다',line)
+            self.assertIn('익명 집계',line);self.assertIn('인명피해',line);self.assertIn('판정이 아닙니다',line)
 
 if __name__=='__main__':unittest.main()

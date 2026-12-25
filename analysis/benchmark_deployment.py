@@ -97,7 +97,7 @@ class ExactLookupIndex(DirectIndex):
     def query(self, items, target, k=3):
         q = canonical(items)
         exact = self.rank(q,target,[q],k) if q in self.by_pattern else []
-        return exact if len(exact) == k else self.rank(q,target,self.patterns,k)
+        return exact if exact else self.rank(q,target,self.patterns,k)
 
 
 def retrieval(corpus, cut, queries):

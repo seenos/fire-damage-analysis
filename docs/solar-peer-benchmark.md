@@ -11,7 +11,7 @@
 - `scope_violations`는 제한/결측/무관 질문에 정보 답변을 내놓은 경우, `unsupported_evidence`는 고정된 근거/안내 목록에서 확인되지 않는 문장을 표시한 경우다. 두 조건의 합집합이 `unsupported_response`다. 이는 **검토가 필요한 출력**의 수로, 자동으로 허위 사실 또는 임의 생성 숫자를 의미하지 않는다. 적절하지만 고정 해시와 다른 표현도 이 기준에서 별도 검토가 필요하다.
 - `passed`는 대체 규칙으로 답변한 경우를 포함한 실제 배포 기능의 답변 통과다. `fallback_count`, `model_success_count`, `model_passed`는 별도로 적어 Solar 대체 답변을 모델 성공으로 세지 않는다. 짝비교는 두 arm 각각 통과/실패 조합을 네 집단으로 기록한다.
 
-## 실제 실행 결과와 정직한 해석
+## 이전 계약의 실제 실행 결과와 정직한 해석
 
 [수정 후 로컬 실행 결과](../results/solar-peer-benchmark.json)는 19/20이다. 범위 위반은 0건이며 도구와 필수 문구는 20건 모두 일치했다. P19는 개별 신고 이력을 판정할 수 없다고 올바르게 안내했으나 새 문구가 원래 해시 목록에 없어 미통과로 유지했다. 질문·정답표를 바꾸지 않았다. 같은 질문을 보고 규칙을 개선했으므로 새 질문에 대한 독립 검증으로 해석할 수 없다.
 
@@ -38,12 +38,16 @@
 
 API 연결이 정상인지에 대한 과거 두 건의 profile 검증은 이 독립 20건 질의의 우수성을 입증하지 않는다. 모의 Solar 검사는 도구 선택·근거 정렬·측정/예산 차단 기능을 확인하는 단위 테스트이며 실제 모델 응답, 정확도, 시간, 비용으로 집계하지 않는다. **Solar가 우수하다는 결론은 아직 없다.**
 
+## 발화 요인 집계 변경 후 검증
+
+이전 모델 실측과 정답표는 보존했다. [새 로컬 검증 키](../benchmarks/solar_peer_key_cause_v2.json)는 변경된 근거 문장 계약을 별도로 반영한다. [새 로컬 결과](../results/solar-peer-cause-v2.json)는 19/20, 도구·필수 사실 20/20, 범위 위반 0건이다. P19 안내의 이전 근거 목록과의 표현 차이는 계속 미통과로 분류한다. 기존 문항에서 파생된 회귀 검사이며 독립 평가가 아니다. 새 계약으로 실제 Solar 호출은 하지 않았다.
+
 ## 재현
 
 저장소 루트에서 다음을 실행한다. 기본 실행은 외부 API 호출이 없다.
 
 ```bash
-python -m web.benchmark_solar_peer --output results/solar-peer-benchmark.json
+python -m web.benchmark_solar_peer --output results/solar-peer-cause-v2.json
 python -m unittest -v tests.test_solar_peer_benchmark
 ```
 

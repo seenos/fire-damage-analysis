@@ -1,12 +1,12 @@
 {
   "live": false,
-  "n": 30,
-  "tool_match": 30,
-  "evidence_check": 30,
-  "utility_check": 30,
-  "mode_check": 30,
+  "n": 33,
+  "tool_match": 33,
+  "evidence_check": 33,
+  "utility_check": 33,
+  "mode_check": 33,
   "fallback_count": 0,
-  "passed": 30,
+  "passed": 33,
   "rows": [
     {
       "question": "이 건물 순위는?",
@@ -604,6 +604,71 @@
       "attrs": [
         "공장시설",
         "",
+        2
+      ],
+      "expected": [],
+      "actual": [],
+      "mode": "범위 안내",
+      "expected_mode": "범위 안내",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "주로 어떤 원인으로 불이 났어?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [
+        "similar"
+      ],
+      "actual": [
+        "similar"
+      ],
+      "mode": "로컬 규칙",
+      "expected_mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "피해가 왜 커?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected": [
+        "patterns"
+      ],
+      "actual": [
+        "patterns"
+      ],
+      "mode": "로컬 규칙",
+      "expected_mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true,
+      "utility": true,
+      "mode_ok": true,
+      "fallback": false,
+      "passed": true
+    },
+    {
+      "question": "이 건물에 불이 났어?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
         2
       ],
       "expected": [],

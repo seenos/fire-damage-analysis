@@ -9,7 +9,7 @@ from unittest.mock import patch
 from project_paths import ROOT
 from web import agent
 
-KEY=ROOT/'benchmarks'/'solar_peer_key.json'
+KEY=ROOT/'benchmarks'/'solar_peer_key_cause_v2.json'
 MAX_ATTEMPTS=40
 
 def sha(data):return hashlib.sha256(data).hexdigest()
@@ -169,6 +169,7 @@ def main():
     if not report['dataset_match']:
         parser.error('Source artifacts differ from the frozen dataset. Existing report retained.')
     if args.output:
+        if args.output.resolve()==(ROOT/'results'/'solar-peer-benchmark.json').resolve():parser.error('Historical report retained. Use a new output filename for cause v2.')
         args.output.write_text(payload,newline='\n',encoding='utf-8')
         print(json.dumps({'dataset_match':report['dataset_match'],'rule':report['rule']['summary'] if report['rule'] else None,'solar_status':report['solar']['status'],'solar':report['solar']['summary'],'paired_comparison':report['paired_comparison']},ensure_ascii=False))
     else:print(payload,end='')
