@@ -21,6 +21,9 @@ async function api(path,data){
   if((data.target==='prop'&&hit('cas'))||(data.target==='cas'&&hit('prop')))return guard('target_other');
   if(hit('counterfactual'))return guard('counterfactual');
   if(hit('unknown_domain'))return guard('unknown','질문 확인');
+  const mismatch=R.attribute_aliases.some((groups,i)=>Object.entries(groups).some(
+    ([label,aliases])=>attrs[i]!==label&&[label,...aliases].some(term=>compact.includes(term))));
+  if(mismatch||Array.from(compact.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
   let tools=Object.entries(R.intents).filter(([k,r])=>new RegExp(r).test(compact)).map(([k])=>k);
   if(!tools.length){if(hit('ambiguous'))tools=['profile','patterns'];else return guard('unknown','질문 확인');}
   if(item.reason)return {mode:'보류',tools:[],lines:[item.reason]};

@@ -9,6 +9,41 @@ from tests.test_service import request
 import json
 
 class AgentAudit(unittest.TestCase):
+    def test_context_matrix(self):
+        from web.agent import ROOT,ROUTING
+        cases=json.loads((ROOT/'benchmarks/context_questions.json').read_text(encoding='utf8'))
+        self.assertEqual(len(cases),16)
+        for q,expected in cases:
+            with self.subTest(q=q):
+                status,body=request('/ask',dict(source='custom',attrs=A,target='prop',question=q))
+                self.assertEqual(status,200)
+                result=json.loads(body)
+                if expected in ROUTING['messages']:
+                    self.assertEqual(result['lines'],[ROUTING['messages'][expected]])
+                    self.assertEqual(result['tools'],[])
+                else:
+                    self.assertEqual(result['tools'],[expected])
+
+    def test_followup_context(self):
+        from web.agent import ROOT,ROUTING
+        rows=json.loads((ROOT/'benchmarks/context_followup.json').read_text(encoding='utf8'))
+        for row in rows:
+            result=answer(A,'prop',row['question'])
+            expected=row['expected']
+            if expected in ROUTING['messages']:
+                self.assertEqual(result['lines'],[ROUTING['messages'][expected]])
+            else:
+                self.assertEqual(result['tools'],expected.split('+'))
+
+    def test_conflicting_selection_never_calls_model(self):
+        call=Mock()
+        for q in ['공동주택 점수를 알려줘','지상 4층이면 순위가 어떻게 달라져?',
+                  '이 건물의 화재 확률은 몇 %야?', '이 건물에 불이 난 적 있어?', '이 건물의 화재 이력']:
+            result=answer(A,'prop',q,call)
+            self.assertEqual(result['mode'],'범위 안내',q)
+            self.assertEqual(result['tools'],[])
+        call.assert_not_called()
+
     def test_independent_question_matrix(self):
         report=evaluate()
         self.assertEqual(report['n'],30)

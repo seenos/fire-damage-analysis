@@ -29,6 +29,15 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
   assert.equal(JSON.stringify([...out.tools].sort()),JSON.stringify([...row.expected].sort()),row.question);
   assert.equal(out.mode,row.expected_mode==='로컬 규칙'?'오프라인 규칙':row.expected_mode,row.question);
  }
+ const contexts=JSON.parse(fs.readFileSync(path.join(root,'benchmarks','context_questions.json'),'utf8'));
+ const followup=JSON.parse(fs.readFileSync(path.join(root,'benchmarks','context_followup.json'),'utf8'));
+ for(const [question,expected] of [...contexts,...followup.map(x=>[x.question,x.expected])]){
+   const result=await vm.runInContext('api("/ask",'+JSON.stringify({attrs:['공장시설','철골조',2],target:'prop',question})+')',a.context);
+   if(expected in snapshot.routing.messages){
+     assert.equal(result.mode,'범위 안내',question);
+     assert.equal(result.lines[0],snapshot.routing.messages[expected],question);
+   }else assert.equal(result.tools.join('+'),expected,question);
+ }
  const values=attrs=>snapshot.catalog[[attrs[0],attrs[1],attrs[2]<=2?1:attrs[2]<=5?3:6].join('|')]||{prop:{reason:'산정 보류'},cas:{reason:'산정 보류'}};
  const called=[];const get=(path,opts)=>{called.push([path,opts?.method]);let body=opts?.body?JSON.parse(opts.body):{};let out;
   if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation};
@@ -40,12 +49,27 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
   else if(path==='/ask'){assert.equal(body.source,'live');assert.equal(body.token,'fixture');assert.equal(body.target,'cas');out={mode:'로컬 규칙',tools:['profile'],lines:['인명피해 51.8백분위']};}
   else throw Error(path);return Promise.resolve({ok:true,json:async()=>out});
  };
+ const releases=[];
+ const delayed=setup(fs.readFileSync(path.join(root,'web','app.js'),'utf8'),(p,o)=>{
+   if(p!=='/custom')return get(p,o);
+   const attrs=JSON.parse(o.body).attrs;
+   return new Promise(resolve=>releases.push(()=>resolve({ok:true,json:async()=>values(attrs)})));
+ });
+ await wait();await wait();
+ const submit=()=>delayed.$('custom').onsubmit(event);
+ const pending=submit();delayed.$('next').click();releases.shift()();await pending;
+ assert.equal(delayed.$('title').textContent,'창고시설');
+ assert.equal(delayed.$('selection-position').textContent,'2 / 48');
+ const first=submit();delayed.$('height').value='4';const second=submit();
+ releases.pop()();await second;releases.pop()();await first;
+ assert(delayed.$('attr').textContent.includes('4층'));
  const b=setup(fs.readFileSync(path.join(root,'web','app.js'),'utf8'),get);await wait();await wait();assert(!b.$('live-tools').hidden);assert(b.$('sample-tools').hidden);assert(b.$('building-panel').hidden);
  b.$('live-q').value='공개 장소';await b.$('live-search').onsubmit(event);assert.equal(b.$('live-results').children.length,1);await b.$('live-results').children[0].onclick();assert.equal(b.$('rank').textContent,'산정 보류');assert.equal(b.$('demo-streets').visibility,'hidden');assert.equal(b.$('selection-position').textContent,'1 / 1');assert.equal(b.$('live-results').children.length,0);assert(b.$('weather').textContent.includes('10.4m/s'));assert(b.$('weather').textContent.includes('피해 순위에 반영하지 않음'));
+ assert(b.$('coverage-detail').children[1].textContent.includes('용도·구조·층수 미확인 · 1동'));
  assert(b.$('coverage').textContent.includes('가로·세로 약 500m'));
  await Promise.all([b.$('hub').onclick(),b.$('hub').onclick()]);
  assert.equal(called.filter(x=>x[0]==='/live/hub').length,1);
- assert.equal(b.$('hub').disabled,false);
+ assert.equal(b.$('hub').disabled,false);assert.equal(b.$('coverage-detail').children[0].textContent,'1동 중 0동 보류');
  assert.equal(b.$('rank').textContent,'재산피해 94.0백분위');b.$('cas').click();b.$('q').value='순위';await b.$('chat').onsubmit(event);assert(b.$('answer').children.some(x=>x.textContent.includes('51.8')));assert(called.filter(x=>x[0].startsWith('/live/')).every(x=>x[1]==='POST'));
  console.log('PASS: offline and live-map DOM contract, weather display, selected-mode evidence, no offline fetch.');
 })().catch(e=>{console.error(e);process.exitCode=1});

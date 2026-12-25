@@ -1,0 +1,62 @@
+[
+  {
+    "question": "지상 7층짜리라면 피해 점수는?",
+    "expected": "mismatch",
+    "observed": "mismatch"
+  },
+  {
+    "question": "선택한 건물의 과거 신고 내역을 알려주세요",
+    "expected": "history",
+    "observed": "history"
+  },
+  {
+    "question": "저 창고의 순위는 몇 등인가요",
+    "expected": "mismatch",
+    "observed": "mismatch"
+  },
+  {
+    "question": "공장시설 피해 점수가 궁금해요",
+    "expected": "profile",
+    "observed": "profile"
+  },
+  {
+    "question": "관리자에게 어떤 질문을 해야 할까요?",
+    "expected": "check",
+    "observed": "check"
+  },
+  {
+    "question": "비슷한 사건의 발화 요인이 궁금해요",
+    "expected": "similar",
+    "observed": "similar"
+  },
+  {
+    "question": "이 건물의 화재 위험이 큰가요",
+    "expected": "occurrence",
+    "observed": "occurrence"
+  },
+  {
+    "question": "여기서 화재가 발생한 적이 있는지 궁금해요",
+    "expected": "history",
+    "observed": "history"
+  },
+  {
+    "question": "2층 공장의 점수 근거를 정리해 줘",
+    "expected": "profile+patterns",
+    "observed": "profile+patterns"
+  },
+  {
+    "question": "이 공장이 불에 탈 가능성이 높아?",
+    "expected": "occurrence",
+    "observed": "occurrence"
+  },
+  {
+    "question": "올겨울에 여기에 불이 붙을 확률이 얼마나 돼",
+    "expected": "occurrence",
+    "observed": "occurrence"
+  },
+  {
+    "question": "여기 지하층에서 사고가 있었나요?",
+    "expected": "history",
+    "observed": "unknown"
+  }
+]

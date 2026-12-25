@@ -49,9 +49,15 @@ def evidence(attrs,t,tool):
 # browser and Python server cannot silently drift. They are conservative examples,
 # not a general semantic classifier.
 ROUTING={
-    'occurrence':r'(타버릴|탈)(가능성|확률)|불(이)?붙을(가능성|확률)|화재(가)?일어날|발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
+    'attribute_aliases':[
+        {'공장시설':['공장'],'창고시설':['창고'],'단독주택':[],'공동주택':['아파트'],
+         '교육시설':[],'판매시설':[],'일반업무':['업무시설'],'음식점':['식당']},
+        {'철골조':['철골구조'],'철근콘크리트조':['철근콘크리트구조'],'벽돌조':['벽돌구조'],
+         '목조':['목구조'],'샌드위치패널조':['샌드위치패널']}],
+    'floor_pattern':r'([0-9]+)층',
+    'occurrence':r'화재(가)?(날|발생할|생길)(가능성|확률)|발화가능성|화재(가|의)?(확률|위험|발생위험|날가능성)|불(이)?(날|붙을)확률|(타버릴|탈)(가능성|확률)|불(이)?붙을(가능성|확률)|화재(가)?일어날|발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
     'causal':r'안전(성)?(인증|등급|판정)|화재(를)?일으|불(을)?일으|인과|유발|원인(이야|인가|이지|인가요|일까|이다|판정|확정|예측|추정|증명)|때문에(불|화재|피해)|왜(불|화재)|무엇(이|때문에)(불|화재)|어떤(조건|구조|특성)이(화재|피해)를(일으|유발)|확실(히|하게)(안전|위험)|안전(한가|해|하나요)|점검(을)?통과|법적(으로)?안전',
-    'history':r'(신고|출동|화재발생|사고)(내역|기록|이력|일자|날짜)|개별(건물|사건)의?(화재|신고)이력',
+    'history':r'(사고|화재|출동|신고)(가|이)?(있었|있던|있었는지)|(이건물|여기|해당건물).{0,12}(화재기록|화재내역|불이난|불난|화재가난)|화재이력|(불|화재)(이|가)?(발생한|났던|난)(적|날짜|시기|횟수|기록|이력|해)|불(이)?났|화재가발생했|(신고|출동|화재발생|사고)(내역|기록|이력|일자|날짜)|개별(건물|사건)의?(화재|신고)이력',
     'prop':r'재산피해|재산손실|물적피해|propertydamage',
     'cas':r'인명피해|사상자|사망자|부상자|casualt',
     'counterfactual':r'다른(건물|구조|층수)|바꾸면|변경하면|목조로|철골조로|벽돌조로|철근콘크리트조로|몇점오르|몇점내리',
@@ -64,6 +70,7 @@ ROUTING={
     },
     'ambiguous':r'이건물|선택(한)?건물|화재피해|피해분석',
     'messages':{
+        'mismatch':'질문의 용도·구조·층수가 선택한 건물과 다릅니다. 비교할 조건을 직접 입력한 뒤 다시 질문해 주세요.',
         'history':'개별 건물의 신고·출동 이력이나 사건 날짜는 이 자료로 판정할 수 없습니다. 건물 특성이 비슷한 과거 화재의 집계만 제공할 수 있습니다.',
         'occurrence':'화재 발생 확률은 산출할 수 없습니다. 피해 유형을 선택해 발생한 화재 안에서 비교해 주세요.',
         'causal':'과거 화재의 조건 관계와 유사 유형만 비교할 수 있습니다. 이 건물의 발화 원인, 인과관계, 안전 여부 또는 점검 적합성은 판정할 수 없습니다.',
@@ -74,7 +81,15 @@ ROUTING={
     }
 }
 
-def route(q,t):
+def conflicts_with_selection(compact,attrs):
+    if not isinstance(attrs,(list,tuple)) or len(attrs)!=3:return False
+    for selected,groups in zip(attrs,ROUTING['attribute_aliases']):
+        for label,aliases in groups.items():
+            if selected!=label and any(term in compact for term in [label,*aliases]):
+                return True
+    return any(int(n)!=attrs[2] for n in re.findall(ROUTING['floor_pattern'],compact))
+
+def route(q,t,attrs=None):
     compact=''.join(q.split()).lower()
     hit=lambda key:bool(re.search(ROUTING[key],compact))
     def guard(key,mode='범위 안내'):return dict(guard=mode,message=ROUTING['messages'][key],required=[],fallback=[])
@@ -85,6 +100,7 @@ def route(q,t):
     if (t=='prop' and hit('cas')) or (t=='cas' and hit('prop')):return guard('target_other')
     if hit('counterfactual'):return guard('counterfactual')
     if hit('unknown_domain'):return guard('unknown','질문 확인')
+    if conflicts_with_selection(compact,attrs):return guard('mismatch')
     names=[name for name,regex in ROUTING['intents'].items() if re.search(regex,compact)]
     if names:return dict(guard='',message='',required=names,fallback=names)
     # An open-ended, clearly map-related question allows Solar to select a
@@ -128,7 +144,7 @@ def plan(q,t,call,required=()):
 
 def answer(attrs,t,q,call=None):
     if not isinstance(t,str) or t not in LABEL or not isinstance(q,str) or not 0<len(q.strip())<=250:raise ValueError('질문을 확인하세요.')
-    decision=route(q,t)
+    decision=route(q,t,attrs)
     if decision['guard']:return dict(mode=decision['guard'],tools=[],lines=[decision['message']])
     if not profile(attrs):return dict(mode='보류',tools=[],lines=[lookup(attrs,t)['reason']])
     names=decision['fallback']

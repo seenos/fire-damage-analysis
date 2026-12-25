@@ -137,6 +137,11 @@ class Integration(unittest.TestCase):
             hub.assert_not_called()
             self.assertEqual(row['attrs'],A)
 
+    def test_coverage_groups_count_each_building_once(self):
+        from verify_live import coverage_groups
+        rows=[dict(attrs=a) for a in (A,['','',0],['','벽돌조',2],['창고시설','목조',8])]
+        self.assertEqual(coverage_groups(rows),{'scored':1,'use+wall+floor':1,'use':1,'no_profile':1})
+
     def test_search_no_key(self):
         with patch.dict(os.environ,{},clear=True):self.assertEqual(request('/live/search',{'q':'조치원역'})[0],502)
     def test_search_records_and_bounds(self):

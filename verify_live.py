@@ -3,9 +3,18 @@ Up to three search calls, four page requests, one building-ledger lookup, one ca
 up to four secondary road-address page requests if needed, one weather request, and optionally four short Solar chat requests.
 """
 import argparse,json
+from collections import Counter
 from web.config import load_env,configured
 load_env()
 from web import agent,live_map
+
+def coverage_groups(rows):
+    counts=Counter()
+    for row in rows:
+        attrs=row['attrs']
+        missing='+'.join(name for name,value in zip(('use','wall','floor'),attrs) if not value)
+        counts[missing or ('scored' if agent.profile(attrs) else 'no_profile')]+=1
+    return dict(counts)
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -17,7 +26,7 @@ def main():
             found=live_map.search(args.query); out['vworld_search']={'ok':bool(found),'count':len(found)}
             if not found:raise live_map.UpstreamError('공공 장소 검색 결과 없음')
             item=found[0];rows=live_map.layer(item['lon'],item['lat']);known=sum(bool(agent.profile(r['attrs'])) for r in rows)
-            out['vworld_map']={'ok':bool(rows),'rows':len(rows),'scored':known,'with_parcel':sum(bool(r['pnu']) for r in rows)}
+            out['vworld_map']={'ok':bool(rows),'rows':len(rows),'scored':known,'coverage_groups':coverage_groups(rows),'with_parcel':sum(bool(r['pnu']) for r in rows)}
             fail|=not bool(rows)
             try:
                 w=live_map.weather(item['lon'],item['lat']);out['weather']={'ok':True,'source':'Open-Meteo','time':w['observed_at'],'wind_ms':w['wind_ms'],'humidity':w['humidity'],'temperature_c':w['temperature_c']}
