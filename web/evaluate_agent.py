@@ -1,6 +1,7 @@
 """Fixed, public synthetic Korean question matrix. Live probe is opt-in and bounded."""
+from project_paths import RESULTS
 import argparse,json,os
-from agent import answer,solar,evidence,ROOT,configured
+from web.agent import answer,solar,evidence,ROOT,configured
 
 A=['공장시설','철골조',2]
 B=['공동주택','철근콘크리트조',9]
@@ -73,6 +74,6 @@ if __name__=='__main__':
     if args.solar and not configured('UPSTAGE_API_KEY'):parser.error('UPSTAGE_API_KEY is required')
     data=evaluate(args.solar)
     name='solar-local.json' if args.solar else 'agent-results.json'
-    (ROOT/name).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
+    ((ROOT if args.solar else RESULTS)/name).write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf8')
     print(data['tool_match'],data['evidence_check'],data['utility_check'],data['passed'],data['n'])
     raise SystemExit(int(data['passed']!=data['n']))

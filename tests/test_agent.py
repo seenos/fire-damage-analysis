@@ -3,9 +3,9 @@ No network. Expected values are from the fixed published analysis artifacts.
 """
 import unittest
 from unittest.mock import Mock
-from agent import answer,evidence,plan,profile
-from evaluate_agent import evaluate,TESTS,A
-from test_service import request
+from web.agent import answer,evidence,plan,profile
+from web.evaluate_agent import evaluate,TESTS,A
+from tests.test_service import request
 import json
 
 class AgentAudit(unittest.TestCase):

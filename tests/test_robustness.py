@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
-from evaluate_robustness import means,group
-from robustness_notes import note_for
+from analysis.evaluate_robustness import means,group
+from web.robustness_notes import note_for
 class TestRobustness(unittest.TestCase):
     def test_overlap_weight_uses_shared_stratum_distribution(self):
         n=np.array([[10,5],[5,20],[10,2]])
@@ -21,7 +21,7 @@ class TestRobustness(unittest.TestCase):
         self.assertIn('-0.11%p',msg)
         self.assertIn('사라짐',msg)
     def test_note_reaches_map_and_agent(self):
-        from agent import lookup,evidence
+        from web.agent import lookup,evidence
         attrs=['공장시설','철골조',2]
         self.assertTrue(any('-0.11%p' in r['sensitivity'] for r in lookup(attrs,'prop')['rules']))
         self.assertTrue(any('-0.11%p' in v and '인과관계' in v for v in evidence(attrs,'prop','patterns')))

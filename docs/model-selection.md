@@ -36,7 +36,7 @@
 
 2023년 개발 주지표로 선정한 후보는 프로필 평활이다. 2024~2025년의 현재 복합 회귀와 비교하면 상위 10% 차이는 **+0.102%p**(약 3,237건 중 대형 피해 기대 건수 +3.29건)이며, 257개 지리 군집을 이용한 95% 구간은 **−0.239~+0.235%p**로 0을 포함한다. 단순 회귀의 차이 +0.177%p(−0.648~+0.313%p), CART +0.261%p(−0.541~+0.893%p)도 불확실하다. 2024년과 2025년의 연도별 수치는 아래 전체 결과로 확인할 수 있다.
 
-기존의 세 모델에 대해 2024~2025년 AUC와 상위 10% 수치가 `evaluation.json`의 기존 평가 결과와 정확히 일치함을 대조했다.
+기존의 세 모델에 대해 2024~2025년 AUC와 상위 10% 수치가 `results/evaluation.json`의 기존 평가 결과와 정확히 일치함을 대조했다.
 
 ## 채택 판단
 
@@ -51,8 +51,8 @@
 
 ```bash
 python prepare_data.py
-python evaluate_selection.py
-python -m unittest -v test_selection
+python -m analysis.evaluate_selection
+python -m unittest -v tests.test_selection
 ```
 
-[코드](../evaluate_selection.py) · [전체 결과](../selection-evaluation.json) · [자동 테스트](../test_selection.py)
+[코드](../analysis/evaluate_selection.py) · [전체 결과](../results/selection-evaluation.json) · [자동 테스트](../tests/test_selection.py)

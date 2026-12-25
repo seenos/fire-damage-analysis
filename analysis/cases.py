@@ -15,10 +15,10 @@ import random
 
 # Reuse the training-data path, checksum and categorization; keep the original
 # baseline LSH implementation untouched for its historical benchmark.
-from analyze import DATA, HASH, iter_nfds_rows, build_pre_fire_basket, to_float
+from analysis.analyze import DATA, HASH, iter_nfds_rows, build_pre_fire_basket, to_float
 from scripts.mine_pcy_rules import MATCHABLE_ITEMS
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT, RESULTS
 FIELDS = frozenset(("장소대", "장소중", "구조(기둥벽)", "건물규모"))
 NUM_BANDS = 10
 ROWS_PER_BAND = 4
@@ -161,10 +161,10 @@ class CaseIndex:
 
 
 def main():
-    cut = json.loads((ROOT/"results.json").read_text(encoding="utf8"))["cut"]
+    cut = json.loads((RESULTS/"results.json").read_text(encoding="utf8"))["cut"]
     corpus = load_examples(cut)
     index = CaseIndex(corpus, cut)
-    profiles = json.loads((ROOT/"profiles.json").read_text(encoding="utf8"))
+    profiles = json.loads((RESULTS/"profiles.json").read_text(encoding="utf8"))
     out = {}
     for row in profiles:
         items = row["items"]
@@ -177,7 +177,7 @@ def main():
         rows = [r for key,r in out.items() if key.startswith(target+"|")]
         print(target, "profiles:", len(rows), "cases:", sum(len(r["cases"]) for r in rows),
               "empty:", sum(not r["cases"] for r in rows), "exact fallback:", sum(r["fallback"] for r in rows))
-    (ROOT/"matches.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf8")
+    (RESULTS/"matches.json").write_text(json.dumps(out, ensure_ascii=False), encoding="utf8")
 
 
 if __name__ == "__main__":

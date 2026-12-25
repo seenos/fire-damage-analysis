@@ -1,9 +1,10 @@
 """Regression tests for deployment-specific, per-outcome case retrieval."""
+from project_paths import RESULTS
 from collections import Counter
 import json
 import unittest
 
-from cases import CaseIndex, Example, ROOT, as_example, canonical
+from analysis.cases import CaseIndex, Example, ROOT, as_example, canonical
 
 A = ("장소대:산업시설", "장소중:공장시설", "구조(기둥벽):철골조", "건물규모:저층(1~2)")
 B = ("장소대:산업시설", "장소중:공장시설", "구조(기둥벽):목조", "건물규모:저층(1~2)")
@@ -59,10 +60,10 @@ class CaseRetrievalTest(unittest.TestCase):
             idx.query(A,"other")
 
     def test_saved_matches(self):
-        cut = json.loads((ROOT/"results.json").read_text(encoding="utf8"))["cut"]
+        cut = json.loads((RESULTS/"results.json").read_text(encoding="utf8"))["cut"]
         self.assertEqual(cut, CUT)
-        profiles = json.loads((ROOT/"profiles.json").read_text(encoding="utf8"))
-        matches = json.loads((ROOT/"matches.json").read_text(encoding="utf8"))
+        profiles = json.loads((RESULTS/"profiles.json").read_text(encoding="utf8"))
+        matches = json.loads((RESULTS/"matches.json").read_text(encoding="utf8"))
         expected = {target+"|"+"|".join(p["items"]) for p in profiles for target in ("prop","cas")}
         self.assertEqual(set(matches), expected)
         for key,row in matches.items():

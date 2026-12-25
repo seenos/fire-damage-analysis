@@ -1,8 +1,9 @@
 """Compare k=2 miners on identical pre-encoded baskets, separate peak measurement."""
+from project_paths import RESULTS
 import gc, json, math, random, statistics, time, tracemalloc
 from collections import Counter
 from itertools import combinations
-from analyze import ROOT,load,pcy
+from analysis.analyze import ROOT,load,pcy
 
 def exact(rows,m):
     c=Counter(pair for row in rows for pair in combinations(row,2))
@@ -46,5 +47,5 @@ def main():
                 tracemalloc.stop()
                 result[method.__name__]=dict(ms=round(statistics.median(times)*1000,2),peak_kib=round(peak/1024,1))
             out.append(result)
-    (ROOT/'cost.json').write_text(json.dumps(out,indent=2),encoding='utf8')
+    (RESULTS/'cost.json').write_text(json.dumps(out,indent=2),encoding='utf8')
 if __name__=='__main__':main()

@@ -46,8 +46,8 @@
 
 ```bash
 python prepare_data.py
-python evaluate_robustness.py
-python -m unittest -v test_robustness
+python -m analysis.evaluate_robustness
+python -m unittest -v tests.test_robustness
 ```
 
-[실험 코드](../evaluate_robustness.py) · [전체 수치·가중 표본·지역 군집 구간](../robustness-evaluation.json) · [자동 테스트](../test_robustness.py)
+[실험 코드](../analysis/evaluate_robustness.py) · [전체 수치·가중 표본·지역 군집 구간](../results/robustness-evaluation.json) · [자동 테스트](../tests/test_robustness.py)

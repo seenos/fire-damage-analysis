@@ -1,6 +1,6 @@
 """Question interface for terminals without browser support."""
 import argparse,os
-from agent import answer,solar
+from web.agent import answer,solar
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('question')

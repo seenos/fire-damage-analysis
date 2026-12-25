@@ -1,7 +1,8 @@
 """Read-only rule-level interpretation of the exploratory overlap analysis."""
 import json
 from pathlib import Path
-DATA=json.loads((Path(__file__).resolve().parent/'robustness-evaluation.json').read_text(encoding='utf8'))
+from project_paths import RESULTS
+DATA=json.loads((RESULTS/'robustness-evaluation.json').read_text(encoding='utf8'))
 INDEX={(p['a'],p['b']):p['adjusted']['extended'] for p in DATA['pairs']}
 
 def note_for(a,b):

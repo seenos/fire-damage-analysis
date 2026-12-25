@@ -3,11 +3,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 import os, json, argparse, webbrowser, secrets, threading
 from collections import OrderedDict
-from config import load_env,configured
+from web.config import load_env,configured
 load_env()
-import live_map
-import agent
-from agent import ROOT,read,lookup
+from web import live_map
+from web import agent
+from web.agent import ROOT,read,lookup
 
 def demo():
     features=[]
@@ -70,8 +70,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed():return self.send({},code=403)
         path=urlsplit(self.path).path
-        files={'/':('index.html','text/html'),'/app.js':('app.js','text/javascript'),
-               '/style.css':('style.css','text/css'),'/patterns':('patterns.html','text/html')}
+        files={'/':('web/index.html','text/html'),'/app.js':('web/app.js','text/javascript'),
+               '/style.css':('web/style.css','text/css'),'/patterns':('patterns.html','text/html')}
         if path in files:
             file,kind=files[path]
             return self.send((ROOT/file).read_bytes(),kind)

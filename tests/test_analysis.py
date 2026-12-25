@@ -1,6 +1,7 @@
+from project_paths import RESULTS
 import unittest,json
 from collections import Counter
-from analyze import ROOT,compare,test_pair,discover
+from analysis.analyze import ROOT,compare,test_pair,discover
 
 class TestStudy(unittest.TestCase):
     def test_missing_is_not_absence(self):
@@ -12,7 +13,7 @@ class TestStudy(unittest.TestCase):
         self.assertGreater(test_pair([[100,50],[100,0],[100,50]]),.05)
         self.assertEqual(test_pair([[100,50],[100,0],[0,0]]),1.)
     def test_results(self):
-        d=json.loads((ROOT/'results.json').read_text(encoding='utf8'))
+        d=json.loads((RESULTS/'results.json').read_text(encoding='utf8'))
         self.assertEqual((d['train'],d['test'],d['pairs']),(99473,48865,72))
         for t,expected in [('prop',[4,4,4]),('cas',[1,0,0])]:
             rules=d['targets'][t]

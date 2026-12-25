@@ -4,7 +4,7 @@ Windows Python 3.11.9와 Linux Python 3.12.16에서 실행했다. 아래 명령�
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r baseline/requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe verify_all.py
 ```
 
@@ -15,7 +15,7 @@ Linux/macOS에서는 다음처럼 가상환경을 활성화한 뒤 같은 명령
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r baseline/requirements.txt
+python -m pip install -r requirements.txt
 python verify_all.py
 ```
 
@@ -23,14 +23,14 @@ python verify_all.py
 
 ```powershell
 .\.venv\Scripts\python.exe prepare_data.py
-.\.venv\Scripts\python.exe analyze.py
-.\.venv\Scripts\python.exe build_view.py
-.\.venv\Scripts\python.exe -m unittest -v test_analysis test_service
+.\.venv\Scripts\python.exe -m analysis.analyze
+.\.venv\Scripts\python.exe -m web.build_view
+.\.venv\Scripts\python.exe -m unittest -v tests.test_analysis tests.test_service
 ```
 
 첫 명령은 최초 제출 커밋에서 6개년 자료를 내려받아 해시를 확인한다. 네트워크가 제한되면 [원본 폴더](https://github.com/minkipper/apriori-solar-fire-mining/tree/fd54d2215133e922f3a9c29fac060acfb4765203/final/data)의 소방청_화재현황_2020_2025.csv.gz를 baseline/data에 그대로 저장한다. 압축은 풀지 않는다.
 
-results.json과 patterns.html이 다시 생성된다. 재산은 후보 72개 중 학습 4개, 평가 4개, 두 해 방향 유지 4개다. 인명은 각각 1개, 0개, 0개다.
+`results/results.json`과 `patterns.html`이 다시 생성된다. 재산은 후보 72개 중 학습 4개, 평가 4개, 두 해 방향 유지 4개다. 인명은 각각 1개, 0개, 0개다.
 
 ## 비교 실험 다시 실행
 
@@ -59,37 +59,37 @@ python server.py --open
 ```bash
 python ask.py "순위 근거"
 python ask.py "유사 사례" --target cas
-python evaluate_agent.py
+python -m web.evaluate_agent
 ```
 
 [선택적 Solar 연결](agent.md)은 환경 변수와 명시적인 활성화가 필요하다.
 
 ## 지도 결과 재생성
 
-위의 의존성 설치와 prepare_data.py, analyze.py, build_view.py 실행 후 같은 환경에서 진행한다.
+위의 의존성 설치와 prepare_data.py, analysis/analyze.py, web/build_view.py 실행 후 같은 환경에서 진행한다.
 
 ```bash
-python train.py
-python cases.py
-python cost.py
-python evaluate_agent.py
-python offline.py
-python -m unittest -v test_analysis test_service test_lsh_service test_integration
+python -m analysis.train
+python -m analysis.cases
+python -m analysis.cost
+python -m web.evaluate_agent
+python -m web.offline
+python -m unittest -v tests.test_analysis tests.test_service tests.test_lsh_service tests.test_integration
 python baseline/verify.py -v
 ```
 
-train.py는 evaluation.json과 profiles.json, cases.py는 matches.json, cost.py는 cost.json, offline.py는 demo.html을 생성한다. [지도 실험 해석](service.md)을 참고한다. 서버는 결과를 시작 시 읽으므로 재생성한 후 다시 시작한다.
+`analysis/train.py`는 `results/evaluation.json`과 `results/profiles.json`, `analysis/cases.py`는 `results/matches.json`, `analysis/cost.py`는 `results/cost.json`, `web/offline.py`는 `demo.html`을 생성한다. [지도 실험 해석](service.md)을 참고한다. 서버는 결과를 시작 시 읽으므로 재생성한 후 다시 시작한다.
 
 ## 선택 사항 · 실제 건물 도형
 
 전북 AL_D010_52_20261109의 .shp, .dbf, .prj를 같은 폴더에 둔다. 아래 경로를 보유한 파일에 맞게 바꾼다.
 
 ```bash
-python import_map.py "AL_D010_52_20261109.shp"
-python offline.py --local
+python -m web.import_map "AL_D010_52_20261109.shp"
+python -m web.offline --local
 ```
 
-local-view.html을 열면 로컬 지도를 확인할 수 있다. 격자를 직접 지정하려면 import_map.py 뒤의 파일 경로 다음에 --center 161750 372750처럼 EPSG:5186 좌표를 추가한다. 실제 도형 파일은 공개하지 않는다.
+local-view.html을 열면 로컬 지도를 확인할 수 있다. 격자를 직접 지정하려면 web/`python -m web.import_map` 뒤의 파일 경로 다음에 --center 161750 372750처럼 EPSG:5186 좌표를 추가한다. 실제 도형 파일은 공개하지 않는다.
 
 
 ## 실제 외부 API 별도 검증
@@ -113,8 +113,28 @@ Node.js가 이미 설치된 경우 `node test_ui.js`로 오프라인 및 실지�
 
 ## 재산피해 모델 선택 재검증
 
-원천 자료와 고정 의존성을 준비하고 `python evaluate_selection.py`, `python -m unittest -v test_selection`을 실행한다. 2023년 개발 검증과 2024~2025년 회고적 평가 결과를 selection-evaluation.json에 저장하며 현재 지도 모델이나 결과를 변경하지 않는다. [실험 설계와 채택 판단](model-selection.md)을 참조한다.
+원천 자료와 고정 의존성을 준비하고 `python -m analysis.evaluate_selection`, `python -m unittest -v tests.test_selection`을 실행한다. 2023년 개발 검증과 2024~2025년 회고적 평가 결과를 `results/selection-evaluation.json`에 저장하며 현재 지도 모델이나 결과를 변경하지 않는다. [실험 설계와 채택 판단](model-selection.md)을 참조한다.
 
 ## 교란 민감도 및 실제 데이터 알고리즘 비용 비교
 
-원천 자료를 준비한 후 `python evaluate_robustness.py`, `python -m unittest -v test_robustness`, `python benchmark_deployment.py`, `python -m unittest -v test_deployment_benchmark`를 실행한다. 계산 시간은 환경에 따라 달라지므로 동일 결과 여부와 7회 중앙값 등 측정 조건을 확인한다. [민감도](robustness.md) · [배포 비용](deployment-benchmark.md).
+원천 자료를 준비한 후 `python -m analysis.evaluate_robustness`, `python -m web.build_view`, `python -m web.evaluate_agent`, `python -m web.offline`, `python -m unittest -v tests.test_robustness`, `python -m analysis.benchmark_deployment`, `python -m unittest -v tests.test_deployment_benchmark`를 실행한다. 계산 시간은 환경에 따라 달라지므로 동일 결과 여부와 7회 중앙값 등 측정 조건을 확인한다. [민감도](robustness.md) · [배포 비용](deployment-benchmark.md).
+
+## 전체 개선본 재현 순서
+
+고정 의존성을 설치한 가상환경에서 아래 명령을 순서대로 실행한다. 시간 측정 파일은 기기에 따라 달라진다. 기존 결과를 비교하려면 별도 복제본에서 실행한다.
+
+```bash
+python prepare_data.py
+python -m analysis.analyze
+python -m analysis.train
+python -m analysis.cases
+python -m analysis.evaluate_selection
+python -m analysis.evaluate_robustness
+python -m web.build_view
+python -m web.evaluate_agent
+python -m web.offline
+python -m analysis.cost
+python -m analysis.benchmark_deployment
+python verify_all.py
+node test_ui.js # 선택: Node.js 설치 시
+```

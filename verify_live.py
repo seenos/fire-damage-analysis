@@ -3,9 +3,9 @@ Up to three search calls, four page requests, one building-ledger request, one c
 up to four secondary road-address page requests if needed, one weather request, and optionally four short Solar chat requests.
 """
 import argparse,json
-from config import load_env,configured
+from web.config import load_env,configured
 load_env()
-import agent,live_map
+from web import agent,live_map
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)

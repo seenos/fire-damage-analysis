@@ -1,7 +1,7 @@
 """Small independent contract checks for the decision-aligned evaluation."""
 import unittest
 import numpy as np
-from evaluate_selection import rate, cluster_bootstrap
+from analysis.evaluate_selection import rate, cluster_bootstrap
 
 class TestSelection(unittest.TestCase):
     def test_tie_fractional_quota(self):

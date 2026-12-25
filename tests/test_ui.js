@@ -1,0 +1,43 @@
+// DOM-contract regression with mocked nodes/fetch; not an actual browser screenshot test.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const path=require('node:path');const root=path.resolve(__dirname,'..');
+const page=fs.readFileSync(path.join(root,'demo.html'),'utf8');const embedded=page.match(/<script>([\s\S]*?)<\/script>/)[1];
+const snapshot=JSON.parse(embedded.slice('const snapshot='.length,embedded.indexOf(';\n')));
+class El{
+ constructor(){this.children=[];this.options=[];this.style={};this.dataset={};this.classList={toggle(){}};this.value='';this.textContent='';this.namespaceURI='http://www.w3.org/2000/svg';this.hidden=false;this.checked=false;}
+ append(...els){this.children.push(...els)} replaceChildren(...els){this.children=els;this.textContent=''} setAttribute(k,v){this[k]=v} add(o){this.options.push(o)} querySelector(){return new El()} click(){this.onclick?.({target:this})}
+}
+function setup(script,fetch){
+ const elements={};const $=id=>elements[id]??=new El();$('source').value='demo';$('source').options=[{value:'demo'}];$('use').value='공장시설';$('wall').value='철골조';$('height').value='2';
+ const context=vm.createContext({document:{getElementById:$,createElement:()=>new El(),createElementNS:()=>new El()},Option:class{constructor(text,value){this.text=text;this.value=value}},fetch,console});
+ new vm.Script(script).runInContext(context);return {$,context};
+}
+const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
+(async()=>{
+ const a=setup(embedded,()=>{throw Error('offline network call')});await wait();await wait();
+ assert.equal(a.$('map').children.length,48);assert(a.$('building-panel').hidden);assert(!a.$('sample-tools').hidden);assert.equal(a.$('demo-streets').visibility,'visible');assert(a.$('map-count').textContent.startsWith('48동 · 산정 '));a.$('next').click();assert(!a.$('building-panel').hidden);assert.equal(a.$('selection-position').textContent,'2 / 48');a.$('previous').click();assert.equal(a.$('selection-position').textContent,'1 / 48');assert.equal(a.$('rank').textContent,'재산피해 94.0백분위');a.$('analysis-close').click();assert(a.$('building-panel').hidden);a.$('sample-q').value='공장시설';a.$('sample-search').onsubmit(event);assert(a.$('sample-results').children.length>0);a.$('sample-results').children[0].click();assert(!a.$('building-panel').hidden);a.$('cas').click();assert.equal(a.$('rank').textContent,'인명피해 51.8백분위');
+ a.$('q').value='순위 근거';await a.$('chat').onsubmit(event);assert(a.$('answer').children.some(x=>x.textContent.includes('51.8백분위')));
+ a.$('wall').value='';await a.$('custom').onsubmit(event);assert.equal(a.$('rank').textContent,'산정 보류');assert(a.$('live-tools').hidden);assert(!a.$('offline-status').hidden);assert(a.$('scope-note').textContent.includes('탐색용'));
+ // Run the same fixed question matrix through the embedded offline dispatcher.
+ const matrix=JSON.parse(fs.readFileSync(path.join(root,'results','agent-results.json'),'utf8'));
+ for(const row of matrix.rows){
+  const out=await vm.runInContext('api("/ask",'+JSON.stringify({source:'custom',attrs:row.attrs,target:row.target,question:row.question})+')',a.context);
+  assert.equal(JSON.stringify([...out.tools].sort()),JSON.stringify([...row.expected].sort()),row.question);
+  assert.equal(out.mode,row.expected_mode==='로컬 규칙'?'오프라인 규칙':row.expected_mode,row.question);
+ }
+ const values=attrs=>snapshot.catalog[[attrs[0],attrs[1],attrs[2]<=2?1:attrs[2]<=5?3:6].join('|')]||{prop:{reason:'산정 보류'},cas:{reason:'산정 보류'}};
+ const called=[];const get=(path,opts)=>{called.push([path,opts?.method]);let body=opts?.body?JSON.parse(opts.body):{};let out;
+  if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation};
+  else if(path==='/map/demo')out=snapshot.demo.map(x=>({...x,values:values(x.attrs)}));
+  else if(path==='/live/search')out={items:[{title:'공개 장소',lon:127,lat:36.6}]};
+  else if(path==='/live/map')out={token:'fixture',rows:[{...snapshot.demo[0],attrs:['','',0],values:values(['','',0]),hub_available:true,data_note:'GIS 결측'}]};
+  else if(path==='/live/weather')out={observed_at:'2026-12-25T11:00',temperature_c:-3.2,humidity:25,wind_ms:10.4};
+  else if(path==='/live/hub'){assert.equal(body.token,'fixture');out={...snapshot.demo[0],values:values(snapshot.demo[0].attrs),hub_available:true,data_note:'정확한 ID 연결'};}
+  else if(path==='/ask'){assert.equal(body.source,'live');assert.equal(body.token,'fixture');assert.equal(body.target,'cas');out={mode:'로컬 규칙',tools:['profile'],lines:['인명피해 51.8백분위']};}
+  else throw Error(path);return Promise.resolve({ok:true,json:async()=>out});
+ };
+ const b=setup(fs.readFileSync(path.join(root,'web','app.js'),'utf8'),get);await wait();await wait();assert(!b.$('live-tools').hidden);assert(b.$('sample-tools').hidden);assert(b.$('building-panel').hidden);
+ b.$('live-q').value='공개 장소';await b.$('live-search').onsubmit(event);assert.equal(b.$('live-results').children.length,1);await b.$('live-results').children[0].onclick();assert.equal(b.$('rank').textContent,'산정 보류');assert.equal(b.$('demo-streets').visibility,'hidden');assert.equal(b.$('selection-position').textContent,'1 / 1');assert.equal(b.$('live-results').children.length,0);assert(b.$('weather').textContent.includes('10.4m/s'));assert(b.$('weather').textContent.includes('피해 순위에 반영하지 않음'));
+ await b.$('hub').onclick();assert.equal(b.$('rank').textContent,'재산피해 94.0백분위');b.$('cas').click();b.$('q').value='순위';await b.$('chat').onsubmit(event);assert(b.$('answer').children.some(x=>x.textContent.includes('51.8')));assert(called.filter(x=>x[0].startsWith('/live/')).every(x=>x[1]==='POST'));
+ console.log('PASS: offline and live-map DOM contract, weather display, selected-mode evidence, no offline fetch.');
+})().catch(e=>{console.error(e);process.exitCode=1});

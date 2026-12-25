@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,struct,json
 from collections import Counter
-ROOT=Path(__file__).resolve().parent
+from project_paths import ROOT
 USES={'공장':'공장시설','창고시설':'창고시설','단독주택':'단독주택','공동주택':'공동주택','판매시설':'판매시설'}
 WALLS={'철근콘크리트구조':'철근콘크리트조','일반철골구조':'철골조','일반목구조':'목조','벽돌구조':'벽돌조'}
 

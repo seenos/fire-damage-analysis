@@ -1,12 +1,12 @@
 """Solar plans read-only queries; only verified, verbatim evidence is rendered."""
 import os,json,re,urllib.request
 from pathlib import Path
-from config import load_env,configured
-from robustness_notes import note_for
+from web.config import load_env,configured
+from web.robustness_notes import note_for
 load_env()
 
-ROOT=Path(__file__).resolve().parent
-def read(file):return json.loads((ROOT/file).read_text(encoding='utf8'))
+from project_paths import ROOT, RESULTS
+def read(file):return json.loads(((ROOT if file=='local-map.json' else RESULTS)/file).read_text(encoding='utf8'))
 PROFILES=read('profiles.json')
 RULES=read('results.json')['targets']
 MATCHES=read('matches.json')

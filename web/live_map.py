@@ -4,7 +4,7 @@ records enrich scores only via unique, nonconflicting building identifiers; parc
 are bounded to a chosen map or explicitly selected building, with no disk cache.
 """
 import collections, hashlib, json, math, os, re, urllib.parse, urllib.request
-from config import configured
+from web.config import configured
 
 VW='https://api.vworld.kr/req/'
 HUB='https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo'

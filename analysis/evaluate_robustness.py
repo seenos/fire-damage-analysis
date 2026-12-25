@@ -2,10 +2,11 @@
 Uses pinned source data without writing event-level records. No causal or
 confirmatory interaction estimates; overlap weights target shared strata only.
 """
+from project_paths import RESULTS
 import json, hashlib
 from collections import Counter
 import numpy as np
-from analyze import ROOT,DATA,HASH,iter_nfds_rows,parse_dt,to_float,build_pre_fire_basket,p95_threshold
+from analysis.analyze import ROOT,DATA,HASH,iter_nfds_rows,parse_dt,to_float,build_pre_fire_basket,p95_threshold
 
 MIN=5
 BOOT=1000
@@ -92,7 +93,7 @@ def strata_compare(rows,cols,bins,a,b,mode,groups,cut):
 
 def main():
     rows,bins,thresholds=parse()
-    results=json.loads((ROOT/'results.json').read_text())
+    results=json.loads((RESULTS/'results.json').read_text())
     pairs=[r for r in results['targets']['prop'] if r['stable']]
     cut=thresholds['95'];assert cut==results['cut'] and len(rows)==results['test']
     output={'scope':'2024–25 retrospective stable pairs; not causal, no new discoveries','area_train_quartiles':bins.tolist(),'thresholds_thousand_krw':thresholds,
@@ -115,5 +116,5 @@ def main():
         output['pairs'].append({'a':a,'b':b,'threshold_sensitivity':raw,'adjusted':stages})
         print(a,b,'raw95',raw['95']['ab_minus_a_only'],raw['95']['ab_minus_b_only'],'extended',
               [(k,round(v['contrast'],4) if v['contrast'] is not None else None,v['overlap_counts'],v['cluster_ci']) for k,v in stages['extended'].items()],flush=True)
-    (ROOT/'robustness-evaluation.json').write_text(json.dumps(output,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf8')
+    (RESULTS/'robustness-evaluation.json').write_text(json.dumps(output,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf8')
 if __name__=='__main__':main()

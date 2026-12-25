@@ -16,11 +16,11 @@ import statistics
 import time
 import tracemalloc
 
-from analyze import load, is_valid_composite_rule, pcy, iter_nfds_rows, DATA, to_float, build_pre_fire_basket, parse_dt
-from cases import CaseIndex, TARGETS, canonical, as_example, load_examples
-from cost import exact, apriori, hashed
+from analysis.analyze import load, is_valid_composite_rule, pcy, iter_nfds_rows, DATA, to_float, build_pre_fire_basket, parse_dt
+from analysis.cases import CaseIndex, TARGETS, canonical, as_example, load_examples
+from analysis.cost import exact, apriori, hashed
 
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT, RESULTS
 REPEATS = 7
 
 
@@ -124,7 +124,7 @@ def retrieval(corpus, cut, queries):
             candidate_only_exact_top3=sum(approx_rows[i]==exact_rows[i] for i in chosen),
             final_exact_top3=sum(indexed_rows[i]["cases"]==exact_rows[i] for i in chosen))
     if sum(corpus.values()) == 98903:
-        saved = json.loads((ROOT/"matches.json").read_text(encoding="utf8"))
+        saved = json.loads((RESULTS/"matches.json").read_text(encoding="utf8"))
         assert all(saved["|".join([t]+list(q))] == r for (q,t),r in zip(queries,indexed_rows))
     def direct_search(ix=direct):
         return [ix.query(q,t) for q,t in queries]
@@ -147,7 +147,7 @@ def main():
     rows, cut = load()
     training = [bag for y,bag,*_ in rows if y <=2023]
     eligible = [bag for bag in training if canonical(bag) is not None]
-    profiles = json.loads((ROOT/"profiles.json").read_text(encoding="utf8"))
+    profiles = json.loads((RESULTS/"profiles.json").read_text(encoding="utf8"))
     queries = [(tuple(p["items"]),t) for p in profiles for t in TARGETS]
     assert len(queries)==114
     # Existing production corpus is retrospective 2020–25; training-only
@@ -168,7 +168,7 @@ def main():
                mining_complete_2020_23=mining(eligible),
                retrieval_actual_2020_25=retrieval(corpus_all,cut,queries),
                retrieval_training_2020_23=retrieval(corpus_train,cut,queries))
-    (ROOT/"deployment-benchmark.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
+    (RESULTS/"deployment-benchmark.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf8")
     print(json.dumps(out,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":

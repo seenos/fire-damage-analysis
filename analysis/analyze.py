@@ -3,7 +3,7 @@ from pathlib import Path
 import sys, json, hashlib, math
 from collections import Counter
 from scipy.stats import fisher_exact
-ROOT=Path(__file__).resolve().parent
+from project_paths import ROOT, RESULTS
 sys.path.insert(0,str(ROOT/'baseline'))
 from scripts.mine_pcy_rules import (iter_nfds_rows, parse_dt, build_pre_fire_basket,
                                      is_valid_composite_rule, pcy, to_float)
@@ -80,6 +80,6 @@ def main():
         out['targets'][t]=rules
         print(t,len(pairs),[sum(r[k] for r in rules) for k in ['selected','replicated','stable']])
         print([(r['a'],r['b'],r['test']['groups']) for r in rules if r['stable']][:4])
-    (ROOT/'results.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf8')
+    (RESULTS/'results.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf8')
 
 if __name__=='__main__': main()

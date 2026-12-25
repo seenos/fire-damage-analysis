@@ -1,8 +1,8 @@
 import io,json,unittest
 from types import SimpleNamespace
 from server import Handler,details,demo
-from agent import answer,profile,read,ROOT,PROFILES,lookup
-from import_map import attributes
+from web.agent import answer,profile,read,ROOT,PROFILES,lookup
+from web.import_map import attributes
 
 A=['공장시설','철골조',2]
 
@@ -63,7 +63,7 @@ class Service(unittest.TestCase):
         for path in ['/','/app.js','/style.css','/info','/patterns','/map/demo']:
             self.assertEqual(request(path)[0],200)
         self.assertEqual(len(json.loads(request('/map/demo')[1])),48)
-        for path in ['/.env','/agent.py','/baseline/data/private.csv']:
+        for path in ['/.env','/agent.py','/baseline/data/private.csv','/results/results.json','/web/agent.py','/web/app.js','/requirements.txt']:
             self.assertEqual(request(path)[0],404)
     def test_post(self):
         payload=dict(source='demo',id=0,target='prop',question='순위')

@@ -1,9 +1,10 @@
 from pathlib import Path
 import json
 from html import escape
-from robustness_notes import note_for
-root=Path(__file__).resolve().parent
-d=json.loads((root/'results.json').read_text(encoding='utf8'))
+from web.robustness_notes import note_for
+from project_paths import ROOT, RESULTS
+root=ROOT
+d=json.loads((RESULTS/'results.json').read_text(encoding='utf8'))
 html="""<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>오석일조 | 화재 피해 패턴</title>
 <style>

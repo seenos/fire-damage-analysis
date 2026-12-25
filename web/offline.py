@@ -1,6 +1,7 @@
 """Bundle a self-contained offline viewer. Local geometry is opt-in only."""
 import sys,json
-from agent import ROOT,read,PROFILES,evidence,TOOLS,ROUTING
+from project_paths import WEB
+from web.agent import ROOT,read,PROFILES,evidence,TOOLS,ROUTING
 from server import demo,details
 
 def build(local=False):
@@ -15,13 +16,13 @@ def build(local=False):
         catalog['|'.join(map(str,attrs))]=row
     data={'catalog':catalog,'demo':demo(),'evaluation':read('evaluation.json'),'routing':ROUTING}
     if local:data['local']=read('local-map.json')
-    html=(ROOT/'index.html').read_text(encoding='utf8')
-    html=html.replace('<link rel="stylesheet" href="/style.css">','<style>'+(ROOT/'style.css').read_text(encoding='utf8')+'</style>')
+    html=(WEB/'index.html').read_text(encoding='utf8')
+    html=html.replace('<link rel="stylesheet" href="/style.css">','<style>'+(WEB/'style.css').read_text(encoding='utf8')+'</style>')
     patterns=(ROOT/'patterns.html').read_text(encoding='utf8')
     import base64
     html=html.replace('<a href="/patterns" target="_blank" rel="noopener">전체 패턴 비교 ↗</a>','<button id="compare">전체 패턴 비교</button><dialog id="panel"><button id="close">닫기</button><iframe title="전체 패턴" style="width:82vw;height:74vh;display:block;border:0"></iframe></dialog>')
-    js=(ROOT/'app.js').read_text(encoding='utf8')
-    js=js[:js.index('async function api(')]+(ROOT/'offline.js').read_text(encoding='utf8')+js[js.index('async function load('):]
+    js=(WEB/'app.js').read_text(encoding='utf8')
+    js=js[:js.index('async function api(')]+(WEB/'offline.js').read_text(encoding='utf8')+js[js.index('async function load('):]
     script='const snapshot='+json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n'+js
     script+="\n$('panel').querySelector('iframe').src='data:text/html;charset=utf-8;base64,"+base64.b64encode(patterns.encode()).decode()+"';"
     html=html.replace('<script src="/app.js"></script>','<script>'+script+'</script>')

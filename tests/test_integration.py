@@ -1,9 +1,10 @@
 import json,os,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
-import agent,live_map,server
-from config import load_env,configured
-from test_service import request
+from web import agent,live_map
+import server
+from web.config import load_env,configured
+from tests.test_service import request
 
 A=['공장시설','철골조',2]
 PNU='3611010100100010000'
@@ -39,7 +40,7 @@ class Integration(unittest.TestCase):
         self.assertEqual(agent.answer(A,'prop','이 건물에서 화재가 생길 가능성이 몇 퍼센트야?')['mode'],'범위 안내')
     def test_layer_dedup_and_missing(self):
         g=geom();g2=geom(127.00012,pk='pk1',attrs=False)
-        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([g,g,g2])):
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([g,g,g2])):
             rows=live_map.layer(127,36.6)
         self.assertEqual(len(rows),2);self.assertEqual(rows[0]['attrs'],A);self.assertEqual(rows[1]['attrs'],['','',0]);self.assertFalse(rows[0]['single_parcel_feature']);self.assertFalse(rows[0]['unique_pk'])
         for row in rows:
@@ -52,13 +53,13 @@ class Integration(unittest.TestCase):
         result=live_map.reconcile(dict(base,hub_pk=''),[R]);self.assertEqual(result['attrs'],base['attrs']);self.assertEqual(result['candidate_attrs'],A)
     def test_overlap_conflicts_and_repeated_hub(self):
         g=geom();g2=geom();g2['properties']['grnd_flr']=7
-        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([g,g2])):
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([g,g2])):
             rows=live_map.layer(127,36.6)
         self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],['','',0]);self.assertFalse(rows[0]['hub_pk'])
         base={'attrs':['공동주택','철골조',2],'pnu':PNU,'gis_attrs':['공동주택','철골조',2],'hub_pk':'pk1','unique_pk':True}
         first=live_map.reconcile(base,[R]);self.assertEqual(first['attrs'],['','철골조',2]);self.assertEqual(live_map.reconcile(dict(base,attrs=first['attrs']),[R])['attrs'],first['attrs'])
     def test_hub_api_parcel_filter(self):
-        with patch.dict(os.environ,{'DATA_GO_KR_API_KEY':'dummy%2Bkey'},clear=True),patch('live_map.fetch_json',return_value={'response':{'header':{'resultCode':'00'},'body':{'totalCount':2,'items':{'item':[R,dict(R,bun='9999')]}}}}) as mock:
+        with patch.dict(os.environ,{'DATA_GO_KR_API_KEY':'dummy%2Bkey'},clear=True),patch('web.live_map.fetch_json',return_value={'response':{'header':{'resultCode':'00'},'body':{'totalCount':2,'items':{'item':[R,dict(R,bun='9999')]}}}}) as mock:
             self.assertEqual(live_map.hub_records(PNU),[R]);self.assertEqual(mock.call_args.args[1]['serviceKey'],'dummy+key')
     def test_hub_missing_and_wrong_parcel(self):
         row={'attrs':['','',0],'pnu':PNU,'hub_pk':'pk1','unique_pk':True}
@@ -69,11 +70,11 @@ class Integration(unittest.TestCase):
     def test_current_parcel_candidate_not_prefix_or_exact(self):
         row={'attrs':['','',2],'pnu':'','hub_pk':'pk1','unique_pk':True,'interior_point':(127.000015,36.600015)}
         feature={'geometry':shape(),'properties':{'pnu':PNU}}
-        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([feature])) as mock,patch('live_map.hub_records',return_value=[R]):
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([feature])) as mock,patch('web.live_map.hub_records',return_value=[R]):
             result=live_map.hub_for_feature(row)
         self.assertEqual(mock.call_args.args[1]['data'],'LP_PA_CBND_BUBUN')
         self.assertEqual(result['attrs'],row['attrs']);self.assertEqual(result['candidate_attrs'],A);self.assertFalse(result.get('exact_id'))
-        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([feature,feature])):
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([feature,feature])):
             self.assertEqual(live_map.candidate_parcel(row)[0],'')
         self.assertFalse(live_map.point_in_polygon(shape(),(127.0,36.6)))
     def test_interior_point_excludes_hole(self):
@@ -82,21 +83,21 @@ class Integration(unittest.TestCase):
         point=live_map.interior_point(g)
         self.assertTrue(live_map.point_in_polygon(g,point));self.assertFalse(live_map.point_in_polygon(g,(127.000015,36.600015)))
     def test_weather_and_failure(self):
-        with patch('live_map.fetch_json',return_value={'current':{'temperature_2m':-3.2,'relative_humidity_2m':25,'wind_speed_10m':10.4,'time':'2026-12-25T11:00'}}):
+        with patch('web.live_map.fetch_json',return_value={'current':{'temperature_2m':-3.2,'relative_humidity_2m':25,'wind_speed_10m':10.4,'time':'2026-12-25T11:00'}}):
             w=live_map.weather(127,36.6);self.assertEqual(w['wind_ms'],10.4);self.assertEqual(w['temperature_c'],-3.2)
-        with patch('live_map.fetch_json',return_value={'current':{'relative_humidity_2m':25}}):
+        with patch('web.live_map.fetch_json',return_value={'current':{'relative_humidity_2m':25}}):
             with self.assertRaises(live_map.UpstreamError):live_map.weather(127,36.6)
     def test_separate_road_address_layer(self):
         g={'geometry':shape(),'properties':{'bd_mgt_sn':PNU+'000001','gro_flo_co':2}}
-        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=vw_payload([g])) as mock:
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([g])) as mock:
             rows=live_map.layer(127,36.6,'spbd')
         self.assertEqual(mock.call_args.args[1]['data'],'LT_C_SPBD');self.assertEqual(rows[0]['pnu'],'');self.assertEqual(rows[0]['attrs'],['','',2]);self.assertFalse(rows[0]['hub_pk'])
         result=live_map.reconcile(rows[0],[R],reference_parcel=PNU);self.assertEqual(result['attrs'],['','',2]);self.assertEqual(result['candidate_attrs'],A);self.assertIsNone(agent.profile(result['attrs']))
     def test_actual_routes_with_mock_upstream(self):
         with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy','DATA_GO_KR_API_KEY':'dummy'},clear=True):
-            with patch('live_map.fetch_json',return_value=vw_payload([geom(attrs=False)])):
+            with patch('web.live_map.fetch_json',return_value=vw_payload([geom(attrs=False)])):
                 code,body=request('/live/map',{'lon':127,'lat':36.6});self.assertEqual(code,200);res=json.loads(body);self.assertIn('reason',res['rows'][0]['values']['prop']);token=res['token']
-            with patch('live_map.hub_records',return_value=[R]):
+            with patch('web.live_map.hub_records',return_value=[R]):
                 code,body=request('/live/hub',{'token':token,'id':0});self.assertEqual(code,200);self.assertEqual(json.loads(body)['values']['prop']['rank'],94)
             code,body=request('/ask',{'source':'live','token':token,'id':0,'target':'cas','question':'순위'});self.assertEqual(code,200);self.assertIn('51.8',json.loads(body)['lines'][0]);self.assertNotIn('94.0',json.loads(body)['lines'][0])
             self.assertEqual(request('/live/map',{'lon':127,'lat':36.6},'http://evil.invalid')[0],403)
@@ -105,7 +106,7 @@ class Integration(unittest.TestCase):
         with patch.dict(os.environ,{},clear=True):self.assertEqual(request('/live/search',{'q':'조치원역'})[0],502)
     def test_search_records_and_bounds(self):
         result={'response':{'status':'OK','result':{'items':[{'title':'<b>조치원역</b>','point':{'x':127.3,'y':36.6},'address':{'road':'테스트'}},{'title':'bad','point':{'x':'NaN','y':36.6}}]}}}
-        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('live_map.fetch_json',return_value=result):
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=result):
             items=live_map.search('조치원역');self.assertEqual(len(items),1);self.assertEqual(items[0]['title'],'조치원역')
             self.assertEqual(request('/live/map',{'lon':'NaN','lat':36.6})[0],400)
 

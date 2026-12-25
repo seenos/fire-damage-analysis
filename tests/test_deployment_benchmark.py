@@ -1,11 +1,12 @@
 """Contract checks for the benchmark, independent of timing and raw CSV."""
+from project_paths import RESULTS
 from collections import Counter
 import json
 import unittest
 
-from benchmark_deployment import DirectIndex, ExactLookupIndex, ROOT
-from cases import CaseIndex, as_example
-from test_lsh_service import A, B, C, CUT
+from analysis.benchmark_deployment import DirectIndex, ExactLookupIndex, ROOT
+from analysis.cases import CaseIndex, as_example
+from tests.test_lsh_service import A, B, C, CUT
 
 
 class DeploymentBenchmarkTest(unittest.TestCase):
@@ -22,7 +23,7 @@ class DeploymentBenchmarkTest(unittest.TestCase):
                     self.assertEqual(lsh.query(query,target,k)["cases"],direct.query(query,target,k))
 
     def test_saved_benchmark_contract(self):
-        b = json.loads((ROOT/"deployment-benchmark.json").read_text(encoding="utf8"))
+        b = json.loads((RESULTS/"deployment-benchmark.json").read_text(encoding="utf8"))
         self.assertEqual(b["cutoff_thousand_won"],35492)
         self.assertEqual(b["queries"],114)
         self.assertEqual(b["mining_actual_2020_23"]["n"],99473)

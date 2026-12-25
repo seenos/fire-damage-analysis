@@ -1,7 +1,7 @@
 """Read only the project's optional .env; never execute it or print values."""
 from pathlib import Path
 import os
-ROOT = Path(__file__).resolve().parent
+from project_paths import ROOT
 KEYS = {'UPSTAGE_API_KEY','SOLAR_MODEL','VWORLD_API_KEY','VWORLD_DOMAIN','DATA_GO_KR_API_KEY','BLDG_HUB_API_KEY','KMA_API_KEY'}
 
 def load_env(path=None):
