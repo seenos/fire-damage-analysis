@@ -8,15 +8,15 @@ const pct=n=>(100*n).toFixed(2)+'%';
 let state,rows=[],target='prop',chosen=0,custom=null,version=0,source='demo';
 let view=[-270,-270,540,540],drag=null;
 let liveToken=null,liveRows=[],liveTitle='',liveEpoch=0;
-const update=()=>$('map').setAttribute('viewBox',view.join(' '));
+const update=()=>{const box=view.join(' ');$('map').setAttribute('viewBox',box);$('map-bg').setAttribute('viewBox',box)};
 function zoom(f){
   const w=view[2],next=Math.min(750,Math.max(48,w*f));
   view=[view[0]+(w-next)/2,view[1]+(w-next)/2,next,next];update();
 }
 $('plus').onclick=()=>zoom(.66);$('minus').onclick=()=>zoom(1.5);
-$('reset').onclick=()=>{view=source==='demo'?[-237,-202,474,474]:[-270,-270,540,540];update()};
+$('reset').onclick=()=>{view=source==='demo'?[-245,-245,490,490]:[-270,-270,540,540];update()};
 const map=$('map');
-map.onpointerdown=e=>{drag=[e.clientX,e.clientY,...view];map.setPointerCapture(e.pointerId);drag.id=e.target.dataset.id};
+map.onpointerdown=e=>{if(e.button!==0)return;drag=[e.clientX,e.clientY,...view];map.setPointerCapture(e.pointerId);drag.id=e.target.dataset.id};
 map.onpointermove=e=>{
   if(!drag)return;
   const k=view[2]/Math.min(map.clientWidth,map.clientHeight);
@@ -27,13 +27,15 @@ map.onpointerup=e=>{
   if(drag&&drag.id!==undefined&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6)select(+drag.id);
   drag=null;
 };
+$('previous').onclick=()=>{if(rows.length)select((chosen-1+rows.length)%rows.length)};
+$('next').onclick=()=>{if(rows.length)select((chosen+1)%rows.length)};
 function color(v){return v==null?'#b9c1c4':['#a5d9d1','#499e99','#1a6270','#eea04c','#bd472e'][Math.min(4,Math.floor(v/20))]}
 function draw(){
   map.replaceChildren();
   rows.forEach((f,i)=>{
     const path=document.createElementNS(map.namespaceURI,'path');
     path.dataset.id=i;path.setAttribute('tabindex','0');path.setAttribute('role','button');
-    path.setAttribute('aria-label',(i+1)+'동 '+(f.attrs[0]||'미확인'));
+    path.setAttribute('aria-label',(i+1)+'동 '+(f.attrs[0]||'미확인')+' · '+(f.values[target].rank==null?'산정 보류':f.values[target].rank.toFixed(1)+'백분위'));
     path.setAttribute('fill-rule','evenodd');
     path.setAttribute('d',f.rings.map(r=>'M'+r.map(p=>p.join(',')).join('L')+'Z').join(' '));
     path.setAttribute('fill',color(f.values[target].rank));
@@ -41,13 +43,22 @@ function draw(){
     map.append(path);
   });
   const n=rows.filter(x=>x.values[target].rank!=null).length;
+  $('demo-streets').setAttribute('visibility',source==='demo'?'visible':'hidden');
+  $('map-location').textContent=source==='demo'?'가상 건물 배치도':source==='live'?liveTitle:'로컬 건물 도형';
+  $('map-source-label').textContent=source==='demo'?'가상 배치도 · 실제 위치 아님':source==='live'?'건물 도형: VWorld · 조회 영역만 표시':'건물 도형: AL_D010 · 연구용';
+  $('map-count').textContent=fmt(rows.length)+'동 · 산정 '+fmt(n)+'동';
   $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 조회 중심 500m · '+liveTitle+' · 정보 미확인 시 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
   metrics();render();
 }
-function select(i){chosen=i;custom=null;render()}
+function select(i){if(!Number.isInteger(i)||i<0||i>=rows.length)return;chosen=i;custom=null;render()}
 function render(){
   version++;$('answer').replaceChildren();
-  Array.from(map.children).forEach((p,i)=>p.classList.toggle('active',!custom&&chosen===i));
+  Array.from(map.children).forEach((p,i)=>{const active=!custom&&chosen===i;p.classList.toggle('active',active);p.setAttribute('aria-pressed',String(active))});
+  $('selection-position').textContent=custom?'직접 입력':rows.length?(chosen+1)+' / '+rows.length:'–';
+  $('previous').disabled=$('next').disabled=!rows.length;
+  $('map-hint').textContent=custom?'건물 선택으로 지도 분석에 돌아갑니다.':'건물을 선택하면 분석 결과를 볼 수 있습니다.';
+  $('target-badge').textContent=target==='cas'?'인명피해 · 탐색용':'재산피해 상대 순위';
+  $('scope-note').textContent=(target==='cas'?'인명피해 순위는 탐색용입니다. ':'')+'화재가 발생한 사례 안에서의 상대 순위입니다. 이 건물에서 불이 날 확률은 알 수 없습니다.';
   const item=custom||rows[chosen];
   $('hub').hidden=!(source==='live'&&!custom&&item?.hub_available);$('hub').disabled=false;
   $('data-note').textContent=(!custom&&source==='live'&&item?.data_note)||'';
@@ -95,7 +106,7 @@ async function load(){
   if(next!==$('source').value)return;
   source=next;rows=data;chosen=Math.max(0,rows.findIndex(r=>r.values.prop.rank!=null));custom=null;$('reset').click();draw()
 }
-$('source').onchange=()=>load().catch(err=>$('title').textContent=err.message);
+$('source').onchange=()=>{liveEpoch++;$('live-status').textContent='';$('weather').textContent='';load().catch(err=>$('title').textContent=err.message)};
 for(const t of ['prop','cas'])$(t).onclick=()=>{
   target=t;for(const id of ['prop','cas'])$(id).setAttribute('aria-pressed',String(t===id));draw()
 };
@@ -118,7 +129,7 @@ $('chat').onsubmit=async e=>{
 api('/info').then(s=>{
   state=s;
   if(s.local){$('source').add(new Option('전북 건물 도형 · 로컬','local'));$('source').value='local'}
-  $('live-tools').hidden=!s.live;
+  $('live-tools').hidden=!s.live;$('offline-status').hidden=!!s.live;
   $('solar').disabled=!s.solar;$('status').textContent=s.solar?'· 선택 시 질문과 분석 근거를 Upstage로 전송합니다.':'· 키 미설정, 로컬 규칙으로 답합니다.';
   return load()
 }).catch(e=>$('title').textContent=e.message);
@@ -135,9 +146,9 @@ async function loadReal(item){
   const ticket=++liveEpoch;const kind=$('live-layer').value||'gis';const params={lon:item.lon,lat:item.lat,kind};
   $('live-status').textContent='건물 도형 조회 중…';$('weather').textContent='';
   try{const r=await api('/live/map',params);if(ticket!==liveEpoch)return;
-    liveToken=r.token;liveRows=r.rows;liveTitle=item.title+(kind==='spbd'?' · 도로명주소 참고용':' · GIS 분석용');
+    liveToken=r.token;liveRows=r.rows; $('live-results').replaceChildren();liveTitle=item.title+(kind==='spbd'?' · 도로명주소 참고용':' · GIS 분석용');
     if(!Array.from($('source').options).some(o=>o.value==='live'))$('source').add(new Option('실제 VWorld 건물 도형','live'));
-    $('source').value='live';await load();$('live-status').textContent=r.rows.length?'실제 건물 도형 조회 완료':'조회된 건물이 없습니다.';
+    $('source').value='live';await load();if(ticket!==liveEpoch)return;$('live-status').textContent=r.rows.length?'실제 건물 도형 조회 완료':'조회된 건물이 없습니다.';
     if(ticket!==liveEpoch)return;
     try{const w=await api('/live/weather',params);if(ticket===liveEpoch)$('weather').textContent=`기상 참고 · ${w.observed_at} KST · 기온 ${w.temperature_c}°C · 습도 ${w.humidity}% · 풍속 ${w.wind_ms}m/s (피해 순위에 반영하지 않음)`}
     catch{if(ticket===liveEpoch)$('weather').textContent='기상 자료 미확인 · 기본값으로 대체하지 않음'}

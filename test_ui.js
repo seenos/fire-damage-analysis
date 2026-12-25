@@ -14,9 +14,9 @@ function setup(script,fetch){
 const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
 (async()=>{
  const a=setup(embedded,()=>{throw Error('offline network call')});await wait();await wait();
- assert.equal(a.$('map').children.length,48);assert.equal(a.$('rank').textContent,'재산피해 94.0백분위');a.$('cas').click();assert.equal(a.$('rank').textContent,'인명피해 51.8백분위');
+ assert.equal(a.$('map').children.length,48);assert.equal(a.$('demo-streets').visibility,'visible');assert(a.$('map-count').textContent.startsWith('48동 · 산정 '));a.$('next').click();assert.equal(a.$('selection-position').textContent,'2 / 48');a.$('previous').click();assert.equal(a.$('selection-position').textContent,'1 / 48');assert.equal(a.$('rank').textContent,'재산피해 94.0백분위');a.$('cas').click();assert.equal(a.$('rank').textContent,'인명피해 51.8백분위');
  a.$('q').value='순위 근거';await a.$('chat').onsubmit(event);assert(a.$('answer').children.some(x=>x.textContent.includes('51.8백분위')));
- a.$('wall').value='';await a.$('custom').onsubmit(event);assert.equal(a.$('rank').textContent,'산정 보류');assert(a.$('live-tools').hidden);
+ a.$('wall').value='';await a.$('custom').onsubmit(event);assert.equal(a.$('rank').textContent,'산정 보류');assert(a.$('live-tools').hidden);assert(!a.$('offline-status').hidden);assert(a.$('scope-note').textContent.includes('탐색용'));
  const values=attrs=>snapshot.catalog[[attrs[0],attrs[1],attrs[2]<=2?1:attrs[2]<=5?3:6].join('|')]||{prop:{reason:'산정 보류'},cas:{reason:'산정 보류'}};
  const called=[];const get=(path,opts)=>{called.push([path,opts?.method]);let body=opts?.body?JSON.parse(opts.body):{};let out;
   if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation};
@@ -29,7 +29,7 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
   else throw Error(path);return Promise.resolve({ok:true,json:async()=>out});
  };
  const b=setup(fs.readFileSync('app.js','utf8'),get);await wait();await wait();assert(!b.$('live-tools').hidden);
- b.$('live-q').value='공개 장소';await b.$('live-search').onsubmit(event);assert.equal(b.$('live-results').children.length,1);await b.$('live-results').children[0].onclick();assert.equal(b.$('rank').textContent,'산정 보류');assert(b.$('weather').textContent.includes('10.4m/s'));assert(b.$('weather').textContent.includes('피해 순위에 반영하지 않음'));
+ b.$('live-q').value='공개 장소';await b.$('live-search').onsubmit(event);assert.equal(b.$('live-results').children.length,1);await b.$('live-results').children[0].onclick();assert.equal(b.$('rank').textContent,'산정 보류');assert.equal(b.$('demo-streets').visibility,'hidden');assert.equal(b.$('selection-position').textContent,'1 / 1');assert.equal(b.$('live-results').children.length,0);assert(b.$('weather').textContent.includes('10.4m/s'));assert(b.$('weather').textContent.includes('피해 순위에 반영하지 않음'));
  await b.$('hub').onclick();assert.equal(b.$('rank').textContent,'재산피해 94.0백분위');b.$('cas').click();b.$('q').value='순위';await b.$('chat').onsubmit(event);assert(b.$('answer').children.some(x=>x.textContent.includes('51.8')));assert(called.filter(x=>x[0].startsWith('/live/')).every(x=>x[1]==='POST'));
  console.log('PASS: offline and live-map DOM contract, weather display, selected-mode evidence, no offline fetch.');
 })().catch(e=>{console.error(e);process.exitCode=1});

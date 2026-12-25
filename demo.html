@@ -1,26 +1,60 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>화재 피해 지도 · 오석일조</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f5f5;color:#17313b;font:15px/1.55 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}header,footer{display:flex;align-items:center;justify-content:space-between;padding:18px max(calc((100vw - 1340px)/2),4vw);background:#102e37;color:#e2eeeb}header b{color:#7ae0bc}a{color:inherit;text-decoration:none}main{display:grid;grid-template-columns:1.55fr 1fr;gap:22px;max-width:1390px;padding:24px;margin:auto;align-items:start}.map,aside,#validation{background:white;border-radius:18px;border:1px solid #dce3e4;overflow:hidden;min-width:0}.map{position:sticky;top:12px}aside,#validation{padding:26px}h1,h2,p{margin:0}h1{font-size:28px;margin:4px 0}h2{font-size:18px;margin:22px 0 10px}small{font-weight:700;letter-spacing:1px;color:#147265}#attr,.note,#coverage,#explain,footer,#solarlabel{font-size:13px;color:#52666b}button,input,select{font:inherit;border:1px solid #d2dcdc;border-radius:8px;padding:8px 11px;background:white;color:inherit;min-width:0}button,select,summary{cursor:pointer}button:hover{background:#e4f3ef}button[aria-pressed=true],form button{background:#105d55;color:white;border-color:#105d55}.controls,.legend,form,#chips,#switch{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.controls,.legend{justify-content:space-between;padding:16px 20px}.legend{font-size:12px;justify-content:start;gap:12px}.legend i{height:9px;width:32%;background:linear-gradient(90deg,#a5d9d1,#499e99,#1a6270,#eea04c,#bd472e);border-radius:10px}.canvas{position:relative;background-color:#edf1ed;background-image:linear-gradient(#dfe7e355 1px,transparent 1px),linear-gradient(90deg,#dfe7e355 1px,transparent 1px);background-size:24px 24px}svg{width:100%;height:clamp(340px,55vh,650px);display:block;touch-action:none;cursor:grab}path{stroke:white;stroke-width:1;cursor:pointer;vector-effect:non-scaling-stroke}path:hover,path.active,path:focus{stroke:#102e37;stroke-width:3;outline:none}#zoom,#north{position:absolute;right:12px;bottom:12px;display:grid;gap:4px}#north{top:12px;bottom:auto;font-weight:bold}#coverage,#edit{margin:0 20px 16px}.score{background:#eef7f4;padding:16px;border-radius:12px;margin:18px 0 8px}.score strong{font-size:27px;color:#095d53}#desc,#rules,#cases,#answer{font-size:14px}.rule{margin-bottom:14px}.bar{display:grid;grid-template-columns:92px 1fr 64px;align-items:center;gap:6px;font-size:13px;margin-top:6px}.bar i{height:9px;border-radius:5px;background:#92bbb7}.bar:first-of-type i{background:#14665d}.bar span:last-child{text-align:right}.note{margin-top:6px}details{border-top:1px solid #e1e8e7;padding-top:13px;margin-top:16px}summary{font-weight:600}#chips button{font-size:13px}form{margin:10px 0}#q{flex:1}#height{width:68px}#answer p,#cases p{margin-top:10px;background:#f1f6f5;padding:10px;border-radius:8px}#validation{grid-column:1/-1}#metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:15px 0}#metrics div{padding:14px;background:#f1f6f5;border-radius:10px}#metrics strong{font-size:24px;display:block}footer{color:#d3e1e1}button:disabled{opacity:.6}@media(max-width:850px){main{display:block;padding:10px}.map{position:static}aside,#validation{padding:17px;margin-top:12px}svg{height:350px}.controls,.legend{padding:12px}.controls{font-size:13px}#metrics{grid-template-columns:1fr}header{font-size:13px}}
-header button{background:#254951;border-color:#517278;color:#fff}header button:hover{background:#35646a}dialog{border:none;border-radius:16px;padding:16px}dialog::backdrop{background:#102e37aa}#close{float:right}#solarlabel{display:block;margin-top:6px}#zoom button{color:#14313b}#compare{font-size:14px}#edit select{max-width:100%}
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>화재 피해 지도 · 오석일조</title><style>*{box-sizing:border-box}
+:root{--ink:#1b282a;--muted:#63716f;--accent:#105d55;--line:#e1e7e4;--paper:#f5f7f5;--surface:white}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px max(calc((100vw - 1510px)/2),2.6vw);background:#fff;border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:11px;align-items:center}.brand-mark{display:grid;place-items:center;width:39px;height:39px;background:#105d55;color:white;border-radius:11px;font-size:24px;font-weight:800}.brand b{font-size:17px;letter-spacing:-.04em}.brand small{display:block;font-size:10px;letter-spacing:.09em;color:var(--muted)}
+header a,header button{font-size:13px;font-weight:650;text-decoration:none;color:#105d55;background:#edf5f2;border:1px solid #d0e8de;border-radius:9px;padding:9px 12px}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(350px,1fr);gap:18px;max-width:1570px;padding:22px 2.6vw;margin:auto;align-items:start}
+.map,aside,#validation{background:var(--surface);border-radius:16px;border:1px solid #dfe5e1;min-width:0;box-shadow:0 3px 16px #182c2510;overflow:hidden}
+.map{position:sticky;top:12px}.map-heading,.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.map-heading{padding:20px 22px 12px}.map-heading h1{font-size:22px;margin-top:3px}
+aside,#validation{padding:22px}.panel-heading{padding-bottom:15px;margin-bottom:15px;border-bottom:1px solid var(--line)}
+h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.04em;margin:3px 0}h2{font-size:17px;letter-spacing:-.02em;margin:24px 0 10px}
+small{font-weight:750;letter-spacing:.07em;font-size:11px;color:#197264}.research-badge{background:#eff4f1;border-radius:30px;color:#49695f;font-size:11px;font-weight:650;padding:5px 9px;white-space:nowrap}
+#attr,.note,#coverage,#explain,footer,#solarlabel{font-size:12px;color:var(--muted)}button,input,select{font:inherit;border:1px solid #d5dfd9;border-radius:9px;padding:9px 12px;background:#fff;color:inherit;min-width:0}button,select,summary{cursor:pointer}button:hover{background:#edf5f2}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #8bd3ba;outline-offset:2px}button[aria-pressed=true],form button{background:var(--accent);color:#fff;border-color:var(--accent)}button:disabled{opacity:.6;cursor:not-allowed}
+.controls,.legend,form,#chips,#switch{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.controls{justify-content:space-between;padding:0 22px 15px}.controls select{max-width:100%;font-size:13px}#switch{background:#f0f4f1;padding:3px;gap:3px;border-radius:10px}#switch button{font-size:13px;font-weight:650;border:0;background:transparent;padding:8px 13px}#switch button[aria-pressed=true]{background:#105d55;color:#fff;box-shadow:0 2px 5px #0c4c4230}
+.map-location{display:flex;align-items:center;justify-content:space-between;padding:10px 22px;background:#f7f9f7;border-block:1px solid var(--line);gap:8px;font-size:13px;color:#435a50}.map-location strong{font-weight:750}.map-location span{font-size:11px;color:#5c7065}
+.canvas{position:relative;background:#e9eeea;background-image:linear-gradient(#dfe5df88 1px,transparent 1px),linear-gradient(90deg,#dfe5df88 1px,transparent 1px);background-size:24px 24px;isolation:isolate}
+#map{width:100%;height:clamp(350px,49vh,620px);display:block;touch-action:none}#map{cursor:grab}#map path{stroke:#fff;stroke-width:1.1;cursor:pointer;vector-effect:non-scaling-stroke;transition:fill .15s}#map path:hover,#map path.active,#map path:focus{stroke:#162f35;stroke-width:3;outline:none}
+#zoom,#north{position:absolute;right:14px;bottom:37px;display:grid;gap:4px}#zoom button{background:#fff;border:1px solid #dde5e0;box-shadow:0 2px 7px #25362b22;color:#14313b;min-width:41px;padding:7px 9px;font-size:17px}#zoom button:last-child{font-size:11px}#north{top:14px;bottom:auto;font-size:12px;background:#fff;border:1px solid #dfe5df;border-radius:9px;padding:7px;box-shadow:0 2px 6px #25362b11;font-weight:800}#map-source-label{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 85px);font-size:10px;color:#495e56;background:#fff;padding:4px 8px;border-radius:6px}
 
-#live-tools{padding:8px 0}#live-search{display:flex;gap:6px}#live-q{min-width:0;flex:1}#live-results{display:grid;gap:4px;margin-top:6px}#live-results button{text-align:left;white-space:normal}#hub{margin:4px 0 12px} [hidden]{display:none!important}
+.map-actions{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 22px;border-bottom:1px solid var(--line)}#map-hint{font-size:12px;color:var(--muted)}.legend{font-size:11px;justify-content:start;padding:12px 22px 7px;gap:7px}.legend i{height:8px;width:min(30%,160px);background:linear-gradient(90deg,#a5d9d1,#499e99,#1a6270,#eea04c,#bd472e);border-radius:30px}.legend span:last-child{margin-left:auto}
+#coverage,#edit{margin:0 22px 15px}.score{background:#eff7f3;border:1px solid #d6e7de;padding:18px;border-radius:13px;margin:15px 0 9px}.score strong{font-size:30px;letter-spacing:-.05em;color:#105d55;display:block;line-height:1.35}.scope-note{font-size:12px;color:#587064;background:#f5f8f6;border-left:3px solid #9dbbad;padding:9px 12px;border-radius:3px}
+#desc,#rules,#cases,#answer{font-size:13px}.rule{margin-bottom:10px;border:1px solid var(--line);padding:13px;border-radius:10px}.bar{display:grid;grid-template-columns:minmax(75px,105px) 1fr 56px;align-items:center;gap:7px;font-size:11px;margin-top:8px}.bar i{height:7px;border-radius:5px;background:#a6c5bd}.bar:first-of-type i{background:#14665d}.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}.note{margin-top:6px}details{border-top:1px solid var(--line);padding-top:13px;margin-top:16px}summary{font-size:13px;font-weight:650}#chips button{font-size:12px}form{margin:10px 0}#q{flex:1;min-width:120px}#height{width:67px}#answer p,#cases p{margin-top:10px;background:#f1f6f3;padding:10px;border-radius:8px}#validation{grid-column:1/-1}#metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}#metrics div{padding:14px;background:#f0f5f1;border-radius:10px}#metrics strong{font-size:23px;display:block}footer{font-size:11px;border-top:1px solid var(--line);border-bottom:0}dialog{border:none;border-radius:16px;padding:16px}dialog::backdrop{background:#102e37aa}#close{float:right}#solarlabel{display:block;margin-top:6px}#edit select{max-width:100%}#live-tools{padding:0 22px 10px}#live-tools label{font-size:12px}#live-tools select{font-size:12px;padding:6px 8px}#live-search{display:flex;gap:6px;margin:8px 0}#live-q{min-width:0;flex:1}#live-results{display:grid;gap:4px;margin-top:6px;max-height:150px;overflow:auto}#live-results button{text-align:left;white-space:normal;font-size:12px}#hub{margin:4px 0 10px;font-size:12px} [hidden]{display:none!important}
+@media(max-width:900px){main{display:block;padding:12px}.map{position:static}aside,#validation{padding:18px;margin-top:14px}#map{height:420px}.controls,.legend,.map-actions,.map-location{padding-left:15px;padding-right:15px}.map-heading{padding:16px 15px 12px}#live-tools{padding-left:15px;padding-right:15px}#coverage,#edit{margin-left:15px;margin-right:15px}#metrics{grid-template-columns:1fr}header{padding:12px 15px}.brand b{font-size:15px}header a,header button{font-size:12px}.map-heading h1{font-size:19px}.research-badge{font-size:10px}}
+@media(max-width:420px){#map{height:340px}.controls{align-items:stretch}.controls select,#switch{width:100%}#switch button{flex:1}.legend span:last-child{margin-left:0}.map-actions{align-items:flex-start;flex-direction:column}header{gap:5px}.brand small{font-size:9px}.score strong{font-size:26px}}
+
+#map-bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}#map{position:relative;z-index:1}#zoom,#north,#map-source-label{z-index:2}
+.selection-nav{display:flex;align-items:center;gap:8px;flex-shrink:0}.selection-nav button{font-size:18px;line-height:1;padding:6px 10px;color:var(--accent)}.selection-nav span{font-size:11px;color:var(--muted);min-width:50px;text-align:center;font-variant-numeric:tabular-nums}
+.unknown-swatch{display:inline-block;width:10px;height:10px;background:#b9c1c4;border:1px solid #91a0a2;border-radius:2px;vertical-align:middle}
+#live-search{border:1px solid #d2dfd7;background:#f7faf8;border-radius:11px;gap:7px;padding:4px 5px 4px 11px;flex-wrap:nowrap}#live-q{border:0;background:transparent;padding:8px 0;outline-offset:1px}#live-search button{font-size:13px;padding:8px 14px}.search-icon{font-size:23px;color:#4e7666;line-height:1}#live-tools label{display:flex;align-items:center;gap:8px;color:var(--muted)}
+#map path.active{stroke:#163b35;stroke-width:3.3;filter:drop-shadow(0 0 3px #ffffffbd)}#map path:focus-visible{stroke:#193a31;stroke-width:4}
+@media(max-width:420px){.map-actions{align-items:center;flex-direction:row}.map-actions span{max-width:55%}.selection-nav span{max-width:none}.selection-nav{gap:5px}.selection-nav button{padding:6px 9px}}
+
+.offline-status{margin:0 22px 12px;padding:9px 11px;background:#f4f7f4;border-radius:8px;font-size:12px}.controls #cas small{font-size:9px;letter-spacing:0;color:#617466;margin-left:2px}.controls #cas[aria-pressed=true] small{color:#d5e9e0}@media(max-width:900px){.offline-status{margin-left:15px;margin-right:15px}}
+
+.panel-jump{display:none;color:var(--accent);font-weight:650;text-decoration:none;font-size:12px;white-space:nowrap}#building-panel{scroll-margin-top:10px}@media(max-width:900px){.panel-jump{display:block}#map-hint{display:none}.map-actions{justify-content:space-between}}
 </style>
-<header><div><b>오석일조</b>　/　화재 피해 지도</div><button id="compare">전체 패턴 비교</button><dialog id="panel"><button id="close">닫기</button><iframe title="전체 패턴" style="width:82vw;height:74vh;display:block;border:0"></iframe></dialog></header>
+<header><div class="brand"><span class="brand-mark" aria-hidden="true">F</span><div><b>화재 피해 분석</b><small>오석일조 · FIRE DATA LAB</small></div></div><button id="compare">전체 패턴 비교</button><dialog id="panel"><button id="close">닫기</button><iframe title="전체 패턴" style="width:82vw;height:74vh;display:block;border:0"></iframe></dialog></header>
 <main>
-<section class="map">
+<section class="map" aria-label="지도 탐색">
+<div class="map-heading"><div><small>01 / 건물 탐색</small><h1>어떤 건물을 살펴볼까요?</h1></div><span class="research-badge">회고적 분석</span></div>
+<div id="live-tools" hidden><form id="live-search"><span class="search-icon" aria-hidden="true">⌕</span><input id="live-q" maxlength="100" required placeholder="장소 또는 주소 검색" aria-label="주소 검색"><button>검색</button></form><label>조회 유형 <select id="live-layer" aria-label="실제 건물 자료 유형"><option value="gis">GIS 분석용 건물</option><option value="spbd">도로명주소 건물 · 건축HUB 참고</option></select></label><div id="live-results" aria-live="polite"></div><p id="live-status" class="note" aria-live="polite"></p><p id="weather" class="note" aria-live="polite"></p></div>
+<p id="offline-status" class="note offline-status" hidden>가상 지도에서는 실제 주소 검색을 사용할 수 없습니다. VWorld 키를 설정하면 실제 건물 지도도 이용할 수 있습니다.</p>
 <div class="controls"><select id="source" aria-label="지도 선택"><option value="demo">가상 건물 배치도</option></select>
-<div id="switch"><button id="prop" aria-pressed="true">재산피해</button><button id="cas" aria-pressed="false">인명피해</button></div></div>
-<div id="live-tools" hidden><label>조회 유형 <select id="live-layer" aria-label="실제 건물 자료 유형"><option value="gis">GIS 분석용 건물</option><option value="spbd">도로명주소 건물 · 건축HUB 참고</option></select></label><form id="live-search"><input id="live-q" maxlength="100" required placeholder="전국 장소 또는 주소" aria-label="주소 검색"><button>검색</button></form><div id="live-results" aria-live="polite"></div><p id="live-status" class="note" aria-live="polite"></p><p id="weather" class="note" aria-live="polite"></p></div>
-<div class="canvas"><svg id="map" viewBox="-270 -270 540 540" aria-label="건물 선택 지도"></svg>
-<div id="zoom"><button id="plus" aria-label="확대">+</button><button id="minus" aria-label="축소">−</button><button id="reset">전체</button></div><div id="north">↑ N</div></div>
-<div class="legend"><span>낮은 순위</span><i></i><span>높은 순위</span><span>◼ 회색은 산정 보류</span></div>
+<div id="switch"><button id="prop" aria-pressed="true">재산피해</button><button id="cas" aria-pressed="false">인명피해 <small>탐색용</small></button></div></div>
+<div class="map-location"><strong id="map-location">가상 건물 배치도</strong><span id="map-count">　</span></div>
+<div class="canvas"><svg id="map-bg" viewBox="-270 -270 540 540" aria-hidden="true"><g id="demo-streets"><rect x="-285" y="-285" width="570" height="570" fill="#e7ece7"/><path d="M-248 -240V235 M-14 -240V235 M242 -240V235 M-248 -202H242 M-248 -70H242 M-248 57H242 M-248 192H242 M-248 235H242" fill="none" stroke="#d0d8d1" stroke-width="9"/><path d="M-248 -240V235 M-14 -240V235 M242 -240V235 M-248 -202H242 M-248 -70H242 M-248 57H242 M-248 192H242 M-248 235H242" fill="none" stroke="#fbfcf9" stroke-width="5"/></g></svg><svg id="map" viewBox="-270 -270 540 540" aria-label="건물 선택 지도"></svg>
+<div id="zoom"><button id="plus" aria-label="확대">+</button><button id="minus" aria-label="축소">−</button><button id="reset">전체</button></div><div id="north">↑ N</div><span id="map-source-label">가상 배치도 · 실제 위치 아님</span></div><div class="map-actions"><span id="map-hint">건물을 선택하면 분석 결과를 볼 수 있습니다.</span><a class="panel-jump" href="#building-panel">분석 보기 ↓</a><div class="selection-nav"><button type="button" id="previous" aria-label="이전 건물">‹</button><span id="selection-position">–</span><button type="button" id="next" aria-label="다음 건물">›</button></div></div>
+<div class="legend" aria-label="범례: 낮은 순위부터 높은 순위, 회색은 산정 보류"><span>낮은 순위</span><i></i><span>높은 순위</span><span><span class="unknown-swatch"></span> 산정 보류</span></div>
 <p id="coverage"></p>
 <details id="edit"><summary>건물 정보를 직접 입력해 비교</summary>
 <form id="custom"><select id="use" aria-label="용도"><option>공장시설</option><option>창고시설</option><option>단독주택</option><option>공동주택</option><option>교육시설</option><option>판매시설</option><option>일반업무</option><option>음식점</option></select>
 <select id="wall" aria-label="구조"><option>철골조</option><option>벽돌조</option><option>목조</option><option>철근콘크리트조</option><option>샌드위치패널조</option><option value="">미확인</option></select>
 <label>층수 <input id="height" type="number" min="1" max="199" required value="2"></label><button>분석</button></form></details>
 </section>
-<aside><small id="tag"></small><h1 id="title">불러오는 중</h1><div id="attr"></div><p id="data-note" class="note"></p><button id="hub" hidden>건축HUB 표제부 확인</button>
-<div class="score"><strong id="rank"></strong><div id="desc"></div></div>
-<p class="note">화재가 발생한 사례 안에서의 상대 순위입니다. 이 건물에서 불이 날 확률은 알 수 없습니다.</p>
+<aside id="building-panel" aria-label="선택 건물 분석"><div class="panel-heading"><small>02 / 선택 건물</small><span id="target-badge" class="research-badge">재산피해 상대 순위</span></div><small id="tag"></small><h1 id="title">불러오는 중</h1><div id="attr"></div><p id="data-note" class="note"></p><button id="hub" hidden>건축HUB 표제부 확인</button>
+<div class="score"><strong id="rank" aria-live="polite"></strong><div id="desc"></div></div>
+<p id="scope-note" class="scope-note">화재가 발생한 사례 안에서의 상대 순위입니다. 이 건물에서 불이 날 확률은 알 수 없습니다.</p>
 <h2>어떤 조건이 겹쳤나요?</h2><div id="rules"></div>
 <details><summary>유사 화재 사례</summary><div id="cases"></div></details>
 <h2>분석 결과에 질문하기</h2>
@@ -40,15 +74,15 @@ const pct=n=>(100*n).toFixed(2)+'%';
 let state,rows=[],target='prop',chosen=0,custom=null,version=0,source='demo';
 let view=[-270,-270,540,540],drag=null;
 let liveToken=null,liveRows=[],liveTitle='',liveEpoch=0;
-const update=()=>$('map').setAttribute('viewBox',view.join(' '));
+const update=()=>{const box=view.join(' ');$('map').setAttribute('viewBox',box);$('map-bg').setAttribute('viewBox',box)};
 function zoom(f){
   const w=view[2],next=Math.min(750,Math.max(48,w*f));
   view=[view[0]+(w-next)/2,view[1]+(w-next)/2,next,next];update();
 }
 $('plus').onclick=()=>zoom(.66);$('minus').onclick=()=>zoom(1.5);
-$('reset').onclick=()=>{view=source==='demo'?[-237,-202,474,474]:[-270,-270,540,540];update()};
+$('reset').onclick=()=>{view=source==='demo'?[-245,-245,490,490]:[-270,-270,540,540];update()};
 const map=$('map');
-map.onpointerdown=e=>{drag=[e.clientX,e.clientY,...view];map.setPointerCapture(e.pointerId);drag.id=e.target.dataset.id};
+map.onpointerdown=e=>{if(e.button!==0)return;drag=[e.clientX,e.clientY,...view];map.setPointerCapture(e.pointerId);drag.id=e.target.dataset.id};
 map.onpointermove=e=>{
   if(!drag)return;
   const k=view[2]/Math.min(map.clientWidth,map.clientHeight);
@@ -59,13 +93,15 @@ map.onpointerup=e=>{
   if(drag&&drag.id!==undefined&&Math.hypot(e.clientX-drag[0],e.clientY-drag[1])<6)select(+drag.id);
   drag=null;
 };
+$('previous').onclick=()=>{if(rows.length)select((chosen-1+rows.length)%rows.length)};
+$('next').onclick=()=>{if(rows.length)select((chosen+1)%rows.length)};
 function color(v){return v==null?'#b9c1c4':['#a5d9d1','#499e99','#1a6270','#eea04c','#bd472e'][Math.min(4,Math.floor(v/20))]}
 function draw(){
   map.replaceChildren();
   rows.forEach((f,i)=>{
     const path=document.createElementNS(map.namespaceURI,'path');
     path.dataset.id=i;path.setAttribute('tabindex','0');path.setAttribute('role','button');
-    path.setAttribute('aria-label',(i+1)+'동 '+(f.attrs[0]||'미확인'));
+    path.setAttribute('aria-label',(i+1)+'동 '+(f.attrs[0]||'미확인')+' · '+(f.values[target].rank==null?'산정 보류':f.values[target].rank.toFixed(1)+'백분위'));
     path.setAttribute('fill-rule','evenodd');
     path.setAttribute('d',f.rings.map(r=>'M'+r.map(p=>p.join(',')).join('L')+'Z').join(' '));
     path.setAttribute('fill',color(f.values[target].rank));
@@ -73,13 +109,22 @@ function draw(){
     map.append(path);
   });
   const n=rows.filter(x=>x.values[target].rank!=null).length;
+  $('demo-streets').setAttribute('visibility',source==='demo'?'visible':'hidden');
+  $('map-location').textContent=source==='demo'?'가상 건물 배치도':source==='live'?liveTitle:'로컬 건물 도형';
+  $('map-source-label').textContent=source==='demo'?'가상 배치도 · 실제 위치 아님':source==='live'?'건물 도형: VWorld · 조회 영역만 표시':'건물 도형: AL_D010 · 연구용';
+  $('map-count').textContent=fmt(rows.length)+'동 · 산정 '+fmt(n)+'동';
   $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 조회 중심 500m · '+liveTitle+' · 정보 미확인 시 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
   metrics();render();
 }
-function select(i){chosen=i;custom=null;render()}
+function select(i){if(!Number.isInteger(i)||i<0||i>=rows.length)return;chosen=i;custom=null;render()}
 function render(){
   version++;$('answer').replaceChildren();
-  Array.from(map.children).forEach((p,i)=>p.classList.toggle('active',!custom&&chosen===i));
+  Array.from(map.children).forEach((p,i)=>{const active=!custom&&chosen===i;p.classList.toggle('active',active);p.setAttribute('aria-pressed',String(active))});
+  $('selection-position').textContent=custom?'직접 입력':rows.length?(chosen+1)+' / '+rows.length:'–';
+  $('previous').disabled=$('next').disabled=!rows.length;
+  $('map-hint').textContent=custom?'건물 선택으로 지도 분석에 돌아갑니다.':'건물을 선택하면 분석 결과를 볼 수 있습니다.';
+  $('target-badge').textContent=target==='cas'?'인명피해 · 탐색용':'재산피해 상대 순위';
+  $('scope-note').textContent=(target==='cas'?'인명피해 순위는 탐색용입니다. ':'')+'화재가 발생한 사례 안에서의 상대 순위입니다. 이 건물에서 불이 날 확률은 알 수 없습니다.';
   const item=custom||rows[chosen];
   $('hub').hidden=!(source==='live'&&!custom&&item?.hub_available);$('hub').disabled=false;
   $('data-note').textContent=(!custom&&source==='live'&&item?.data_note)||'';
@@ -141,7 +186,7 @@ async function load(){
   if(next!==$('source').value)return;
   source=next;rows=data;chosen=Math.max(0,rows.findIndex(r=>r.values.prop.rank!=null));custom=null;$('reset').click();draw()
 }
-$('source').onchange=()=>load().catch(err=>$('title').textContent=err.message);
+$('source').onchange=()=>{liveEpoch++;$('live-status').textContent='';$('weather').textContent='';load().catch(err=>$('title').textContent=err.message)};
 for(const t of ['prop','cas'])$(t).onclick=()=>{
   target=t;for(const id of ['prop','cas'])$(id).setAttribute('aria-pressed',String(t===id));draw()
 };
@@ -164,7 +209,7 @@ $('chat').onsubmit=async e=>{
 api('/info').then(s=>{
   state=s;
   if(s.local){$('source').add(new Option('전북 건물 도형 · 로컬','local'));$('source').value='local'}
-  $('live-tools').hidden=!s.live;
+  $('live-tools').hidden=!s.live;$('offline-status').hidden=!!s.live;
   $('solar').disabled=!s.solar;$('status').textContent=s.solar?'· 선택 시 질문과 분석 근거를 Upstage로 전송합니다.':'· 키 미설정, 로컬 규칙으로 답합니다.';
   return load()
 }).catch(e=>$('title').textContent=e.message);
@@ -181,9 +226,9 @@ async function loadReal(item){
   const ticket=++liveEpoch;const kind=$('live-layer').value||'gis';const params={lon:item.lon,lat:item.lat,kind};
   $('live-status').textContent='건물 도형 조회 중…';$('weather').textContent='';
   try{const r=await api('/live/map',params);if(ticket!==liveEpoch)return;
-    liveToken=r.token;liveRows=r.rows;liveTitle=item.title+(kind==='spbd'?' · 도로명주소 참고용':' · GIS 분석용');
+    liveToken=r.token;liveRows=r.rows; $('live-results').replaceChildren();liveTitle=item.title+(kind==='spbd'?' · 도로명주소 참고용':' · GIS 분석용');
     if(!Array.from($('source').options).some(o=>o.value==='live'))$('source').add(new Option('실제 VWorld 건물 도형','live'));
-    $('source').value='live';await load();$('live-status').textContent=r.rows.length?'실제 건물 도형 조회 완료':'조회된 건물이 없습니다.';
+    $('source').value='live';await load();if(ticket!==liveEpoch)return;$('live-status').textContent=r.rows.length?'실제 건물 도형 조회 완료':'조회된 건물이 없습니다.';
     if(ticket!==liveEpoch)return;
     try{const w=await api('/live/weather',params);if(ticket===liveEpoch)$('weather').textContent=`기상 참고 · ${w.observed_at} KST · 기온 ${w.temperature_c}°C · 습도 ${w.humidity}% · 풍속 ${w.wind_ms}m/s (피해 순위에 반영하지 않음)`}
     catch{if(ticket===liveEpoch)$('weather').textContent='기상 자료 미확인 · 기본값으로 대체하지 않음'}
