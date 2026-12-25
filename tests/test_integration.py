@@ -102,6 +102,41 @@ class Integration(unittest.TestCase):
             code,body=request('/ask',{'source':'live','token':token,'id':0,'target':'cas','question':'순위'});self.assertEqual(code,200);self.assertIn('51.8',json.loads(body)['lines'][0]);self.assertNotIn('94.0',json.loads(body)['lines'][0])
             self.assertEqual(request('/live/map',{'lon':127,'lat':36.6},'http://evil.invalid')[0],403)
             self.assertEqual(request('/live/map')[0],404)
+    def test_search_near_duplicate_not_distant_or_different_place(self):
+        def place(x,name='역'):
+            return {'title':name,'address':{'parcel':'원리 141-1'},'point':{'x':x,'y':36.6}}
+        data={'response':{'status':'OK','result':{'items':[
+            place(127.3),place(127.3001,' 역 '),place(127.31),place(127.3001,'공원')]}}}
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'test'}),patch.object(live_map,'fetch_json',return_value=data):
+            results=live_map.search('역')
+        self.assertEqual([(r['title'],r['lon']) for r in results],[('역',127.3),('역',127.31),('공원',127.3001)])
+
+    def test_hub_transient_retry(self):
+        import io
+        with patch('time.sleep'),patch('urllib.request.urlopen',side_effect=[TimeoutError(),io.BytesIO(b'{}')]) as call:
+            self.assertEqual(live_map.fetch_json(live_map.HUB,{}),{})
+            self.assertEqual(call.call_count,2)
+
+    def test_no_retry_on_quota_or_auth_and_no_secrets(self):
+        from urllib.error import HTTPError
+        for code in (401,403,429):
+            with patch('urllib.request.urlopen',side_effect=HTTPError('hidden',code,'hidden',{},None)) as call:
+                with self.assertRaises(live_map.UpstreamError) as err:
+                    live_map.fetch_json(live_map.HUB,{'serviceKey':'hidden'})
+            self.assertIn('건축HUB',str(err.exception))
+            self.assertIn(str(code),str(err.exception))
+            self.assertNotIn('hidden',str(err.exception))
+            self.assertEqual(call.call_count,1)
+
+    def test_cadastral_failure_does_not_call_hub(self):
+        row={'attrs':A,'interior_point':(127,36.6)}
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'test'}),patch('time.sleep'),patch('urllib.request.urlopen',side_effect=TimeoutError()) as call,patch.object(live_map,'hub_records') as hub:
+            with self.assertRaisesRegex(live_map.UpstreamError,'연속지적도.*시간 초과'):
+                live_map.hub_for_feature(row)
+            self.assertEqual(call.call_count,2)
+            hub.assert_not_called()
+            self.assertEqual(row['attrs'],A)
+
     def test_search_no_key(self):
         with patch.dict(os.environ,{},clear=True):self.assertEqual(request('/live/search',{'q':'조치원역'})[0],502)
     def test_search_records_and_bounds(self):

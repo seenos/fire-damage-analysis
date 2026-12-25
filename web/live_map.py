@@ -3,6 +3,7 @@ VWorld endpoint formats follow the team's original API client; BuildingHUB title
 records enrich scores only via unique, nonconflicting building identifiers; parcel-only results are reference candidates. API effects
 are bounded to a chosen map or explicitly selected building, with no disk cache.
 """
+import time, urllib.error
 import collections, hashlib, json, math, os, re, urllib.parse, urllib.request
 from web.config import configured
 
@@ -19,15 +20,38 @@ class UpstreamError(RuntimeError): pass
 def fetch_json(url,params):
     # Never include URL, query or remote exception body in client-visible errors.
     req=urllib.request.Request(url+'?'+urllib.parse.urlencode(params),headers={'User-Agent':'FireDamageAnalysis/1.0','Accept':'application/json'})
-    try:
-        with urllib.request.urlopen(req,timeout=12) as r:
-            raw=r.read(8_000_001)
-            if len(raw)>8_000_000: raise ValueError()
+    stage = ('건축HUB 표제부' if url == HUB else '연속지적도' if params.get('data') == 'LP_PA_CBND_BUBUN'
+             else '기상' if url == WEATHER else 'VWorld')
+    # One retry only for transient lookup failures. Never retry quota or key failures.
+    attempts = 2 if stage in ('건축HUB 표제부', '연속지적도') else 1
+    for attempt in range(attempts):
+        try:
+            with urllib.request.urlopen(req,timeout=12) as r:
+                raw=r.read(8_000_001)
+            if len(raw)>8_000_000:
+                raise UpstreamError(stage+' 응답 크기 제한 초과')
             body=json.loads(raw)
-        if not isinstance(body,dict):raise ValueError()
-        return body
-    except Exception:
-        raise UpstreamError('외부 API 응답 실패 또는 시간 초과. 인증·네트워크 상태를 확인하세요.') from None
+            if not isinstance(body,dict):raise ValueError()
+            return body
+        except urllib.error.HTTPError as exc:
+            code=exc.code
+            exc.close()
+            reason='HTTP '+str(code)
+            if code in (401,403):reason+=' · 인증 및 이용 권한 확인'
+            if code==429:reason+=' · 호출 한도 확인'
+            if code not in (502,503,504):break
+        except (TimeoutError,urllib.error.URLError,ConnectionError) as exc:
+            reason='시간 초과' if isinstance(getattr(exc,'reason',exc),TimeoutError) else '네트워크 연결 실패'
+        except (ValueError,UnicodeError):
+            reason='JSON 응답 형식 오류'
+            break
+        except UpstreamError:
+            raise
+        except Exception:
+            reason='응답 읽기 실패'
+            break
+        if attempt+1<attempts:time.sleep(0.4)
+    raise UpstreamError(stage+' 조회 실패 · '+reason) from None
 
 def vw_params():
     if not configured('VWORLD_API_KEY'):raise UpstreamError('VWORLD_API_KEY 미설정')
@@ -46,7 +70,7 @@ def coord(lon,lat):
 
 def search(query):
     if not isinstance(query,str) or not 1<=len(query.strip())<=100:raise ValueError('검색어 길이를 확인하세요.')
-    found=[];seen=set();errors=0
+    found=[];seen=set();labels={};errors=0
     for typ,cat in [('place',''),('address','road'),('address','parcel')]:
         try:
             p=vw_params()|dict(service='search',request='search',version='2.0',size='8',page='1',query=query.strip(),type=typ)
@@ -60,9 +84,16 @@ def search(query):
             try:
                 lon,lat=coord(it['point']['x'],it['point']['y'])
                 address=it.get('address') or {};name=re.sub('<[^>]*>','',str(it.get('title') or address.get('road') or address.get('parcel') or '검색 결과'))[:160]
+                name=' '.join(name.split())
+                label=' '.join(str(address.get('road') or address.get('parcel') or '').split())[:180]
+                key=(name.casefold(),label.casefold())
+                # Keep distinct locations. A 50 m offset still fits the 500 m map.
+                if label and any(math.hypot((lon-x)*111320*math.cos(math.radians(lat)),(lat-y)*110968)<=50
+                                 for x,y in labels.get(key,[])):continue
                 k=(round(lon,5),round(lat,5),name)
                 if k in seen:continue
-                seen.add(k);found.append(dict(title=name,address=str(address.get('road') or address.get('parcel') or '')[:180],lon=lon,lat=lat))
+                labels.setdefault(key,[]).append((lon,lat))
+                seen.add(k);found.append(dict(title=name,address=label,lon=lon,lat=lat))
             except (TypeError,ValueError,KeyError,AttributeError):continue
             if len(found)>=8:break
         if len(found)>=8:break
@@ -141,7 +172,9 @@ def candidate_parcel(feature):
     d=0.00002
     bbox=','.join(f'{v:.9f}' for v in (lon-d,lat-d,lon+d,lat+d))
     params=vw_params()|dict(service='data',request='GetFeature',data='LP_PA_CBND_BUBUN',geomFilter='BOX('+bbox+')',size='100',page='1')
-    r=response(fetch_json(VW+'data',params))
+    payload=fetch_json(VW+'data',params)
+    try:r=response(payload)
+    except UpstreamError:raise UpstreamError('연속지적도 조회 거부 · VWorld 이용 권한 확인') from None
     if r['status']=='NOT_FOUND':return '','해당 내부 좌표의 지적도 필지 없음'
     try:
         total=int(r.get('page',{}).get('total',1));batch=r['result']['featureCollection']['features']

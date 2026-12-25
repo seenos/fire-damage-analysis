@@ -1,5 +1,5 @@
 """Explicit live smoke check. Runs only when requested; prints no API key or raw records.
-Up to three search calls, four page requests, one building-ledger request, one cadastral parcel lookup if needed,
+Up to three search calls, four page requests, one building-ledger lookup, one cadastral parcel lookup if needed (each may retry once on transient failure),
 up to four secondary road-address page requests if needed, one weather request, and optionally four short Solar chat requests.
 """
 import argparse,json

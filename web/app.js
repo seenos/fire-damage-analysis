@@ -8,6 +8,7 @@ const pct=n=>(100*n).toFixed(2)+'%';
 let state,rows=[],target='prop',chosen=0,custom=null,version=0,source='demo';
 let view=[-270,-270,540,540],drag=null;
 let liveToken=null,liveRows=[],liveTitle='',liveEpoch=0;
+const pendingHub=new Set();
 let activePanel='map';
 function showPanel(panel){
   activePanel=panel;
@@ -66,7 +67,7 @@ function draw(){
   $('map-location').textContent=source==='demo'?'가상 건물 배치도':source==='live'?liveTitle:'로컬 건물 도형';
   $('map-source-label').textContent=source==='demo'?'가상 배치도 · 실제 위치 아님':source==='live'?'건물 도형: VWorld · 조회 영역만 표시':'건물 도형: AL_D010 · 연구용';
   $('map-count').textContent=fmt(rows.length)+'동 · 산정 '+fmt(n)+'동';
-  $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 조회 중심 500m · '+liveTitle+' · 정보 미확인 시 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
+  $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 가로·세로 약 500m · '+liveTitle+' · 정보 미확인 시 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
   metrics();render();
 }
 function keepSelectedVisible(){
@@ -92,8 +93,8 @@ function render(){
   $('target-badge').textContent=target==='cas'?'인명피해 · 탐색용':'재산피해 상대 순위';
   $('scope-note').textContent=(target==='cas'?'인명피해 순위는 탐색용입니다. ':'')+'화재가 발생한 사례 안에서의 상대 순위입니다. 이 건물에서 불이 날 확률은 알 수 없습니다.';
   const item=custom||rows[chosen];
-  $('hub').hidden=!(source==='live'&&!custom&&item?.hub_available);$('hub').disabled=false;
-  $('data-note').textContent=(!custom&&source==='live'&&item?.data_note)||'';
+  $('hub').hidden=!(source==='live'&&!custom&&item?.hub_available);$('hub').disabled=pendingHub.has(liveToken+':'+chosen);
+  $('data-note').textContent=$('hub').disabled?'표제부 자료 확인 중…':(!custom&&source==='live'&&item?.data_note)||'';
   if(!custom&&source==='live'&&item?.hub_candidate){const [u,w,h]=item.hub_candidate;$('data-note').textContent+=' · 후보: '+(u||'용도 미확인')+' / '+(w||'구조 미확인')+' / '+(h?h+'층':'층수 미확인');}
   if(!item){$('tag').textContent='';$('title').textContent='표시할 건물이 없습니다';for(const id of ['attr','rank','desc','rules','cases'])$(id).replaceChildren();return;}
   const [u,w,h]=item.attrs,x=item.values[target];
@@ -171,7 +172,7 @@ api('/info').then(s=>{
 $('live-search').onsubmit=async e=>{
   e.preventDefault();const ticket=++liveEpoch;const q=$('live-q').value.trim();$('live-results').replaceChildren();$('live-status').textContent='주소 검색 중…';
   try{const r=await api('/live/search',{q});if(ticket!==liveEpoch)return;
-    for(const item of r.items){const b=put($('live-results'),'button',item.title+(item.address?' · '+item.address:''));b.type='button';b.onclick=()=>loadReal(item)}
+    for(const item of r.items){const b=put($('live-results'),'button',item.title+(item.address&&item.address!==item.title?' · '+item.address:''));b.type='button';b.onclick=()=>loadReal(item)}
     $('live-status').textContent=r.items.length?'결과를 선택하면 주변 건물 도형을 조회합니다.':'검색 결과 없음';
   }catch(err){if(ticket===liveEpoch)$('live-status').textContent=err.message}
 };
@@ -189,9 +190,11 @@ async function loadReal(item){
 }
 $('hub').onclick=async()=>{
   if(source!=='live'||custom||!rows[chosen]?.hub_available)return;
-  const token=liveToken,i=chosen; $('hub').disabled=true;$('data-note').textContent='표제부 자료 확인 중…';
+  const token=liveToken,i=chosen,key=token+':'+i;
+  if(pendingHub.has(key))return;
+  pendingHub.add(key);$('hub').disabled=true;$('data-note').textContent='표제부 자료 확인 중…';
   try{const updated=await api('/live/hub',{token,id:i});if(token!==liveToken)return;
     liveRows[i]=updated;if(source==='live'&&!custom){rows=liveRows;draw()}
   }catch(err){if(token===liveToken&&source==='live'&&chosen===i&&!custom)$('data-note').textContent=err.message+' · 기존 GIS 값 유지'}
-  finally{if(token===liveToken&&source==='live'&&chosen===i)$('hub').disabled=false}
+  finally{pendingHub.delete(key);if(token===liveToken&&source==='live'&&chosen===i)$('hub').disabled=false}
 };
