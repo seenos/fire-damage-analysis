@@ -12,7 +12,7 @@ RULES=read('results.json')['targets']
 MATCHES=read('matches.json')
 LABEL={'prop':'대형 재산피해','cas':'인명피해'}
 TOOLS={'profile':'건물 속성과 피해 순위','patterns':'두 조건의 검증 통계와 비교군',
-       'similar':'유사 화재 사례와 발화 요인','check':'현장 확인 질문'}
+       'similar':'유사 화재 사례와 발화 요인','check':'현장 방문 시 관리자에게 물어볼 질문, 설비 점검 및 확인 사항'}
 def profile(attrs):
     if not isinstance(attrs,(list,tuple)) or len(attrs)!=3:return None
     use,wall,h=attrs
@@ -107,14 +107,23 @@ def solar(messages):
     with urllib.request.urlopen(req,timeout=25) as response:
         return json.loads(json.load(response)['choices'][0]['message']['content'])
 
+class PlanError(ValueError):
+    pass
+
 def plan(q,t,call,required=()):
-    messages=[dict(role='system',content='현재 선택한 피해 유형에 대한 질문을 읽고 필요한 도구만 선택한다. 인과·발생 확률·안전 판정은 하지 않는다. JSON {"tools":["profile"]} 형식만 반환한다. 사용 가능한 도구 '+json.dumps(TOOLS,ensure_ascii=False)),
-              dict(role='user',content=LABEL[t]+' / '+q)]
-    chosen=call(messages)['tools']
-    if not isinstance(chosen,list) or not 1<=len(chosen)<=4 or any(not isinstance(x,str) or x not in TOOLS for x in chosen) or len(set(chosen))!=len(chosen):raise ValueError()
+    prompt=('질문에 답하기 위해 필요한 도구 이름만 중복 없이 JSON 객체의 tools 배열에 담는다. '
+            '선택된 피해 유형은 화면 설정이다. 질문에서 요청하지 않은 도구를 추가하지 않는다. '
+            '담당자에게 물어볼 내용이나 현장 점검 항목만 요청하면 {"tools":["check"]}로 답한다. '
+            '피해 순위와 점검을 모두 요청하면 {"tools":["profile","check"]}로 답한다. '
+            '인과·발생 확률·안전 판정은 하지 않는다. 사용 가능한 도구 '+json.dumps(TOOLS,ensure_ascii=False))
+    messages=[dict(role='system',content=prompt),
+              dict(role='user',content=json.dumps(dict(question=q,target=LABEL[t]),ensure_ascii=False))]
+    response=call(messages)
+    chosen=response.get('tools') if isinstance(response,dict) else None
+    if not isinstance(chosen,list) or not 1<=len(chosen)<=4 or any(not isinstance(x,str) or x not in TOOLS for x in chosen) or len(set(chosen))!=len(chosen):raise PlanError('invalid_plan')
     # For explicit cues, reject irrelevant or omitted tools. Open-ended domain
     # questions may be interpreted semantically by the model.
-    if required and set(required)!=set(chosen):raise ValueError()
+    if required and set(required)!=set(chosen):raise PlanError('tool_mismatch')
     return chosen
 
 def answer(attrs,t,q,call=None):
@@ -125,14 +134,18 @@ def answer(attrs,t,q,call=None):
     names=decision['fallback']
     mode='로컬 규칙'
     if call:
+        stage='plan_request'
         try:
             selected=plan(q,t,call,required=decision['required'])
+            stage='evidence_order'
             lines={f'{name}.{i}':text for name in selected for i,text in enumerate(evidence(attrs,t,name))}
-            order=call([dict(role='system',content='모든 제공된 근거 ID를 누락하거나 중복하지 말고 질문에 중요한 순서대로 정렬한다. 새 문장이나 숫자를 추가하지 않는다. JSON {"ids":["profile.0"]} 형식만 출력한다.'),
+            order=call([dict(role='system',content='모든 제공된 근거 ID를 누락하거나 중복하지 말고 질문에 중요한 순서대로 정렬한다. 입력 evidence의 키만 ids 배열에 넣어 JSON 객체로 반환한다. 새 문장이나 숫자를 추가하지 않는다.'),
                         dict(role='user',content=json.dumps(dict(question=q,evidence=lines),ensure_ascii=False))])['ids']
             if not isinstance(order,list) or len(order)!=len(lines) or any(not isinstance(i,str) or i not in lines for i in order) or set(order)!=set(lines):
                 raise ValueError()
             return dict(mode='Solar · 근거 선택',tools=selected,lines=[lines[i] for i in order])
-        except Exception:
-            mode='Solar 응답 확인 실패 · 로컬 규칙'
+        except Exception as exc:
+            reason=str(exc) if isinstance(exc,PlanError) and str(exc) in ('tool_mismatch','invalid_plan') else stage
+            return dict(mode='Solar 응답 확인 실패 · 로컬 규칙',fallback_reason=reason,
+                        tools=names,lines=[s for name in names for s in evidence(attrs,t,name)])
     return dict(mode=mode,tools=names,lines=[s for name in names for s in evidence(attrs,t,name)])

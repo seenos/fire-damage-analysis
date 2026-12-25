@@ -52,7 +52,7 @@
 | 실제 입력 PCY·LSH | PCY는 후보 61.90% 감소, 그러나 직접 집계가 더 빠름. 배포 LSH는 114개 질의에서 전수 검색 상위 예시와 일치, 정확 프로필 조회 방법이 더 빠름 |
 | 무작위 대조군 | 연도·시도 내 피해 표지를 함께 섞은 1,000회에서 실제 4쌍 이상 재현 0회. 조건부 대조 실험이며 인과효과·독립 검증 아님 |
 | 연도별 재현 | 네 차례 모두 재현된 재산피해 조합은 철골조×산업시설 1쌍; 다른 조합은 일부 연도만 통과 |
-| Solar Agent | 기존 로컬·모의 회귀 30/30. 별도 20문항은 규칙 수정 전 12개에서 수정 후 19개 통과, 범위 오류 2건에서 0건으로 감소. 같은 문항을 재사용해 실제 Solar 우위와 새 질문 성능은 미검증 |
+| Solar Agent | 기존 로컬·모의 회귀 30/30. 별도 20문항은 규칙 수정 전 12개에서 수정 후 19개 통과, 범위 오류 2건에서 0건으로 감소. 별도 실측에서 Solar 호출 대상 11건 중 8건 채택, 3건 로컬 대체. 수정 후 대체된 3건만 재검사해 모두 Solar 응답으로 통과. 동일 문항 재사용으로 새 질문 성능과 Solar 우위는 미검증 |
 
 [실험 결과](docs/experiments.md) · [모델 선택](docs/model-selection.md) · [교란 민감도](docs/robustness.md) · [알고리즘 비교](docs/deployment-benchmark.md) · [무작위 대조](docs/permutation.md) · [연도별 재현](docs/temporal-stability.md) · [별도 Agent 평가](docs/solar-peer-benchmark.md)
 
@@ -68,7 +68,7 @@ python -m venv .venv
 
 Linux/macOS: `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, `python verify_all.py`. Windows 및 Linux에서 실행을 검증했으며 macOS는 미검증입니다.
 
-**86개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
+**87개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
 
 ## 5. 저장소 구조
 

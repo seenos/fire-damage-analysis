@@ -17,6 +17,21 @@ class AgentAudit(unittest.TestCase):
                 self.assertTrue(row['passed'],row)
         self.assertEqual(report['fallback_count'],0)
 
+    def test_check_only_and_diagnostics(self):
+        q='관리자에게 무엇을 문의할까요?'
+        ids=['check.'+str(i) for i in range(len(evidence(A,'prop','check')))]
+        call=Mock(side_effect=[{'tools':['check']},{'ids':ids}])
+        result=answer(A,'prop',q,call)
+        self.assertEqual(result['mode'],'Solar · 근거 선택')
+        self.assertEqual(result['tools'],['check'])
+        self.assertEqual(json.loads(call.call_args_list[0].args[0][1]['content'])['question'],q)
+        for replies,reason in [([{'tools':['profile']}],'tool_mismatch'),([{}],'invalid_plan'),
+                               ([TimeoutError('private')],'plan_request'),([{'tools':['check']},{}],'evidence_order')]:
+            result=answer(A,'prop',q,Mock(side_effect=replies))
+            self.assertEqual(result['fallback_reason'],reason)
+            self.assertEqual(result['lines'],evidence(A,'prop','check'))
+            self.assertNotIn('private',str(result))
+
     def test_explicit_plan_and_complete_reordering(self):
         ids=['patterns.2','patterns.0','patterns.1','profile.0']
         call=Mock(side_effect=[{'tools':['patterns','profile']},{'ids':ids,'fabricated':'100%'}])

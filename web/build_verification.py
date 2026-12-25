@@ -95,14 +95,14 @@ def extra_panels(agent):
     solar=peer['solar']
     summary=solar.get('summary')
     live=summary if (solar['status']=='completed' and summary and summary.get('model_success_count') and not summary.get('fallback_count')) else None
-    unavailable='실제 API 평가 미실행' if solar['status']=='not_run' else '실제 API 평가 미완료 · 성능 비교 보류'
+    unavailable='이 파일은 실제 API 평가 미실행' if solar['status']=='not_run' else '실제 API 평가 미완료 · 성능 비교 보류'
     sol_rows=[['규칙 기반',f"{rule['passed']}/{rule['n']}",rule['scope_violations'],rule['unsupported_response'],rule['api_attempts']],['실제 Solar',f"{live['passed']}/{live['n']}" if live else unavailable,live['scope_violations'] if live else '—',live['unsupported_response'] if live else '—',summary['api_attempts'] if summary else '—']]
-    status='실제 비교 수행' if live else '실측 대기'
+    status='실제 비교 수행' if live else '별도 실측 기록 참고'
     statement=f"새 기준 규칙 기반 {rule['passed']}/{rule['n']} · "+(f"Solar {live['passed']}/{live['n']}" if live else unavailable)
     solar_panel=panel('solar','06','Solar Agent',status,'pending' if not live else 'ok','규칙 기반보다 실제 Solar가 더 근거에 맞는 답변을 제공하는가?',
         '동일한 고정 질문과 정답표에서 근거 일치, 오류·보류, 응답시간·실제 사용량을 비교.',
         statement,
-        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>기존 고정 30문항 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이다. 별도 20문항은 오류 분석 후 규칙 개선에 사용한 회귀 검사다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 실제 API 평가가 없으면 정확도·시간·비용 우위를 주장하지 않는다.</p>',
+        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>기존 고정 30문항 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이다. 별도 20문항은 오류 분석 후 규칙 개선에 사용한 회귀 검사다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 2026-12-25 별도 실측에서는 호출 대상 11건 중 8건에서 Solar 응답을 채택하고 3건은 로컬 규칙으로 대체했다. 전체 서비스는 19/20으로 로컬과 같았다.</p>',
         'results/solar-peer-benchmark.json · docs/solar-peer-benchmark.md')
     return [null_panel,year_panel,solar_panel]
 

@@ -106,6 +106,7 @@ def run_arm(cases,call=None,rates=None):
                    usage=usage_summary(attempts,rates) if call else None)
         # Persist only deterministic validated/locally generated output, never raw model responses.
         row['answer_lines']=result['lines']
+        if row['fallback']:row['fallback_reason']=result.get('fallback_reason','unknown')
         rows.append(row)
     n=len(rows);latencies=sorted(row['elapsed_ms'] for row in rows)
     summary={k:sum(bool(r[k]) for r in rows) for k in ('passed','tool_match','exact_evidence','required_facts','kind_match','scope_violation','unsupported_evidence','unsupported_response','fallback','model_success')}
