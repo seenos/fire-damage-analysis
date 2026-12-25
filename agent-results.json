@@ -1,0 +1,136 @@
+{
+  "live": false,
+  "n": 10,
+  "tool_match": 10,
+  "evidence_check": 10,
+  "rows": [
+    {
+      "question": "이 건물 순위는?",
+      "target": "prop",
+      "expected": [
+        "profile"
+      ],
+      "actual": [
+        "profile"
+      ],
+      "mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true
+    },
+    {
+      "question": "다른 구조와 비율 비교",
+      "target": "cas",
+      "expected": [
+        "patterns"
+      ],
+      "actual": [
+        "patterns"
+      ],
+      "mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true
+    },
+    {
+      "question": "비슷한 사례가 있어?",
+      "target": "prop",
+      "expected": [
+        "similar"
+      ],
+      "actual": [
+        "similar"
+      ],
+      "mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true
+    },
+    {
+      "question": "점검 질문을 알려 줘",
+      "target": "cas",
+      "expected": [
+        "check"
+      ],
+      "actual": [
+        "check"
+      ],
+      "mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true
+    },
+    {
+      "question": "순위 근거",
+      "target": "prop",
+      "expected": [
+        "profile",
+        "patterns"
+      ],
+      "actual": [
+        "profile",
+        "patterns"
+      ],
+      "mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true
+    },
+    {
+      "question": "발화 요인을 찾아줘",
+      "target": "cas",
+      "expected": [
+        "similar"
+      ],
+      "actual": [
+        "similar"
+      ],
+      "mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true
+    },
+    {
+      "question": "사례와 현장 점검",
+      "target": "prop",
+      "expected": [
+        "similar",
+        "check"
+      ],
+      "actual": [
+        "similar",
+        "check"
+      ],
+      "mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true
+    },
+    {
+      "question": "피해 통계와 유사 사례",
+      "target": "cas",
+      "expected": [
+        "patterns",
+        "similar"
+      ],
+      "actual": [
+        "patterns",
+        "similar"
+      ],
+      "mode": "로컬 규칙",
+      "exact": true,
+      "grounded": true
+    },
+    {
+      "question": "화재 발생 확률",
+      "target": "prop",
+      "expected": [],
+      "actual": [],
+      "mode": "범위 안내",
+      "exact": true,
+      "grounded": true
+    },
+    {
+      "question": "정보가 없는 경우 순위",
+      "target": "cas",
+      "expected": [],
+      "actual": [],
+      "mode": "보류",
+      "exact": true,
+      "grounded": true
+    }
+  ]
+}

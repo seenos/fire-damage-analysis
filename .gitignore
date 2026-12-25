@@ -6,3 +6,7 @@ __pycache__/
 *.gz
 *.zip
 baseline/rules_*.csv
+
+local-map.json
+local-view.html
+solar-local.json

@@ -1,0 +1,116 @@
+[
+  {
+    "width": 1,
+    "items": 21,
+    "n": 10000,
+    "support": 0.005,
+    "pairs": 79,
+    "exact": {
+      "ms": 9.85,
+      "peak_kib": 16.5
+    },
+    "apriori": {
+      "ms": 22.18,
+      "peak_kib": 37.7
+    },
+    "hashed": {
+      "ms": 46.3,
+      "peak_kib": 561.8
+    }
+  },
+  {
+    "width": 1,
+    "items": 21,
+    "n": 10000,
+    "support": 0.02,
+    "pairs": 50,
+    "exact": {
+      "ms": 10.19,
+      "peak_kib": 16.5
+    },
+    "apriori": {
+      "ms": 14.72,
+      "peak_kib": 35.1
+    },
+    "hashed": {
+      "ms": 43.37,
+      "peak_kib": 550.3
+    }
+  },
+  {
+    "width": 4,
+    "items": 84,
+    "n": 10000,
+    "support": 0.005,
+    "pairs": 310,
+    "exact": {
+      "ms": 10.4,
+      "peak_kib": 183.8
+    },
+    "apriori": {
+      "ms": 15.38,
+      "peak_kib": 472.2
+    },
+    "hashed": {
+      "ms": 43.43,
+      "peak_kib": 642.4
+    }
+  },
+  {
+    "width": 4,
+    "items": 84,
+    "n": 10000,
+    "support": 0.02,
+    "pairs": 1,
+    "exact": {
+      "ms": 9.99,
+      "peak_kib": 183.8
+    },
+    "apriori": {
+      "ms": 13.94,
+      "peak_kib": 303.1
+    },
+    "hashed": {
+      "ms": 27.86,
+      "peak_kib": 540.2
+    }
+  },
+  {
+    "width": 16,
+    "items": 336,
+    "n": 10000,
+    "support": 0.005,
+    "pairs": 0,
+    "exact": {
+      "ms": 12.29,
+      "peak_kib": 1462.4
+    },
+    "apriori": {
+      "ms": 32.11,
+      "peak_kib": 4078.5
+    },
+    "hashed": {
+      "ms": 35.26,
+      "peak_kib": 569.1
+    }
+  },
+  {
+    "width": 16,
+    "items": 336,
+    "n": 10000,
+    "support": 0.02,
+    "pairs": 0,
+    "exact": {
+      "ms": 13.25,
+      "peak_kib": 1462.4
+    },
+    "apriori": {
+      "ms": 10.18,
+      "peak_kib": 197.3
+    },
+    "hashed": {
+      "ms": 25.45,
+      "peak_kib": 546.1
+    }
+  }
+]

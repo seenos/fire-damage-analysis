@@ -5,6 +5,10 @@
 
 [변경 사항](CHANGES.md) · [실험 결과](docs/experiments.md) · [재현 방법](docs/reproduction.md) · [전체 결과 JSON](results.json)
 
+**[오프라인 지도 다운로드](https://github.com/seenos/fire-damage-analysis/raw/refs/heads/main/demo.html)** · [지도 적용 실험](docs/service.md) · [Solar Agent](docs/agent.md)
+
+파일을 저장한 뒤 브라우저로 열어 건물을 선택하세요. 가상 배치도의 위치와 건물 속성은 예시이고 비교 통계는 실제 화재 자료에서 계산했습니다. 재산피해와 인명피해를 바꾸며 순위, 비교군, 유사 사례를 확인할 수 있습니다. 회색 건물은 정보 부족으로 산정을 보류합니다.
+
 ## 철골조와 산업시설이 겹치면 어떤 차이가 있을까?
 
 2024~2025년, 구조와 장소를 모두 분류할 수 있는 건축·구조물 화재에서 **철골조 산업시설의 대형 재산피해 비율은 27.19%**였습니다. 철골조만 해당하거나 산업시설만 해당한 두 집단보다 각각 11.38%p, 10.56%p 높았습니다.
@@ -44,7 +48,7 @@
 
 ```bash
 python -m pip install -r baseline/requirements.txt
-python -m unittest -v test_analysis
+python -m unittest -v test_analysis test_service
 python baseline/verify.py -v
 ```
 
@@ -52,7 +56,9 @@ python baseline/verify.py -v
 
 ## 서비스와 연구의 범위
 
-[최초 서비스](https://github.com/minkipper/apriori-solar-fire-mining/tree/fd54d22/final)는 건물 지도, 유사 화재 검색, Upstage Solar 예방 체크리스트를 제공합니다. 이 저장소는 **분석 개선본**입니다. 새 결과를 지도와 Solar에 연결하는 작업은 [연동 설계](docs/agent.md)에 정리했습니다. 새 모델의 AUC는 기존 지도 전체 점수의 성능이 아닙니다.
+[최초 서비스](https://github.com/minkipper/apriori-solar-fire-mining/tree/fd54d22/final)는 건물 지도, 유사 화재 검색, Upstage Solar 예방 체크리스트를 제공합니다. 이 개선본에서는 [서버](server.py)와 [오프라인 지도](demo.html)를 새로 구현했습니다. 지도에는 재산피해 복합 회귀와 인명피해 주효과 회귀를 적용했습니다. 평가 48,865건 중 속성과 학습 건수가 충분한 32,372건에서 각각 AUC 0.7585, 0.5969였습니다. 상위 10% 선별 효과는 개선을 확인하지 못했습니다. 인명피해 결과는 탐색용으로만 사용하세요.
+
+로컬 실행은 `python server.py --open`을 사용합니다. [Solar 설정과 근거 검증](docs/agent.md)은 선택 사항이며, 실제 Solar 호출은 아직 검증하지 않았습니다. 실시간 주소 검색 대신 가상 배치도, 건물 직접 입력과 로컬 건물 도형 가져오기를 제공합니다.
 
 ## 문서와 기여
 
