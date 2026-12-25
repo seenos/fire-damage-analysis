@@ -1,6 +1,6 @@
 # 건물 특성과 화재 피해의 관계
 
-2026년 2학기 빅데이터개론 · 01팀 오석일조 · 2차 제출용 개인 개선본
+2026년 2학기 빅데이터개론 · 01팀 오석일조 · 2차 제출용 개선본
 
 > 철골조 산업시설에서 발생한 화재 4,035건 중 1,097건(27.19%)이 대형 재산피해로 이어졌다. 이 비율은 철골조 비산업시설보다 11.38%p, 다른 구조의 산업시설보다 10.56%p 높았다. 다음 해 자료로 네 번 검증했을 때 매번 재현된 조합은 철골조와 산업시설뿐이었다.
 
@@ -93,6 +93,6 @@ Upstage Solar는 질문에 맞는 도구와 근거를 고른다. 실서비스 �
 
 철골조 산업시설은 여러 연도에서 일관되게 큰 피해가 관측된 조합이다. 다만 같은 건물에서의 반복 화재와 관측되지 않은 차이를 모두 통제하지 못했고, 개발 과정에서 평가 연도를 이미 살펴봤다. 실제 예방 효과를 판단하려면 비화재 건물과 노출 기간을 확보하고 새로운 기간에서 검증해야 한다.
 
-[개인 개선본](https://github.com/seenos/fire-damage-analysis)에서 Python 3.11 또는 3.12로 `python server.py --open`을 실행하면 API 키 없이 예시 지도를 볼 수 있다. 의존성 설치 후 `python verify_all.py`로 자동 테스트 97개와 로컬 HTTP 동작을 검사한다. 원자료부터 다시 계산하는 과정은 재현 절차에 정리했다.
+[개선본](https://github.com/seenos/fire-damage-analysis)에서 Python 3.11 또는 3.12로 `python server.py --open`을 실행하면 API 키 없이 예시 지도를 볼 수 있다. 의존성 설치 후 `python verify_all.py`로 자동 테스트 97개와 로컬 HTTP 동작을 검사한다. 원자료부터 다시 계산하는 과정은 재현 절차에 정리했다.
 
 [지도 검증](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/verification.md) · [Solar 평가](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/solar-peer-benchmark.md) · [재현 절차](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/reproduction.md) · [최초 팀 제출본](https://github.com/minkipper/apriori-solar-fire-mining/tree/fd54d2215133e922f3a9c29fac060acfb4765203/final)
