@@ -2,7 +2,7 @@
 
 2026년 2학기 빅데이터개론 · 01팀 오석일조 · 2차 제출용 개선본
 
-> 철골조 산업시설에서 발생한 화재 4,035건 중 1,097건(27.19%)이 대형 재산피해로 이어졌다. 이 비율은 철골조 비산업시설보다 11.38%p, 다른 구조의 산업시설보다 10.56%p 높았다. 다음 해 자료로 네 번 검증했을 때 매번 재현된 조합은 철골조와 산업시설뿐이었다.
+> 철골조 산업시설에서 발생한 화재 4,035건 중 1,097건(27.19%)이 대형 재산피해로 이어졌다. 지도에서 지원하는 분류 범주 안에서, 철골조 비산업시설보다 11.38%p, 비철골조 산업시설보다 10.56%p 높았다. 다음 해 자료로 네 번 검증했을 때 매번 재현된 조합은 철골조와 산업시설뿐이었다.
 
 ## 1. 어떤 건물 특성이 함께 나타날 때 피해가 컸는가?
 
@@ -19,7 +19,7 @@
 
 건물의 용도 대·중분류, 구조, 지상 층수 구간을 사용했다. PCY로 학습 화재의 0.5% 이상(498건 이상)에 등장한 특성 쌍을 찾았다. 서로 종속적인 용도 대·중분류 쌍은 제외했다. 직접 집계로도 같은 72쌍을 확인했다.
 
-두 특성 A와 B가 모두 있는 집단을 A만 있는 집단, B만 있는 집단과 각각 비교했다. 어느 한 특성이라도 분류할 수 없는 사건은 해당 비교에서 제외했다. 두 단측 Fisher 검정의 p값 중 큰 값을 사용해 양쪽 비교가 모두 기준을 통과하도록 했다. 72쌍과 피해 유형 2개에 Bonferroni 보정을 적용해 각 기간에 p < 0.05/144를 요구했다.
+두 특성 A와 B가 모두 있는 집단을 A만 있는 집단, B만 있는 집단과 각각 비교했다. 두 분류 모두 지도 지원 범주로 인코딩된 화재만 비교했다. A만·B만은 한 조건만 있고 다른 분류도 지원 범주에 속한 집단이며 모든 구조·용도를 뜻하지 않는다. 두 단측 Fisher 검정의 p값 중 큰 값을 사용해 양쪽 비교가 모두 기준을 통과하도록 했다. 72쌍과 피해 유형 2개에 Bonferroni 보정을 적용해 각 기간에 p < 0.05/144를 요구했다.
 
 ### 재산피해 네 조합이 평가 기간에도 기준을 통과했다
 
@@ -30,15 +30,15 @@
 | 철골조 × 창고시설 | 225 / 825 | 27.27% | 20.74% | 14.44% |
 | 저층(1~2층) × 공장시설 | 704 / 3,128 | 22.51% | 9.07% | 16.04% |
 
-표의 분모는 2024~2025년에 각 조건을 판별할 수 있는 화재 건수다. 산업시설에는 공장과 창고가 포함되므로 행별 건수를 합산할 수 없다. 인명피해는 학습에서 한 쌍이 통과했지만 평가에서는 재현되지 않았다.
+표의 분모는 2024~2025년 두 분류 모두 지원 범주인 화재 중 각 행·비교군의 건수다. 산업시설에 공장·창고가 포함되는 등 네 조합은 겹치므로 독립적인 네 증거가 아니며 행별 합산도 할 수 없다. 인명피해는 학습에서 한 쌍이 통과했지만 평가에서는 재현되지 않았다.
 
-[데이터 정의](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/dataset.md) · [검정 설계](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/research.md) · [조합별 원집계](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/results/results.json)
+[데이터 정의](https://github.com/seenos/fire-damage-analysis/blob/main/docs/dataset.md) · [검정 설계](https://github.com/seenos/fire-damage-analysis/blob/main/docs/research.md) · [조합별 원집계](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/results/results.json)
 
 ---
 
 ## 2. 결과는 연도와 비교 대상이 달라져도 유지되는가?
 
-> 철골조와 산업시설의 조합은 네 차례의 연도별 검증을 모두 통과했다. 반면 저층 공장시설은 비교 대상의 지역과 규모 등을 맞추자 다른 층수의 공장시설과 피해율 차이가 사라졌다.
+> 철골조와 산업시설의 조합은 네 차례의 연도별 검증을 모두 통과했다. 반면 저층 공장시설은 비교 대상의 지역과 규모 등을 맞추자 다른 층수의 공장시설과 피해율 차이는 -0.11%p로 줄고 95% 구간에 0이 포함됐다.
 
 2020년부터 학습 기간을 한 해씩 늘리고 매번 바로 다음 해만 평가했다. 각 회차의 피해액 기준과 후보 조합은 그 시점까지의 자료로 다시 계산했다. 철골조 산업시설의 피해율에서 두 단일 조건 중 더 높은 피해율을 뺀 차이는 아래와 같다.
 
@@ -46,7 +46,9 @@
 |---|---:|---:|---:|---:|
 | 철골조 산업시설의 차이 | +7.63%p | +13.53%p | +11.29%p | +9.38%p |
 
-평가 기간의 연도·시도·연면적 구간·층수 구간을 맞춰 비교하면 철골조 산업시설과 철골조 비산업시설의 격차는 11.38%p에서 6.91%p로 줄었다. 다른 구조의 산업시설과의 격차도 10.56%p에서 6.35%p로 줄었다. 건물 특성과 피해 사이의 연관성에는 비교 집단 구성도 영향을 준다.
+지원 범주 안에서 평가 기간의 연도·시도·연면적 구간·층수 구간을 맞추자 철골조 산업시설과 철골조 비산업시설의 격차는 11.38%p에서 6.91%p로 줄었다. 비철골조 산업시설과의 격차도 10.56%p에서 6.35%p로 줄었다. 비교 집단 구성이 연관성에 영향을 준다.
+
+연도·시도 내 두 피해 결과를 함께 순열한 1,000회 음성 대조에서 실제처럼 최종 4쌍 이상 통과한 경우는 없었다(보정 Monte Carlo 꼬리 추정값 약 0.001). 층 내 특성과 피해의 무연관을 가정한 귀무모형이며 상호작용 또는 인과효과 검정은 아니다.
 
 ## 3. 조합을 모형에 넣으면 큰 피해를 더 잘 가려내는가?
 
@@ -63,7 +65,7 @@ AUC는 피해가 큰 사건에 더 높은 점수를 주는 정도를 전체 순�
 
 상위 10%에서 동점인 사건은 남은 자리를 균등하게 나눠 계산했다. 같은 표본에서 개별 특성 모형과 복합 회귀의 피해율 차이(개별-복합)는 +0.18%p였다. 지역 단위로 1,000회 재표집한 95% 구간은 -0.65~+0.31%p로 0을 포함했다. **전체 순위의 개선이 상위 10% 선별 개선으로 이어진다는 근거는 없었다.**
 
-[연도별 검증](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/temporal-stability.md) · [층화 비교](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/robustness.md) · [모형 비교](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/model-selection.md) · [성능 원자료](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/results/evaluation.json)
+[연도별 검증](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/temporal-stability.md) · [층화 비교](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/robustness.md) · [모형 비교](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/model-selection.md) · [성능 원자료](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/results/evaluation.json) · [순열 검증](https://github.com/seenos/fire-damage-analysis/blob/main/docs/permutation.md)
 
 ---
 
@@ -85,14 +87,15 @@ AUC는 피해가 큰 사건에 더 높은 점수를 주는 정도를 전체 순�
 
 ### 유사 사례와 답변에 근거를 연결했다
 
-MinHash와 LSH로 유사 사례 후보를 찾았다. 배포용 질의 114개에서 전수 검색과 상위 예시가 일치했지만, 이 규모에서는 정확한 프로필 조회가 더 빨랐다. PCY도 후보 수를 61.90% 줄였으나 직접 집계가 더 빨랐다.
+MinHash·LSH 후보의 Jaccard 유사도를 정확히 계산하고, 선택 피해 기준을 충족하는 동일 패턴을 찾지 못하면 전수 검색으로 보완한다. 해당 피해 기준을 충족한 최대 유사도 층에서 원인별 건수/층 전체 건수(모든 원인 포함)를 구해 빈도 상위 3개 원인을 표시하도록 수정했다. 전체 사례가 30건 미만이면 대표성 미검증 주의를 표시한다. 예를 들어 철골조 저층 공장시설의 대형 재산피해 해당 층(1,487건)은 원인 미상 451건, 전기적 요인 422건, 부주의 231건이었다. 수정된 114개 질의의 최종 전수 일치는 정확 일치를 보장하는 보완 설계의 결과이지 일반적인 근사 검색 Recall 보장이 아니다. 이 규모에서는 정확한 프로필 조회가 더 빨랐고, PCY도 후보 수를 61.90% 줄였으나 직접 집계가 더 빨랐다.
 
-Upstage Solar는 질문에 맞는 도구와 근거를 고른다. 실서비스 점검 20문항 중 9건은 범위 안내 등으로 모델을 호출하지 않았고, 8건은 Solar가 근거를 선택했으며, 3건은 로컬 규칙으로 처리했다. 서비스 전체는 19건을 통과했다. 로컬 규칙만으로도 같은 점수를 얻어 Solar의 독립적인 성능 향상은 확인하지 못했다.
+Upstage Solar는 도구와 근거 ID를 고르며 수치는 검증된 로컬 집계 그대로 표시한다. 이전 실서비스 20문항 평가에서 모델 미호출 9건, Solar 근거 선택 8건, 로컬 대체 3건으로 전체 19건이 통과했다. 로컬 규칙도 같은 결과여서 Solar의 독립적 성능 향상은 확인하지 못했다. 유사 사례 표시 수정 후 실제 Solar 재평가는 실시하지 않았다.
 
 ### 결론과 재현 방법
 
 철골조 산업시설은 여러 연도에서 일관되게 큰 피해가 관측된 조합이다. 다만 같은 건물에서의 반복 화재와 관측되지 않은 차이를 모두 통제하지 못했고, 개발 과정에서 평가 연도를 이미 살펴봤다. 실제 예방 효과를 판단하려면 비화재 건물과 노출 기간을 확보하고 새로운 기간에서 검증해야 한다.
 
-[개선본](https://github.com/seenos/fire-damage-analysis)에서 Python 3.11 또는 3.12로 `python server.py --open`을 실행하면 API 키 없이 예시 지도를 볼 수 있다. 의존성 설치 후 `python verify_all.py`로 자동 테스트 97개와 로컬 HTTP 동작을 검사한다. 원자료부터 다시 계산하는 과정은 재현 절차에 정리했다.
+[개선본](https://github.com/seenos/fire-damage-analysis)에서 Python 3.11 또는 3.12로 `python server.py --open`을 실행하면 API 키 없이 예시 지도를 볼 수 있다. 의존성 설치 후 `python verify_all.py`로 자동 테스트와 로컬 HTTP 동작을 검사한다. 원자료부터 다시 계산하는 과정은 재현 절차에 정리했다.
 
-[지도 검증](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/verification.md) · [Solar 평가](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/solar-peer-benchmark.md) · [재현 절차](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/reproduction.md) · [최초 팀 제출본](https://github.com/minkipper/apriori-solar-fire-mining/tree/fd54d2215133e922f3a9c29fac060acfb4765203/final)
+[지도 검증](https://github.com/seenos/fire-damage-analysis/blob/main/docs/verification.md) · [이전 Solar 평가](https://github.com/seenos/fire-damage-analysis/blob/bfb921f9fe04cc1d3a8681f84f7ef57d6703d27b/docs/solar-peer-benchmark.md) · [수정 유사 사례](https://github.com/seenos/fire-damage-analysis/blob/main/docs/agent.md) · [집계 원자료](https://github.com/seenos/fire-damage-analysis/blob/main/results/matches.json) · [재현 절차](https://github.com/seenos/fire-damage-analysis/blob/main/docs/reproduction.md) · [최초 팀 제출본](https://github.com/minkipper/apriori-solar-fire-mining/tree/fd54d2215133e922f3a9c29fac060acfb4765203/final)
+
