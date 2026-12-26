@@ -22,6 +22,7 @@ async function api(path,data){
     causeText=causeText.split(alias).join(' ');
   }
   const aggregateCount=hit('aggregate_count');
+  if(hit('individual_stats'))return guard('individual_stats');
   if(hit('individual_history')||hit('individual_count')||(hit('history_count')&&!aggregateCount)||(hit('history')&&!hit('aggregate_history')&&!aggregateCount))return guard('history');
   const hasCheck=new RegExp(R.intents.check).test(compact);
   const intentText=hasCheck?compact.replace(new RegExp(R.check_rank_context),''):compact;
@@ -32,6 +33,10 @@ async function api(path,data){
     if(!tools.includes('similar'))tools.push('similar');
   }
   if(aggregateCount&&!tools.includes('similar'))tools.push('similar');
+  if(hit('profile_rate')&&!causeQuery){
+    if(!hit('explicit_patterns'))tools=tools.filter(n=>n!=='patterns');
+    if(!tools.includes('profile'))tools.unshift('profile');
+  }
   if(hit('conditional_severity')&&!tools.includes('profile'))tools.unshift('profile');
   const checkOnly=tools.length===1&&tools[0]==='check';
   let scopeText=checkOnly?compact.replace(new RegExp(R.prevention_goal,'g'),''):compact;
@@ -60,6 +65,12 @@ async function api(path,data){
   if(item.reason)return {mode:'보류',tools:[],lines:[item.reason]};
   const evidence=k=>{
     const lines=item.answers[k];
+    if(k==='profile'&&hit('profile_rate')){
+      const label=data.target==='prop'?'대형 재산피해':'인명피해';
+      const scope=item.supplement?' 별도 확장 모형의 관측 통계입니다.':'';
+      const observed=['같은 특성의 2020–2023년 학습 화재 '+item.n.toLocaleString('ko-KR')+'건 중 '+label+' '+item.hits.toLocaleString('ko-KR')+'건 ('+(100*item.hits/item.n).toFixed(2)+'%)입니다.'+scope+' 이미 발생한 전국 화재 기록의 관측 비율이며 이 건물의 실제 이력, 새 화재 발생 확률, 피해 확률 예측은 아닙니다.'];
+      return /순위|점수|백분위|몇등/.test(compact)?[...lines,...observed]:observed;
+    }
     if(k!=='similar'||!item.similar?.length)return lines;
     if(aggregateCount&&!causes.length){
       const r=item.similar[0],label=data.target==='prop'?'대형 재산피해':'인명피해';

@@ -76,13 +76,16 @@ ROUTING={
         {'블록조':['블록구조','블럭조','블럭구조'],'철골철근콘크리트조':['철골철근콘크리트구조'],'철골조':['철골구조'],'철근콘크리트조':['철근콘크리트구조'],'벽돌조':['벽돌구조'],
          '목조':['목구조'],'샌드위치패널조':['샌드위치패널']}],
     'floor_pattern':r'([0-9]+)층',
-    'occurrence':r'화재(가)?(날|발생할|생길)(가능성|확률)|발화가능성|화재(가|의)?(확률|위험|발생위험|날가능성)|불(이)?(날|붙을)확률|(타버릴|탈)(가능성|확률)|불(이)?붙을(가능성|확률)|화재(가)?일어날|발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
+    'occurrence':r'불(?:이)?(?:잘|자주|쉽게)(?:나|날|붙)|화재(?:가)?(?:잘|자주|쉽게)(?:발생|나|날)|화재(?:발생)?빈도(?:가|는)?(?:높|많)|화재(가)?(날|발생할|생길)(가능성|확률)|발화가능성|화재(가|의)?(확률|위험|발생위험|날가능성)|불(이)?(날|붙을)확률|(타버릴|탈)(가능성|확률)|불(이)?붙을(가능성|확률)|화재(가)?일어날|발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
     'causal':r'안전(성)?(인증|등급|판정)|화재(를)?일으|불(을)?일으|인과|유발|원인(이야|인가|이지|인가요|일까|이다|판정|확정|예측|추정|증명)|때문에(불|화재|피해)|왜(불|화재)|무엇(이|때문에)(불|화재)|어떤(조건|구조|특성)이(화재|피해)를(일으|유발)|확실(히|하게)(안전|위험)|안전(한가|한지|한편|한건|한거|한곳|하다고|하니|하냐|하나요|할까|할까요|해(?!지)|하다(?!지)|하게봐|도|정도|수준|지수|성?(순위|점수|백분위|등급|평가))|위험도(순위|점수|등급|평가)|안심(해|하|할|할수|가능)|걱정(안해|하지않아|할필요|없)|위험하지않|점검(을)?통과|법적(으로)?안전',
     # Explicit individual record requests always outrank aggregate signals.
-    'individual_history':r'(사고|출동|신고)(가|이)?(있었|있던|있었는지)|화재이력|(불|화재)(이|가)?(발생한|났던|난)(적|날짜|시기|횟수|기록|이력|해)|(신고|출동|화재발생|사고)(내역|기록|이력|일자|날짜)|개별(건물|사건)의?(화재|신고)이력|날짜|언제|어제|지난달|지난해|주소|실제이력|(이건물|여기|해당건물|우리건물|선택한건물).{0,45}(불(이)?났|화재(가)?났|화재(가)?발생했|화재기록|화재내역|신고기록|출동기록)',
+    'individual_history':r'(사고|출동|신고)(가|이)?(있었|있던|있었는지)|화재이력|(불|화재)(이|가)?(발생한|났던|난)(적|날짜|시기|횟수|기록|이력|해)|(신고|출동|화재발생|사고)(내역|기록|이력|일자|날짜)|개별(건물|사건)의?(화재|신고)이력|날짜|언제|어제|지난달|지난해|주소|실제이력|(이건물|여기|해당건물|우리건물|선택한건물)(?![과와](?:비슷|유사|같|동일)).{0,45}(불(이)?났|화재(가)?났|화재(가)?발생했|화재기록|화재내역|신고기록|출동기록)',
+    # The source contains anonymized characteristics, not individual building/fire/casualty histories.
+    'individual_stats':r'(?:이건물|여기|해당건물|우리건물|선택한건물|개별건물)(?:의|에서|에|은|는|이|가)?(?:과거|지금까지|최근)?(?:발생한|발생했던)?(?:화재(?:가|의)?(?:발생)?(?:건수|횟수|몇건|몇번|몇회)|불(?:이)?(?:난)?(?:횟수|건수)|(?:화재(?:당시|로|에서)?|불로)?(?:사상자|사망자|부상자|인명피해|피해자)(?:의)?(?:수|인원|몇명|몇사람|는몇명|가몇명|몇명이었)|(?:다친|다쳤던|죽은|사망한|부상당한|숨진)(?:사람|인원)(?:은|는|이|가)?몇명|몇(?:명|사람)(?:이|이나|은|이나)?(?:다쳤|다치|다친|죽었|사망|부상|숨졌|숨진|피해))',
+    'profile_rate':r'(?:같은|동일한?)(?:조건|특성|속성)(?:에서|의|을가진|에해당하는|인)?(?:(?:과거|학습)?화재(?:중|에서|의)|과거|학습)?(?:대형)?(?:재산피해|물적피해|인명피해|피해)(?:화재)?(?:의|은|는|가)?(?:비율|비중|구성비|퍼센트|%)',
     'aggregate_count':r'(?:비슷한|유사한?|같은특성의|같은조건의).{0,24}(?:화재|사례|사건).{0,12}(?:몇번|몇회|몇건|얼마나|건수)',
     'history_count':r'몇번|몇회',
-    'individual_count':r'(이건물|여기|해당건물|우리건물|선택한건물|개별건물).{0,45}(?:몇번|몇회|몇건)',
+    'individual_count':r'(이건물|여기|해당건물|우리건물|선택한건물|개별건물)(?![과와](?:비슷|유사|같|동일)).{0,45}(?:몇번|몇회|몇건)',
     'conditional_severity':r'(?:불이?나면|화재가?(?:나면|발생하면|발생했을때)|화재시)(?:재산피해|물적피해|피해)(?:가|는|이)?(?:클|커|큰|크|높|심|많|어느정도|얼마나)',
     'conditional_probability':r'(?:재산피해|물적피해|대형피해|피해규모)[^?？,.!！;；，]{0,16}(?:확률|가능성|예측)|(?:피해가|피해는)[^?？,.!！;；，]{0,12}(?:확률|가능성)',
     'cause_measure':r'비율|구성비|비중|퍼센트|%|몇건|얼마나|건수|빈도',
@@ -98,7 +101,7 @@ ROUTING={
     'aggregate_history':r'(주로|보통|대체로|흔히|가장많이|과거|유사|비슷한|사례|통계).{0,35}(원인|요인)|(원인|요인).{0,35}(주로|보통|대체로|흔히|가장많이|과거|유사|비슷한|사례|통계)',
     'history':r'불(이)?났|화재(가)?발생했|화재(가)?났|화재(가|이)?있었',
     'prop':r'재산피해|재산손실|물적피해|propertydamage',
-    'cas':r'인명|사상|사망|부상|다치|다친|다칠|다쳐|죽(을|는|은|거|었|겠|나|어|니|지)|목숨|희생|중상|경상|질식|화상|숨(질|지|진|져)|생명|casualt|fatalit|injur|death',
+    'cas':r'인명|사상|사망|부상|다치|다친|다칠|다쳐|다쳤|죽(을|는|은|거|었|겠|나|어|니|지)|목숨|희생|중상|경상|질식|화상|숨(질|지|진|져)|생명|casualt|fatalit|injur|death',
     'individual_cas_probability':r'(사망|부상|다칠|다치게될|다쳐|죽을|인명피해|사상|희생|중상|경상|질식|화상|숨질|생명).{0,8}(확률|가능성)|(?:확률|가능성).{0,8}(사망|부상|다칠|죽을|인명피해|사상|희생|중상|경상|질식|화상|숨질|생명)|죽(나요|는지|는거야|나[?]|어요[?]|어[?])|다쳐(요(?!서)|[?])',
     'prevention_goal':r'(?:화재(?:발생)?(?:위험|확률|가능성)|발화가능성|안전도)(?:을|를)?(?:줄이려면|줄이기위해|낮추려면|낮추기위해|높이려면|높이기위해)',
     'check_rank_context':r'^(?:(?:이|해당|선택한)?건물(?:의|은|이)?)?(?:(?:재산피해|인명피해|피해)?(?:순위|점수|백분위)(?:가|는|이)?(?:높|낮)(?:은데|으니|아서|은편인데|다면|으면|아도)|(?:높은|낮은)(?:순위|점수|백분위)(?:라면|이면|인데))[,，]?',
@@ -115,6 +118,7 @@ ROUTING={
     'ambiguous':r'이건물|선택(한)?건물|화재피해|피해분석',
     'messages':{
         'mismatch':'질문의 용도·구조·층수가 선택한 건물과 다릅니다. 비교할 조건을 직접 입력한 뒤 다시 질문해 주세요.',
+        'individual_stats':'개별 건물의 실제 화재 발생 건수나 사상자 수는 이 자료로 알 수 없습니다. 건물 특성이 같은 과거 전국 화재의 관측 통계만 제공합니다.',
         'history':'개별 건물의 신고·출동 이력이나 사건 날짜는 이 자료로 판정할 수 없습니다. 건물 특성이 비슷한 과거 화재의 집계만 제공할 수 있습니다.',
         'occurrence':'화재 발생 확률은 산출할 수 없습니다. 피해 유형을 선택해 발생한 화재 안에서 비교해 주세요.',
         'conditional_probability':'선택 건물의 피해 확률은 추정하지 않습니다. 이미 발생한 화재의 상대 순위와 과거 관측 건수만 제공합니다.',
@@ -151,8 +155,14 @@ def requested_causes(compact):
 
 def question_evidence(attrs,t,tool,q):
     lines=evidence(attrs,t,tool)
-    if tool!='similar':return lines
     compact=''.join(q.split()).lower()
+    if tool=='profile' and re.search(ROUTING['profile_rate'],compact):
+        x=lookup(attrs,t)
+        if 'reason' in x:return lines
+        scope=' 별도 확장 모형의 관측 통계입니다.' if x.get('supplement') else ''
+        observed=[f'같은 특성의 2020–2023년 학습 화재 {x["n"]:,}건 중 {LABEL[t]} {x["hits"]:,}건 ({x["hits"]/x["n"]:.2%})입니다.{scope} 이미 발생한 전국 화재 기록의 관측 비율이며 이 건물의 실제 이력, 새 화재 발생 확률, 피해 확률 예측은 아닙니다.']
+        return lines+observed if re.search(r'순위|점수|백분위|몇등',compact) else observed
+    if tool!='similar':return lines
     causes=requested_causes(compact)
     rows=lookup(attrs,t).get('similar',[])
     if not rows:return lines
@@ -175,6 +185,7 @@ def route(q,t,attrs=None):
     hit=lambda key:bool(re.search(ROUTING[key],compact))
     def guard(key,mode='범위 안내'):return dict(guard=mode,message=ROUTING['messages'][key],required=[],fallback=[])
     aggregate_count=hit('aggregate_count')
+    if hit('individual_stats'):return guard('individual_stats')
     if hit('individual_history') or hit('individual_count') or (hit('history_count') and not aggregate_count) or (hit('history') and not hit('aggregate_history') and not aggregate_count):return guard('history')
     # Recognize a descriptive rank preamble only for an actual inspection request.
     # A hard safety/causality/individual-history guard still outranks check-only.
@@ -186,6 +197,9 @@ def route(q,t,attrs=None):
         if 'patterns' in names and not hit('explicit_patterns'):names.remove('patterns')
         if 'similar' not in names:names.append('similar')
     if aggregate_count and 'similar' not in names:names.append('similar')
+    if hit('profile_rate') and not cause_query:
+        if 'patterns' in names and not hit('explicit_patterns'):names.remove('patterns')
+        if 'profile' not in names:names.insert(0,'profile')
     if hit('conditional_severity') and 'profile' not in names:names.insert(0,'profile')
     check_only=names==['check']
     # Mask only an explicit prevention-purpose phrase, not an independent

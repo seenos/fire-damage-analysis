@@ -53,9 +53,9 @@
 | 실제 입력 PCY·LSH | PCY는 후보 61.90% 감소, 그러나 직접 집계가 더 빠름. 유사 사례는 최고 Jaccard 유사도 층에서 발화 요인별 건수를 합산해 상위 3개를 표시. 배포 114개 질의는 모두 동일 프로필이 있어 후보만으로 일치. 별도 학습 기간 색인에서는 후보만 112/114, 전수 보완 후 114/114이며 최종 일치는 설계상 보장 |
 | 무작위 대조군 | 연도·시도 내 피해 표지를 함께 섞은 1,000회에서 실제 4쌍 이상 재현 0회. 연도·시도 내 특성과 피해의 무관계 귀무 모형에 대한 대조 실험이며 조합의 상호작용·인과효과·독립 검증 아님 |
 | 연도별 재현 | 네 차례 모두 재현된 재산피해 조합은 철골조×산업시설 1쌍; 다른 조합은 일부 연도만 통과 |
-| Solar Agent | 현재 고정 로컬 회귀 44/44 및 목표·안전 질문 60개와 점검·범위 경계 질문 71개, 질문 의미 20개(서버·오프라인). 이전 20문항 실측은 로컬 및 Solar 서비스 각각 19/20, Solar 호출 11건 중 8건 채택·3건 대체. 최신 실제 Solar 재검사는 미실행. [실측 범위와 한계](docs/solar-peer-benchmark.md) |
+| Solar Agent | 현재 고정 로컬 회귀 44/44 및 목표·안전 질문 60개와 점검·범위 경계 질문 71개, 질문 의미 20개 및 개별 이력·관측 비율 30개(서버·오프라인). 이전 20문항 실측은 로컬 및 Solar 서비스 각각 19/20, Solar 호출 11건 중 8건 채택·3건 대체. 최신 실제 Solar 재검사는 미실행. [실측 범위와 한계](docs/solar-peer-benchmark.md) |
 
-GIS 숫자 코드 대응 표본은 기본 모형 입력 충족 화재 중 음식점 또는 샌드위치패널조 5,642건을 제외한 범주 기반 평가입니다. 명칭으로 인식되거나 직접 입력되는 경우는 별개이며, 실제 건물 ID 연결 또는 실제 GIS 일치율을 검증한 표본이 아닙니다. 기존 모형·점수는 유지했습니다. [제한 평가 상세](docs/gis-scope-evaluation.md)
+GIS 숫자 코드 대응 표본은 기본 모형 입력 충족 화재 중 음식점 또는 샌드위치패널조 5,642건을 제외한 범주 기반 평가입니다. 명칭으로 인식되거나 직접 입력되는 경우는 별개이며, 실제 건물 ID 연결 또는 실제 GIS 일치율을 검증한 표본이 아닙니다. 이 제한은 용도·구조 코드만 고려하며 층수 원값의 서비스 허용 범위(정수 1~199층)는 검사하지 않습니다. 2024년 217층·251층으로 기록된 두 화재를 평가에서만 제외하면 26,728건이며 재산·인명피해 AUC의 4자리 반올림은 동일합니다. 기존 모형·점수는 유지했습니다. [제한 평가 상세](docs/gis-scope-evaluation.md)
 
 [실험 결과](docs/experiments.md) · [모델 선택](docs/model-selection.md) · [교란 민감도](docs/robustness.md) · [알고리즘 비교](docs/deployment-benchmark.md) · [무작위 대조](docs/permutation.md) · [연도별 재현](docs/temporal-stability.md) · [별도 Agent 평가](docs/solar-peer-benchmark.md)
 
@@ -73,7 +73,7 @@ python -m venv .venv
 
 Linux/macOS: `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, `python verify_all.py`. Windows 및 Linux에서 실행을 검증했으며 macOS는 미검증입니다.
 
-**123개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
+**127개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
 
 ## 5. 저장소 구조
 
