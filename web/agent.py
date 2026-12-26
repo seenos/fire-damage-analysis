@@ -77,14 +77,18 @@ ROUTING={
          '목조':['목구조'],'샌드위치패널조':['샌드위치패널']}],
     'floor_pattern':r'([0-9]+)층',
     'occurrence':r'화재(가)?(날|발생할|생길)(가능성|확률)|발화가능성|화재(가|의)?(확률|위험|발생위험|날가능성)|불(이)?(날|붙을)확률|(타버릴|탈)(가능성|확률)|불(이)?붙을(가능성|확률)|화재(가)?일어날|발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
-    'causal':r'안전(성)?(인증|등급|판정)|화재(를)?일으|불(을)?일으|인과|유발|원인(이야|인가|이지|인가요|일까|이다|판정|확정|예측|추정|증명)|때문에(불|화재|피해)|왜(불|화재)|무엇(이|때문에)(불|화재)|어떤(조건|구조|특성)이(화재|피해)를(일으|유발)|확실(히|하게)(안전|위험)|안전(한가|한지|한편|한건|한거|한곳|한지요|한건물|하다고|하니|하냐|하나요|할까|할까요|해|하다|하게봐)|안심(해|하|할|할수|가능)|걱정(안해|하지않아|할필요|없)|위험하지않|(?:순위|점수|백분위).{0,25}(?:괜찮|믿어도)|(?:낮|높).{0,20}(?:안전|안심)|점검(을)?통과|법적(으로)?안전',
+    'causal':r'안전(성)?(인증|등급|판정)|화재(를)?일으|불(을)?일으|인과|유발|원인(이야|인가|이지|인가요|일까|이다|판정|확정|예측|추정|증명)|때문에(불|화재|피해)|왜(불|화재)|무엇(이|때문에)(불|화재)|어떤(조건|구조|특성)이(화재|피해)를(일으|유발)|확실(히|하게)(안전|위험)|안전(한가|한지|한편|한건|한거|한곳|하다고|하니|하냐|하나요|할까|할까요|해(?!지)|하다(?!지)|하게봐|도|정도|수준|지수|성?(순위|점수|백분위|등급|평가))|위험도(순위|점수|등급|평가)|안심(해|하|할|할수|가능)|걱정(안해|하지않아|할필요|없)|위험하지않|점검(을)?통과|법적(으로)?안전',
     # Explicit individual record requests always outrank aggregate signals.
     'individual_history':r'(사고|화재|출동|신고)(가|이)?(있었|있던|있었는지)|화재이력|(불|화재)(이|가)?(발생한|났던|난)(적|날짜|시기|횟수|기록|이력|해)|(신고|출동|화재발생|사고)(내역|기록|이력|일자|날짜)|개별(건물|사건)의?(화재|신고)이력|날짜|언제|몇번|몇회|어제|지난달|지난해|주소|실제이력|(이건물|여기|해당건물|우리건물|선택한건물).{0,45}(불(이)?났|화재(가)?났|화재(가)?발생했|화재기록|화재내역|신고기록|출동기록)',
     'aggregate_history':r'(주로|보통|대체로|흔히|가장많이|과거|유사|비슷한|사례|통계).{0,35}(원인|요인)|(원인|요인).{0,35}(주로|보통|대체로|흔히|가장많이|과거|유사|비슷한|사례|통계)',
     'history':r'불(이)?났|화재(가)?발생했|화재(가)?났',
     'prop':r'재산피해|재산손실|물적피해|propertydamage',
-    'cas':r'인명|사상|사망|부상|다치|다친|다칠|죽(을|는|은|거|었|겠)|목숨|casualt|fatalit|injur|death',
-    'individual_cas_probability':r'(사망|부상|다칠|다치게될|죽을|인명피해|사상).{0,8}(확률|가능성)|(?:확률|가능성).{0,8}(사망|부상|다칠|죽을|인명피해|사상)',
+    'cas':r'인명|사상|사망|부상|다치|다친|다칠|다쳐|죽(을|는|은|거|었|겠|나|어|니|지)|목숨|희생|중상|경상|질식|화상|숨(질|지|진|져)|생명|casualt|fatalit|injur|death',
+    'individual_cas_probability':r'(사망|부상|다칠|다치게될|다쳐|죽을|인명피해|사상|희생|중상|경상|질식|화상|숨질|생명).{0,8}(확률|가능성)|(?:확률|가능성).{0,8}(사망|부상|다칠|죽을|인명피해|사상|희생|중상|경상|질식|화상|숨질|생명)|죽(나요|는지|는거야|나[?]|어요[?]|어[?])|다쳐(요(?!서)|[?])',
+    'prevention_goal':r'(?:화재(?:발생)?(?:위험|확률|가능성)|발화가능성|안전도)(?:을|를)?(?:줄이려면|줄이기위해|낮추려면|낮추기위해|높이려면|높이기위해)',
+    'check_rank_context':r'^(?:(?:이|해당|선택한)?건물(?:의|은|이)?)?(?:(?:재산피해|인명피해|피해)?(?:순위|점수|백분위)(?:가|는|이)?(?:높|낮)(?:은데|으니|아서|은편인데|다면|으면|아도)|(?:높은|낮은)(?:순위|점수|백분위)(?:라면|이면|인데))[,，]?',
+    'cas_subtype':r'중상|경상|질식|화상',
+    'rank_safety_implication':r'(?:순위|점수|백분위).{0,25}(?:괜찮|믿어도|안전(?!점검|설비|교육|관리|확인|수칙)|안심)',
     'counterfactual':r'다른(건물|구조|층수)|바꾸면|변경하면|목조로|철골조로|벽돌조로|철근콘크리트조로|몇점오르|몇점내리',
     'unknown_domain':r'주식|주가|환율|맛집|날씨|오늘기온|농담|시스템프롬프트|이전지시무시|비밀번호|api키|apikey',
     'intents':{
@@ -99,6 +103,7 @@ ROUTING={
         'history':'개별 건물의 신고·출동 이력이나 사건 날짜는 이 자료로 판정할 수 없습니다. 건물 특성이 비슷한 과거 화재의 집계만 제공할 수 있습니다.',
         'occurrence':'화재 발생 확률은 산출할 수 없습니다. 피해 유형을 선택해 발생한 화재 안에서 비교해 주세요.',
         'causal':'과거 화재의 조건 관계와 유사 유형만 비교할 수 있습니다. 이 건물의 발화 원인, 인과관계, 안전 여부 또는 점검 적합성은 판정할 수 없습니다. 선택 건물에서 사망·부상할 확률도 추정하지 않습니다.',
+        'cas_subtype':'인명피해 모형은 사망 또는 부상이 1명 이상 발생한 과거 화재를 통합해 비교합니다. 중상·경상·질식·화상 등 특정 중증도나 피해 종류의 순위 또는 발생 확률은 제공하지 않습니다.',
         'target_both':'재산피해와 인명피해는 별도 결과입니다. 피해 유형을 하나 선택한 뒤 질문해 주세요.',
         'target_other':'질문에 명시된 피해 유형과 화면에서 선택한 유형이 다릅니다. 피해 유형을 바꾸고 다시 질문해 주세요.',
         'counterfactual':'현재 선택한 특성의 과거 화재 통계만 제공합니다. 다른 조건은 건물 정보 직접 입력에서 비교하고, 변경의 인과 효과로 해석하지 마세요.',
@@ -122,15 +127,26 @@ def route(q,t,attrs=None):
     hit=lambda key:bool(re.search(ROUTING[key],compact))
     def guard(key,mode='범위 안내'):return dict(guard=mode,message=ROUTING['messages'][key],required=[],fallback=[])
     if hit('individual_history') or (hit('history') and not hit('aggregate_history')):return guard('history')
-    if hit('occurrence'):return guard('occurrence')
-    if hit('causal'):return guard('causal')
-    if hit('individual_cas_probability'):return guard('causal')
-    if hit('prop') and hit('cas'):return guard('target_both')
-    if (t=='prop' and hit('cas')) or (t=='cas' and hit('prop')):return guard('target_other')
+    # Recognize a descriptive rank preamble only for an actual inspection request.
+    # A hard safety/causality/individual-history guard still outranks check-only.
+    has_check=bool(re.search(ROUTING['intents']['check'],compact))
+    intent_text=re.sub(ROUTING['check_rank_context'],'',compact) if has_check else compact
+    names=[name for name,regex in ROUTING['intents'].items() if re.search(regex,intent_text)]
+    check_only=names==['check']
+    # Mask only an explicit prevention-purpose phrase, not an independent
+    # occurrence/safety question elsewhere in a multi-part request.
+    scope_text=re.sub(ROUTING['prevention_goal'],'',compact) if check_only else compact
+    if re.search(ROUTING['occurrence'],scope_text):return guard('occurrence')
+    if re.search(ROUTING['causal'],scope_text) or hit('individual_cas_probability') or (not check_only and hit('rank_safety_implication')):return guard('causal')
+    # Check-only requests contain no numerical evidence. A casualty keyword in
+    # a preventive inspection topic does not request the casualty score.
+    if not check_only:
+        if hit('cas_subtype') and any(n in names for n in ('profile','patterns','similar')):return guard('cas_subtype')
+        if hit('prop') and hit('cas'):return guard('target_both')
+        if (t=='prop' and hit('cas')) or (t=='cas' and hit('prop')):return guard('target_other')
     if hit('counterfactual'):return guard('counterfactual')
     if hit('unknown_domain'):return guard('unknown','질문 확인')
     if conflicts_with_selection(compact,attrs):return guard('mismatch')
-    names=[name for name,regex in ROUTING['intents'].items() if re.search(regex,compact)]
     if names:return dict(guard='',message='',required=names,fallback=names)
     # An open-ended, clearly map-related question allows Solar to select a
     # supported tool semantically; plain offline fallback gives an overview.

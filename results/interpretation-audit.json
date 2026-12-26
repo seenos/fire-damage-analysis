@@ -57,6 +57,31 @@
   },
   "additive_expected_rate": 0.2869730139410749,
   "additive_contrast_pp": -1.5101886307865464,
+  "raw_nonempty_groups_2024_2025": {
+    "other_wall+industrial": {
+      "n": 5448,
+      "large": 756,
+      "rate": 0.13876651982378854
+    },
+    "other_wall+other_use": {
+      "n": 36906,
+      "large": 1512,
+      "rate": 0.04096894813851406
+    },
+    "steel+industrial": {
+      "n": 4035,
+      "large": 1097,
+      "rate": 0.2718711276332094
+    },
+    "steel+other_use": {
+      "n": 2476,
+      "large": 378,
+      "rate": 0.15266558966074315
+    }
+  },
+  "raw_nonempty_additive_expected_rate": 0.25046316134601765,
+  "raw_nonempty_additive_contrast_pp": 2.140796628719177,
+  "raw_nonempty_n": 48865,
   "restaurant_incident_count": 15351,
   "restaurant_incident_share": 0.10348663188124418
 }

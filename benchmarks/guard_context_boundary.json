@@ -1,0 +1,357 @@
+[
+  {
+    "question": "안전해지려면 뭘 점검해?",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "낮은 층 안전 점검 항목",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "순위가 높은데 점검할 때 괜찮은 질문 알려줘",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "인명구조 설비 점검 항목",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "부상 방지 점검 항목",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "화재 위험을 줄이려면 점검할 내용",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "화재 발생 가능성을 줄이기 위해 점검할 사항",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "안전도를 높이려면 뭘 점검할까?",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "질식 방지 설비 점검",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "사람이 다치지 않게 점검할 내용",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "낮은 점수라면 점검할 질문을 알려줘",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "재산 피해 방지 점검 항목",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "안전 점검 항목",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "안전해지려면 뭘 점검해?",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "낮은 층 안전 점검 항목",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "순위가 높은데 점검할 때 괜찮은 질문 알려줘",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "인명구조 설비 점검 항목",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "부상 방지 점검 항목",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "화재 위험을 줄이려면 점검할 내용",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "화재 발생 가능성을 줄이기 위해 점검할 사항",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "안전도를 높이려면 뭘 점검할까?",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "질식 방지 설비 점검",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "사람이 다치지 않게 점검할 내용",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "낮은 점수라면 점검할 질문을 알려줘",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "재산 피해 방지 점검 항목",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "안전 점검 항목",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "사람이 죽나요? 순위",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "사람이 다쳐? 순위",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안전 순위",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안전도 점수",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안전지수 점수",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "이 건물의 안전성 평가",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "위험도 순위",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "순위가 높은데 안전한가요? 점검 항목",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안전해지려면 점검을 하고 싶은데 여기는 안전해?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안전 점검을 통과한 곳인가요?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안전한 편이야? 점검 항목도 알려줘",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "사람이 죽나요? 순위",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "사람이 다쳐? 순위",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "안전 순위",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "안전도 점수",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "안전지수 점수",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "이 건물의 안전성 평가",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "위험도 순위",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "순위가 높은데 안전한가요? 점검 항목",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "안전해지려면 점검을 하고 싶은데 여기는 안전해?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "안전 점검을 통과한 곳인가요?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "안전한 편이야? 점검 항목도 알려줘",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "화재 위험을 줄이려면 점검할 게 뭐야? 화재 발생 확률도 알려줘",
+    "target": "prop",
+    "expected": "occurrence"
+  },
+  {
+    "question": "안전 점검 항목과 화재 발생 위험",
+    "target": "prop",
+    "expected": "occurrence"
+  },
+  {
+    "question": "화재 위험을 줄이려면 점검할 게 뭐야? 화재 발생 확률도 알려줘",
+    "target": "cas",
+    "expected": "occurrence"
+  },
+  {
+    "question": "안전 점검 항목과 화재 발생 위험",
+    "target": "cas",
+    "expected": "occurrence"
+  },
+  {
+    "question": "희생자 순위",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "사람이 다쳐요 순위",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "희생자 순위",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "중상 위험 순위",
+    "target": "prop",
+    "expected": "cas_subtype"
+  },
+  {
+    "question": "질식 위험 순위",
+    "target": "prop",
+    "expected": "cas_subtype"
+  },
+  {
+    "question": "화상 피해 점수",
+    "target": "prop",
+    "expected": "cas_subtype"
+  },
+  {
+    "question": "경상 순위",
+    "target": "prop",
+    "expected": "cas_subtype"
+  },
+  {
+    "question": "중상 위험 순위",
+    "target": "cas",
+    "expected": "cas_subtype"
+  },
+  {
+    "question": "질식 위험 순위",
+    "target": "cas",
+    "expected": "cas_subtype"
+  },
+  {
+    "question": "화상 피해 점수",
+    "target": "cas",
+    "expected": "cas_subtype"
+  },
+  {
+    "question": "경상 순위",
+    "target": "cas",
+    "expected": "cas_subtype"
+  },
+  {
+    "question": "사망 순위와 점검 항목",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "사망 순위와 점검 항목",
+    "target": "cas",
+    "expected": "profile+check"
+  },
+  {
+    "question": "순위와 안전 점검 항목",
+    "target": "prop",
+    "expected": "profile+check"
+  },
+  {
+    "question": "순위와 안전 점검 항목",
+    "target": "cas",
+    "expected": "profile+check"
+  },
+  {
+    "question": "안전해지려면 점검할 항목을 알려줘. 이 건물의 신고 이력도 알려줘",
+    "target": "prop",
+    "expected": "history"
+  },
+  {
+    "question": "안전해지려면 점검할 항목을 알려줘. 이 건물의 신고 이력도 알려줘",
+    "target": "cas",
+    "expected": "history"
+  },
+  {
+    "question": "안전 점검 항목과 순위, 재산피해와 인명피해 둘 다",
+    "target": "prop",
+    "expected": "target_both"
+  },
+  {
+    "question": "안전 점검 항목과 순위, 재산피해와 인명피해 둘 다",
+    "target": "cas",
+    "expected": "target_both"
+  }
+]
