@@ -18,6 +18,7 @@
 |---|---|
 | [실행·재현](reproduction.md) | 원천 데이터 다운로드, 분석 재생성, 로컬 및 외부 API |
 | [지도 적용](service.md) | 지도 입력, 순위와 산정 보류, 실제 GIS/건축HUB |
+| [GIS 코드 대응 범위 제한 평가](gis-scope-evaluation.md) | 입력 충족 표본과 숫자 코드 대응 대리 표본 비교 |
 | [Solar Agent](agent.md) | 도구 선택, 검증된 근거, 질문 평가 |
 | [별도 Solar 비교](solar-peer-benchmark.md) | 고정 20문항, 로컬 기준선 및 실제 API 평가 방법 |
 | [연구 검증 화면](../verification.html) | 연구 질문·판정 기준·결과·근거를 보이는 독립 HTML |

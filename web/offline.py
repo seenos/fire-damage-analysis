@@ -17,7 +17,7 @@ def build(local=False):
         for t,data in row.items():
             data['answers']={k:evidence(attrs,t,k) for k in TOOLS}
         catalog['|'.join(map(str,attrs))]=row
-    data={'catalog':catalog,'demo':demo(),'evaluation':read('evaluation.json'),'routing':ROUTING}
+    data={'catalog':catalog,'demo':demo(),'evaluation':read('evaluation.json'),'gisScope':read('gis-scope-evaluation.json'),'routing':ROUTING}
     if local:data['local']=read('local-map.json')
     html=(WEB/'index.html').read_text(encoding='utf8')
     html=html.replace('<link rel="stylesheet" href="/style.css">','<style>'+(WEB/'style.css').read_text(encoding='utf8')+'</style>')

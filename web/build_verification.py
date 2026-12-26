@@ -44,6 +44,19 @@ def build():
         table(['목표','후보','학습 통과','평가 재현','양 연도 방향 유지'],stable)+'<p>철골조×산업시설의 2024–2025년 대형 재산피해 비율은 27.19%, 철골조 단독 15.81%, 산업시설 단독 16.63%다. 관찰된 화재의 비율이며 인과가 아니다. 지역·연면적·연도 등을 층화한 비교에서 저층×공장시설의 공장시설 단독 대비 차이는 사라졌다.</p>',
         'results/results.json · docs/experiments.md · patterns.html'))
     # Use the fixed model-selection comparison on the same eligible sample.
+    # Supplemental evaluation: restrict NFDS records to prospective numeric GIS code labels.
+    gis=read('gis-scope-evaluation.json')
+    gn=gis['counts']['numeric_code_proxy']
+    gb=gis['counts']['broad']
+    g_rows=[]
+    for key,label in [('broad','기본 모형 입력 충족'),('numeric_code_proxy','숫자 GIS 코드 대응 범주')]:
+        prop=gis['targets']['prop'][key]
+        cas=gis['targets']['cas'][key]
+        g_rows.append([label,f"{prop['n']:,}",f"{prop['single']['auc']:.4f} → {prop['pairs']['auc']:.4f}",
+                       f"{cas['single']['auc']:.4f}",pct(prop['single']['precision_at_10pct'],2)+' → '+pct(prop['pairs']['precision_at_10pct'],2)])
+    gis_html=('<h3>GIS 숫자 코드 대응 범위 제한 평가</h3>'
+        + table(['평가 화재 범위','건수','재산피해 AUC (주효과→복합)','인명피해 AUC (주효과)','재산 상위 10%'],g_rows)
+        +f'<p>기본 모형 입력 {gb:,}건 중 숫자 코드 대응 범주의 {gn:,}건을 재평가했습니다. 음식점·샌드위치패널조 {gb-gn:,}건은 이 제한 범위에서 제외했으나 직접 입력·명칭 매핑은 별개입니다. 실제 GIS 건물 ID에 연결된 표본이 아니며 기존 모형과 표시 점수는 바꾸지 않았습니다. 상위 10%의 뚜렷한 선별 개선은 확인되지 않았습니다.</p>')
     m=selection['retrospective_2024_2025']['overall']
     modelrows=[[name,f"{metric['auc']:.4f}",pct(metric['top10'],2)] for name,metric in m.items() if name in ('single','pairs','cart','profile30')]
     yearly=read('supplement.json')['years']
@@ -67,10 +80,10 @@ def build():
         +table(['목표','대체 기준','학습 화재 건수','최대 차이(백분위점, 반올림 전)','색상 구간 변경(57개 중)'],reference_rows)
         +'<p>모형 자체와 현재 점수 정의를 바꾸지 않은 민감도 확인입니다. 실제 건물 전체의 순위나 발생 확률이 아니며, 색상은 통계적 위험 등급이 아닙니다.</p>')
     parts.append(panel('ranking','02','실제 선별 지표','우위 미입증','warn','복합 조건을 쓰면 상위 점검 대상 선택이 더 나아지는가?',
-        '같은 지도 산정 가능 평가 집단에서 단일 조건 모형의 AUC와 Precision@10%를 함께 비교.',
+        '기본 모형 입력을 충족하는 같은 평가 화재 집단에서 단일 조건 모형의 AUC와 Precision@10%를 비교.',
         f"복합 모형 AUC {m['pairs']['auc']:.4f} · 상위 10% {pct(m['pairs']['top10'],2)}",
-        table(['모형','AUC','Precision@10%'],modelrows)+'<p>상위 10% 선별에서 더 좋은 방법이라는 확실한 근거는 없다. 순위 비교와 피해 사례 선별을 구분하며, 비화재 건물에 대한 성능은 알 수 없다.</p>'+supplement+reference_html,
-        'results/selection-evaluation.json · results/supplement.json · results/rank-reference-sensitivity.json · docs/service.md'))
+        table(['모형','AUC','Precision@10%'],modelrows)+'<p>위 표의 범위는 기본 모형 입력을 충족한 과거 화재 32,372건이며 실제 GIS 건물과 연결된 표본이 아닙니다. 상위 10% 선별에서 더 좋은 방법이라는 확실한 근거는 없다. 순위 비교와 피해 사례 선별을 구분하며, 비화재 건물에 대한 성능은 알 수 없다.</p>'+gis_html+supplement+reference_html,
+        'results/selection-evaluation.json · results/gis-scope-evaluation.json · results/supplement.json · results/rank-reference-sensitivity.json · docs/service.md'))
     mine=benchmark['mining_actual_2020_23']
     parts.append(panel('cost','03','알고리즘의 실제 비용','trade-off 확인','ok','PCY와 LSH가 동일한 결과를 유지하며 실제 계산량을 줄이는가?',
         '동일 입력·출력 기준으로 비교량, 실행시간, 자료구조 비용을 비교.',
@@ -122,7 +135,7 @@ def extra_panels(agent):
     solar_panel=panel('solar','06','Solar Agent',status,'pending' if not live else 'ok','규칙 기반보다 실제 Solar가 더 근거에 맞는 답변을 제공하는가?',
         '동일한 고정 질문과 정답표에서 근거 일치, 오류·보류, 응답시간·실제 사용량을 비교.',
         statement,
-        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>현재 고정 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이다. 아래 20문항 비교는 발화 요인 집계 변경 이전 계약의 보존 기록이다. 변경된 계약은 별도 로컬 회귀만 실행했으며 Solar 실제 호출은 다시 수행하지 않았다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 2026-12-25 별도 실측에서는 호출 대상 11건 중 8건에서 Solar 응답을 채택하고 3건은 로컬 규칙으로 대체했다. 전체 서비스는 19/20으로 로컬과 같았다.</p>',
+        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>현재 고정 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이며, 목표·안전 및 질문 의미 경계 151개를 별도 검사했다. 아래 20문항 비교는 발화 요인 집계 변경 이전 계약의 보존 기록이다. 변경된 계약은 별도 로컬 회귀만 실행했으며 Solar 실제 호출은 다시 수행하지 않았다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 2026-12-25 별도 실측에서는 호출 대상 11건 중 8건에서 Solar 응답을 채택하고 3건은 로컬 규칙으로 대체했다. 전체 서비스는 19/20으로 로컬과 같았다.</p>',
         'results/solar-peer-benchmark.json · docs/solar-peer-benchmark.md')
     return [null_panel,year_panel,solar_panel]
 

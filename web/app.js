@@ -12,6 +12,7 @@ const pendingHub=new Set();
 let activePanel='map',customVersion=0;
 function showPanel(panel){
   customVersion++;activePanel=panel;
+  $('search-card').hidden=panel!=='map';
   $('building-panel').hidden=panel!=='analysis';$('edit').hidden=panel!=='custom';$('validation').hidden=panel!=='validation';
   for(const id of ['map','analysis','custom','validation'])$('nav-'+id).setAttribute('aria-pressed',String(panel===id));
   if(panel!=='analysis'){version++;$('answer').replaceChildren()}
@@ -50,7 +51,7 @@ map.onpointerup=e=>{
 $('previous').onclick=()=>{if(rows.length)select((chosen-1+rows.length)%rows.length)};
 $('next').onclick=()=>{if(rows.length)select((chosen+1)%rows.length)};
 function color(v){return v==null?'#b9c1c4':['#a5d9d1','#72b8ac','#579e9c','#b56924','#8f3327'][Math.min(4,Math.floor(v/20))]}
-function draw(){
+function draw(refreshSelection=true){
   map.replaceChildren();
   rows.forEach((f,i)=>{
     const path=document.createElementNS(map.namespaceURI,'path');
@@ -63,6 +64,8 @@ function draw(){
       path.setAttribute('aria-label',(i+1)+'동 '+f.attrs[0]+' · 확장 모형 · 탐색용 '+f.values[target].rank.toFixed(1)+'백분위');
     }else path.setAttribute('fill',color(f.values[target].rank));
     path.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(i)}};
+    const selected=activePanel==='analysis'&&!custom&&chosen===i;
+    path.classList.toggle('active',selected);path.setAttribute('aria-pressed',String(selected));
     map.append(path);
   });
   const n=rows.filter(x=>x.values[target].rank!=null).length;
@@ -76,7 +79,7 @@ function draw(){
     $('coverage').textContent+=' · 보라색 '+extra+'동은 별도 확장 모형으로 산정한 탐색용 결과입니다.';
     $('map-count').textContent=fmt(rows.length)+'동 · 기존 '+fmt(n-extra)+'동 · 확장 '+fmt(extra)+'동';
   }
-  metrics();render();
+  metrics();if(refreshSelection)render();
 }
 function keepSelectedVisible(){
   if(custom||!rows[chosen]||typeof map.getBoundingClientRect!=='function')return;
@@ -177,7 +180,13 @@ function metrics(){
     const el=put($('metrics'),'div',label+(k===(target==='prop'?'pairs':'single')?' · 채택':''));
     put(el,'strong','AUC '+e[k].auc.toFixed(4));put(el,'span','상위 10% 중 피해 '+pct(e[k]['10']));
   }
-  $('explain').textContent='평가 화재 '+fmt(d.total)+'건 중 '+fmt(d.available)+'건('+pct(d.available/d.total)+')을 산정했습니다. 네 속성이 모두 분류되고 같은 조건의 학습 사례가 30건 이상일 때만 표시합니다. 상위 10% 선별 성능의 개선은 확인되지 않았습니다.';
+  $('explain').textContent='위 수치는 평가 화재 '+fmt(d.total)+'건 중 기본 모형 입력을 충족한 '+fmt(d.available)+'건('+pct(d.available/d.total)+')의 결과입니다. 실제 GIS 건물과 연결된 표본은 아닙니다. 상위 10% 선별의 뚜렷한 개선은 확인되지 않았습니다.';
+  const g=state.gisScope?.targets?.[target]?.numeric_code_proxy;
+  if(g){
+    const k=target==='prop'?'pairs':'single',b=put($('metrics'),'div','GIS 숫자 코드 대응 범주 · '+fmt(g.n)+'건');
+    put(b,'strong','AUC '+g[k].auc.toFixed(4));put(b,'span','상위 10% 중 피해 '+pct(g[k].precision_at_10pct));
+    $('explain').textContent+=' 마지막 수치는 숫자 코드 대응 범주로 제한한 대리 표본입니다. 명칭 입력은 별개이며 실제 건물 ID 일치를 검증하지 않았습니다.';
+  }
 }
 async function api(path,data){
   const r=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
@@ -254,7 +263,12 @@ $('hub').onclick=async()=>{
   if(pendingHub.has(key))return;
   pendingHub.add(key);$('hub').disabled=true;$('data-note').textContent='표제부 자료 확인 중…';
   try{const updated=await api('/live/hub',{token,id:i});if(token!==liveToken)return;
-    liveRows[i]=updated;if(source==='live'&&!custom){rows=liveRows;draw()}
-  }catch(err){if(token===liveToken&&source==='live'&&chosen===i&&!custom)$('data-note').textContent=err.message+' · 기존 GIS 값 유지'}
-  finally{pendingHub.delete(key);if(token===liveToken&&source==='live'&&chosen===i)$('hub').disabled=false}
+    pendingHub.delete(key);
+    liveRows[i]=updated;if(source==='live'){rows=liveRows;draw(!custom&&chosen===i)}
+  }catch(err){
+    pendingHub.delete(key);
+    if(token===liveToken&&source==='live'&&chosen===i&&!custom){
+      $('hub').disabled=false;$('data-note').textContent=err.message+' · 기존 GIS 값 유지';
+    }
+  }finally{pendingHub.delete(key);if(token===liveToken&&source==='live'&&chosen===i&&!custom)$('hub').disabled=false}
 };

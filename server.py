@@ -77,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send((ROOT/file).read_bytes(),kind)
         if path=='/info':
             return self.send(dict(local=(ROOT/'local-map.json').is_file(),solar=configured('UPSTAGE_API_KEY'),
-                                  evaluation=read('evaluation.json'),live=configured('VWORLD_API_KEY'),hub=configured('DATA_GO_KR_API_KEY') or configured('BLDG_HUB_API_KEY')))
+                                  evaluation=read('evaluation.json'),gisScope=read('gis-scope-evaluation.json'),live=configured('VWORLD_API_KEY'),hub=configured('DATA_GO_KR_API_KEY') or configured('BLDG_HUB_API_KEY')))
         if path in ['/map/demo','/map/local']:
             try:features=dataset(path.split('/')[-1])
             except ValueError:return self.send({},code=404)

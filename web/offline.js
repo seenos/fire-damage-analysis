@@ -6,7 +6,7 @@ function getValues([u,w,h]){
   return item||{prop:empty,cas:empty};
 }
 async function api(path,data){
-  if(path==='/info') return {local:!!snapshot.local,solar:false,live:false,evaluation:snapshot.evaluation};
+  if(path==='/info') return {local:!!snapshot.local,solar:false,live:false,evaluation:snapshot.evaluation,gisScope:snapshot.gisScope};
   if(path.startsWith('/map/'))return snapshot[path.split('/')[2]].map(f=>({...f,values:getValues(f.attrs)}));
   if(path==='/custom')return getValues(data.attrs);
   const attrs=data.attrs||snapshot[data.source][data.id].attrs;
@@ -14,12 +14,29 @@ async function api(path,data){
   const R=snapshot.routing,compact=q.replace(/\s/g,'').toLowerCase();
   const hit=k=>new RegExp(R[k]).test(compact);
   const guard=(k,mode='범위 안내')=>({mode,tools:[],lines:[R.messages[k]]});
-  if(hit('individual_history')||(hit('history')&&!hit('aggregate_history')))return guard('history');
+  let causeText=compact;
+  const causes=[];
+  const aliases=Object.entries(R.cause_aliases).flatMap(([cause,terms])=>terms.map(alias=>[alias,cause])).sort((a,b)=>b[0].length-a[0].length||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  for(const [alias,cause] of aliases)if(causeText.includes(alias)){
+    if(!causes.includes(cause))causes.push(cause);
+    causeText=causeText.split(alias).join(' ');
+  }
+  const aggregateCount=hit('aggregate_count');
+  if(hit('individual_history')||hit('individual_count')||(hit('history_count')&&!aggregateCount)||(hit('history')&&!hit('aggregate_history')&&!aggregateCount))return guard('history');
   const hasCheck=new RegExp(R.intents.check).test(compact);
   const intentText=hasCheck?compact.replace(new RegExp(R.check_rank_context),''):compact;
   let tools=Object.entries(R.intents).filter(([k,r])=>new RegExp(r).test(intentText)).map(([k])=>k);
+  const causeQuery=causes.length>0&&hit('cause_measure');
+  if(causeQuery){
+    if(!hit('explicit_patterns'))tools=tools.filter(n=>n!=='patterns');
+    if(!tools.includes('similar'))tools.push('similar');
+  }
+  if(aggregateCount&&!tools.includes('similar'))tools.push('similar');
+  if(hit('conditional_severity')&&!tools.includes('profile'))tools.unshift('profile');
   const checkOnly=tools.length===1&&tools[0]==='check';
-  const scopeText=checkOnly?compact.replace(new RegExp(R.prevention_goal,'g'),''):compact;
+  let scopeText=checkOnly?compact.replace(new RegExp(R.prevention_goal,'g'),''):compact;
+  if(hit('conditional_severity'))scopeText=scopeText.replace(new RegExp(R.conditional_severity,'g'),'');
+  if(hit('conditional_probability'))return guard('conditional_probability');
   if(new RegExp(R.occurrence).test(scopeText))return guard('occurrence');
   if(new RegExp(R.causal).test(scopeText)||hit('individual_cas_probability')||(!checkOnly&&hit('rank_safety_implication')))return guard('causal');
   if(!checkOnly){
@@ -41,5 +58,18 @@ async function api(path,data){
   if(mismatch||Array.from(compact.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
   if(!tools.length){if(hit('ambiguous'))tools=['profile','patterns'];else return guard('unknown','질문 확인');}
   if(item.reason)return {mode:'보류',tools:[],lines:[item.reason]};
-  return {mode:'오프라인 규칙',tools,lines:tools.flatMap(k=>item.answers[k].map(line=>line.replace(/지상 \d+층/,'지상 '+attrs[2]+'층')))};
+  const evidence=k=>{
+    const lines=item.answers[k];
+    if(k!=='similar'||!item.similar?.length)return lines;
+    if(aggregateCount&&!causes.length){
+      const r=item.similar[0],label=data.target==='prop'?'대형 재산피해':'인명피해';
+      return ['2020–2025년 선택 피해 유형('+label+')의 최고 Jaccard '+r.similarity.toFixed(3)+' 유사 화재는 전체 '+r.denominator.toLocaleString('ko-KR')+'건입니다. 모든 과거 화재 건수나 이 건물의 실제 화재 이력이 아닙니다.'+(r.denominator<30?' 표본 주의: 전체 사례가 30건 미만으로 대표성이 검증되지 않았습니다.':'')];
+    }
+    if(!causeQuery)return lines;
+    return causes.map(cause=>{
+      const ix=item.similar.findIndex(r=>r.cause===cause);
+      return ix<0?cause+': 선택 피해 유형의 최고 유사도 층 발화 요인 빈도 상위 3개에 표시되지 않습니다. 저장된 자료로 정확한 건수·비율은 확인할 수 없으며 0건이라는 뜻이 아닙니다.':lines[ix]+' 발화 요인 빈도 상위 3개 안의 값입니다.';
+    });
+  };
+  return {mode:'오프라인 규칙',tools,lines:tools.flatMap(k=>evidence(k).map(line=>line.replace(/지상 \d+층/,'지상 '+attrs[2]+'층')))};
 }

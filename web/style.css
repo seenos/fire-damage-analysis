@@ -123,3 +123,37 @@ footer{position:fixed;right:80px;bottom:45px;z-index:7;background:transparent;bo
 
 /* Primary form hover must retain contrast against its white label. */
 form button:hover:not(:disabled){background:#0d5048;color:#fff;border-color:#0d5048}
+
+/* Search results grow with their content without layering over map controls.
+   Panels are alternate rail views: the search card returns unchanged on close. */
+.map-tools{position:absolute;z-index:15;top:var(--gutter);left:var(--gutter);right:var(--gutter);display:flex;gap:17px;align-items:flex-start;pointer-events:none}
+.map-tools .search-card,.map-tools .controls{position:static;pointer-events:auto}
+.map-tools .search-card{flex:0 1 385px;max-height:54vh;overflow:auto}
+.map-tools .controls{flex:1;min-width:0}
+.floating-panel,#edit.floating-panel{top:76px;z-index:16}
+#edit.floating-panel{max-height:calc(100% - 90px)}
+/* The five displayed rank swatches have the same exact colors and bounds as
+   the map renderer. The separate extended model is not an ordinal sixth band. */
+.map-legend{max-width:min(560px,calc(100% - 110px))}
+.legend{display:grid;gap:4px;justify-content:stretch}
+.legend .rank-bands{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.legend .rank-bands>span,.legend .legend-other>span{display:flex;align-items:center;gap:3px;white-space:nowrap;margin:0;font-size:10px}
+.legend .rank-swatch{display:inline-block;width:12px;height:12px;max-width:none;border-radius:2px;flex:none}
+.legend .band-0{background:#a5d9d1}.legend .band-1{background:#72b8ac}.legend .band-2{background:#579e9c}.legend .band-3{background:#b56924}.legend .band-4{background:#8f3327}
+.legend .extension-swatch{background:#8266ac}.legend .unknown-swatch{background:#b9c1c4}
+.legend .legend-other{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+@media(min-width:921px){.map-actions{bottom:99px}.map-location{bottom:153px}.floating-panel{bottom:205px}}
+@media(min-width:561px) and (max-width:920px){.map-tools{flex-direction:column;gap:7px}.map-tools .search-card,.map-tools .controls{flex:none}.map-tools .controls{width:100%}.map-actions{bottom:104px}.map-location{bottom:158px}.floating-panel{top:65px;bottom:210px}#edit.floating-panel{top:65px}}
+@media(max-width:560px){
+ .map-tools{flex-direction:column;gap:7px}.map-tools .search-card,.map-tools .controls{flex:none;width:100%}
+ .map-tools .search-card{max-height:46vh}.map-tools .controls{flex-wrap:wrap}
+ .floating-panel,#edit.floating-panel{top:auto;bottom:9px;max-height:calc(100% - 92px)}
+ #building-panel{max-height:min(64%,calc(100% - 92px))}
+ .map-legend{max-width:none}.legend .rank-bands{gap:2px}.legend .rank-bands>span{font-size:9px;gap:2px}.legend .rank-swatch{width:10px;height:10px}
+ .map-actions{bottom:102px}.map-location{bottom:151px}
+}
+@media(max-height:460px){.floating-panel,#edit.floating-panel{bottom:10px;max-height:calc(100% - 90px)}}
+/* Keep long place names/coverage notices scrollable rather than hiding the
+   map's selection navigation on narrow or short screens. */
+.map-legend #coverage{max-height:40px;overflow:auto;overscroll-behavior:contain}
+@media(max-width:560px){.map-legend #coverage{max-height:34px}.map-actions{bottom:108px}.map-location{bottom:157px}}

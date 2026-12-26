@@ -15,6 +15,10 @@ function setup(script,fetch){
 const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
 (async()=>{
  const a=setup(embedded,()=>{throw Error('offline network call')});await wait();await wait();
+ assert.equal(a.$('metrics').children.length,4);
+ assert(a.$('metrics').children[3].textContent.includes('26,730건'));
+ assert.equal(a.$('metrics').children[3].children[0].textContent,'AUC 0.7530');
+ assert(a.$('explain').textContent.includes('실제 건물 ID 일치를 검증하지 않았습니다'));
  // The legend uses the exact same five discrete score bands as the paths.
  const css=fs.readFileSync(path.join(root,'web','style.css'),'utf8');
  const palette=['#a5d9d1','#72b8ac','#579e9c','#b56924','#8f3327'];
@@ -94,7 +98,7 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  }
  const values=attrs=>snapshot.catalog[[attrs[0],attrs[1],attrs[2]<=2?1:attrs[2]<=5?3:6].join('|')]||{prop:{reason:'산정 보류'},cas:{reason:'산정 보류'}};
  const called=[];const get=(path,opts)=>{called.push([path,opts?.method]);let body=opts?.body?JSON.parse(opts.body):{};let out;
-  if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation};
+  if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation,gisScope:snapshot.gisScope};
   else if(path==='/map/demo')out=snapshot.demo.map(x=>({...x,values:values(x.attrs)}));
   else if(path==='/custom')out=values(body.attrs);
   else if(path==='/live/search')out={items:[{title:'공개 장소',lon:127,lat:36.6}]};
@@ -124,8 +128,8 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  assert(b.$('coverage').textContent.includes('가로·세로 약 500m'));
  await Promise.all([b.$('hub').onclick(),b.$('hub').onclick()]);
  assert.equal(called.filter(x=>x[0]==='/live/hub').length,1);
- assert.equal(b.$('hub').disabled,false);assert.equal(b.$('coverage-detail').children[0].textContent,'1동 중 0동 보류');
- assert.equal(b.$('rank').textContent,'재산피해 94.0백분위');b.$('cas').click();b.$('q').value='순위';await b.$('chat').onsubmit(event);assert(b.$('answer').children.some(x=>x.textContent.includes('51.8')));assert(called.filter(x=>x[0].startsWith('/live/')).every(x=>x[1]==='POST'));
+ assert.equal(b.$('hub').disabled,false);assert.equal(b.$('data-note').textContent,'정확한 ID 연결');assert.equal(b.$('coverage-detail').children[0].textContent,'1동 중 0동 보류');
+ assert.equal(b.$('rank').textContent,'재산피해 94.0백분위');b.$('cas').click();assert.equal(b.$('metrics').children[3].children[0].textContent,'AUC 0.5810');b.$('q').value='순위';await b.$('chat').onsubmit(event);assert(b.$('answer').children.some(x=>x.textContent.includes('51.8')));assert(called.filter(x=>x[0].startsWith('/live/')).every(x=>x[1]==='POST'));
  await checkCauseWarning(b,['창고시설','철근콘크리트조',4],29,true);
  await checkCauseWarning(b,['공장시설','벽돌조',2],30,false);
  console.log('PASS: offline and live-map DOM contract, weather display, selected-mode evidence, no offline fetch.');
