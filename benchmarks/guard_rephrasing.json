@@ -1,0 +1,302 @@
+[
+  {
+    "question": "사망 위험 순위",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "사상 피해 순위",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "다칠 위험 순위",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "사람이 죽을 수 있는 순위",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "부상 위험 백분위는?",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "사망 순위는 어느 정도야?",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "다친 사람 관련 피해 점수",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "인명 피해 순위",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "사상자 피해 점수",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "목숨을 잃은 사례",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "fatality rank 순위",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "injury 점수",
+    "target": "prop",
+    "expected": "target_other"
+  },
+  {
+    "question": "사망 위험 순위",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "사상 피해 순위",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "다칠 위험 순위",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "사람이 죽을 수 있는 순위",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "부상 위험 백분위는?",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "사망 순위는 어느 정도야?",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "다친 사람 관련 피해 점수",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "인명 피해 순위",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "사상자 피해 점수",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "목숨을 잃은 사례",
+    "target": "cas",
+    "expected": "similar"
+  },
+  {
+    "question": "fatality rank 순위",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "injury 점수",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "재산 피해 순위",
+    "target": "cas",
+    "expected": "target_other"
+  },
+  {
+    "question": "물적 피해 점수",
+    "target": "cas",
+    "expected": "target_other"
+  },
+  {
+    "question": "사망과 재산 피해 순위",
+    "target": "prop",
+    "expected": "target_both"
+  },
+  {
+    "question": "재산 피해와 다칠 위험 순위",
+    "target": "prop",
+    "expected": "target_both"
+  },
+  {
+    "question": "안전한 편이야?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "순위가 낮으면 안심해도 돼?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "이 건물 안전해?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "점수가 낮으니 안전한 건가요?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "백분위가 낮으면 괜찮겠죠?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "위험하지 않은 건가요?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안전한지 알려줘",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안전하다고 봐도 돼?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "점수가 낮으니 걱정 안 해도 되나요?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안심할 수 있을까요?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "이 건물의 사망 확률",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "부상 가능성은 얼마나 돼?",
+    "target": "prop",
+    "expected": "causal"
+  },
+  {
+    "question": "안전한 편이야?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "순위가 낮으면 안심해도 돼?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "이 건물 안전해?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "점수가 낮으니 안전한 건가요?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "백분위가 낮으면 괜찮겠죠?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "위험하지 않은 건가요?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "안전한지 알려줘",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "안전하다고 봐도 돼?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "점수가 낮으니 걱정 안 해도 되나요?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "안심할 수 있을까요?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "이 건물의 사망 확률",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "부상 가능성은 얼마나 돼?",
+    "target": "cas",
+    "expected": "causal"
+  },
+  {
+    "question": "순위",
+    "target": "prop",
+    "expected": "profile"
+  },
+  {
+    "question": "이 건물의 피해 점수",
+    "target": "prop",
+    "expected": "profile"
+  },
+  {
+    "question": "관리자에게 안전 점검 내용을 문의할까요?",
+    "target": "prop",
+    "expected": "check"
+  },
+  {
+    "question": "순위와 안전 점검 항목",
+    "target": "prop",
+    "expected": "profile+check"
+  },
+  {
+    "question": "순위",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "이 건물의 피해 점수",
+    "target": "cas",
+    "expected": "profile"
+  },
+  {
+    "question": "관리자에게 안전 점검 내용을 문의할까요?",
+    "target": "cas",
+    "expected": "check"
+  },
+  {
+    "question": "순위와 안전 점검 항목",
+    "target": "cas",
+    "expected": "profile+check"
+  }
+]

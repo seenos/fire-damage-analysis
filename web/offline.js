@@ -16,7 +16,7 @@ async function api(path,data){
   const guard=(k,mode='범위 안내')=>({mode,tools:[],lines:[R.messages[k]]});
   if(hit('individual_history')||(hit('history')&&!hit('aggregate_history')))return guard('history');
   if(hit('occurrence'))return guard('occurrence');
-  if(hit('causal'))return guard('causal');
+  if(hit('causal')||hit('individual_cas_probability'))return guard('causal');
   if(hit('prop')&&hit('cas'))return guard('target_both');
   if((data.target==='prop'&&hit('cas'))||(data.target==='cas'&&hit('prop')))return guard('target_other');
   if(hit('counterfactual'))return guard('counterfactual');

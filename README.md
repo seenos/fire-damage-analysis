@@ -52,7 +52,7 @@
 | 실제 입력 PCY·LSH | PCY는 후보 61.90% 감소, 그러나 직접 집계가 더 빠름. 유사 사례는 최고 Jaccard 유사도 층에서 발화 요인별 건수를 합산해 상위 3개를 표시. 배포 114개 질의는 모두 동일 프로필이 있어 후보만으로 일치. 별도 학습 기간 색인에서는 후보만 112/114, 전수 보완 후 114/114이며 최종 일치는 설계상 보장 |
 | 무작위 대조군 | 연도·시도 내 피해 표지를 함께 섞은 1,000회에서 실제 4쌍 이상 재현 0회. 연도·시도 내 특성과 피해의 무관계 귀무 모형에 대한 대조 실험이며 조합의 상호작용·인과효과·독립 검증 아님 |
 | 연도별 재현 | 네 차례 모두 재현된 재산피해 조합은 철골조×산업시설 1쌍; 다른 조합은 일부 연도만 통과 |
-| Solar Agent | 현재 로컬·모의 회귀 44/44. 별도 20문항은 규칙 수정 전 12개에서 수정 후 19개 통과, 범위 오류 2건에서 0건으로 감소. 유사 사례 수정 전 별도 실측에서 Solar 호출 대상 11건 중 8건 채택, 3건 로컬 대체. 수정 후 대체된 3건만 재검사해 모두 Solar 응답으로 통과. 수정된 사례 근거로 실제 Solar 재검사는 미실행. 동일 문항 재사용으로 새 질문 성능과 Solar 우위는 미검증 |
+| Solar Agent | 현재 고정 로컬 회귀 44/44 및 추가 목표·안전 질문 60개(서버·오프라인). 별도 20문항은 규칙 수정 전 12개에서 수정 후 19개 통과, 범위 오류 2건에서 0건으로 감소. 유사 사례 수정 전 별도 실측에서 Solar 호출 대상 11건 중 8건 채택, 3건 로컬 대체. 수정 후 대체된 3건만 재검사해 모두 Solar 응답으로 통과. 수정된 사례 근거로 실제 Solar 재검사는 미실행. 동일 문항 재사용으로 새 질문 성능과 Solar 우위는 미검증 |
 
 [실험 결과](docs/experiments.md) · [모델 선택](docs/model-selection.md) · [교란 민감도](docs/robustness.md) · [알고리즘 비교](docs/deployment-benchmark.md) · [무작위 대조](docs/permutation.md) · [연도별 재현](docs/temporal-stability.md) · [별도 Agent 평가](docs/solar-peer-benchmark.md)
 
@@ -70,7 +70,7 @@ python -m venv .venv
 
 Linux/macOS: `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, `python verify_all.py`. Windows 및 Linux에서 실행을 검증했으며 macOS는 미검증입니다.
 
-**111개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
+**114개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
 
 ## 5. 저장소 구조
 

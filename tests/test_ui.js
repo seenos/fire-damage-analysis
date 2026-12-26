@@ -44,6 +44,20 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
   assert.equal(JSON.stringify([...out.tools].sort()),JSON.stringify([...row.expected].sort()),row.question);
   assert.equal(out.mode,row.expected_mode==='로컬 규칙'?'오프라인 규칙':row.expected_mode,row.question);
  }
+ // The same new wording oracle must pass via the bundled offline dispatcher.
+ const guardRows=JSON.parse(fs.readFileSync(path.join(root,'benchmarks','guard_rephrasing.json'),'utf8'));
+ for(const row of guardRows){
+  const out=await vm.runInContext('api("/ask",'+JSON.stringify({source:'custom',attrs:['공장시설','철골조',2],target:row.target,question:row.question})+')',a.context);
+  if(row.expected in snapshot.routing.messages){
+    assert.equal(out.mode,'범위 안내',row.question);
+    assert.equal(out.tools.length,0,row.question);
+    assert.equal(out.lines[0],snapshot.routing.messages[row.expected],row.question);
+    assert(!out.lines.join('').includes('94.0백분위')&&!out.lines.join('').includes('51.8백분위'),row.question);
+  }else{
+    assert.equal(out.tools.join('+'),row.expected,row.question);
+    if(row.expected.includes('profile'))assert(out.lines.join('').includes(row.target==='prop'?'94.0백분위':'51.8백분위'),row.question);
+  }
+ }
  // Exercise actual UI render and offline chat for the 29/30 denominator boundary.
  async function checkCauseWarning(ui,attrs,denom,expected){
    ui.$('prop').click();
