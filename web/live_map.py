@@ -120,6 +120,13 @@ def attrs(p,hub=False):
         mapped=USE_NAMES.get(use,USE_CODES.get(use,''))
     return [mapped,WALL_NAMES.get(wall,WALL_CODES.get(wall,'') if wall.isdigit() else ''),floors(p.get('grndFlrCnt') if hub else p.get('grnd_flr'))]
 
+def unsupported_attributes(p,normalized,hub=False):
+    # An explicitly recorded but unmodelled category is not missing.
+    # Neither GIS nor HUB can overwrite it with a different supported class.
+    keys=('mainPurpsCdNm','strctCdNm') if hub else ('usability','strct_cd')
+    return [i for i,k in enumerate(keys) if text(p.get(k)) not in ('','0','미상','미확인','해당없음') and not normalized[i]]
+
+
 def pnu(p):
     value=text(p.get('pnu'))
     return value if re.fullmatch(r'\d{10}[12]\d{8}',value) else ''
@@ -196,6 +203,93 @@ def candidate_parcel(feature):
         if isinstance(g,dict) and isinstance(prop,dict) and point_in_polygon(g,point):containing.append(pnu(prop))
     if len(containing)!=1 or not containing[0]:return '','지적도 필지 단일 확인 불가'
     return containing[0],'건물 내부 좌표의 연속지적도 필지 참고'
+
+def valid_geometry(geometry):
+    # Validate source coordinates before flattening/rounding for display.
+    # A bounded sweep rejects malformed rings, self intersections, holes outside
+    # their shell and overlapping parts. Very complex unverified shapes are
+    # omitted, rather than scored. No dependency or geometry repair is needed.
+    typ=geometry.get('type');cs=geometry.get('coordinates')
+    if typ not in ('Polygon','MultiPolygon') or not isinstance(cs,list):return False
+    polys=[cs] if typ=='Polygon' else cs
+    budget=500000
+    def tick():
+        nonlocal budget
+        budget-=1
+        if budget<0:raise ValueError('geometry work limit')
+    def orient(a,b,c):
+        x=(b[0]-a[0])*(c[1]-a[1]);y=(b[1]-a[1])*(c[0]-a[0]);v=x-y
+        if abs(v)>1e-12*(abs(x)+abs(y)):return 1 if v>0 else -1
+        with localcontext() as ctx:
+            ctx.prec=80
+            ax,ay,bx,by,cx,cy=map(lambda n:Decimal(str(n)),(*a,*b,*c))
+            v=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
+        return (v>0)-(v<0)
+    def on(a,b,c):
+        return min(a[0],b[0])<=c[0]<=max(a[0],b[0]) and min(a[1],b[1])<=c[1]<=max(a[1],b[1])
+    def intersects(a,b,c,d):
+        if max(a[1],b[1])<min(c[1],d[1]) or max(c[1],d[1])<min(a[1],b[1]):return False
+        o1,o2,o3,o4=orient(a,b,c),orient(a,b,d),orient(c,d,a),orient(c,d,b)
+        return (o1*o2<0 and o3*o4<0) or (o1==0 and on(a,b,c)) or (o2==0 and on(a,b,d)) or (o3==0 and on(c,d,a)) or (o4==0 and on(c,d,b))
+    def contains(ring,p):
+        inside=False
+        for a,b in zip(ring,ring[1:]+ring[:1]):
+            tick()
+            if (a[1]>p[1])!=(b[1]>p[1]) and p[0]<a[0]+(p[1]-a[1])*(b[0]-a[0])/(b[1]-a[1]):inside=not inside
+        return inside
+    try:
+        if not polys:return False
+        parts=[];edges=[];npoints=0
+        for pi,poly in enumerate(polys):
+            if not isinstance(poly,list) or not poly:return False
+            part=[]
+            for ri,ring in enumerate(poly):
+                if not isinstance(ring,list) or not 4<=len(ring)<=20000:return False
+                npoints+=len(ring)
+                if npoints>20000:return False
+                pts=[]
+                for v in ring:
+                    if not isinstance(v,list) or len(v)<2 or any(type(c) not in (int,float) for c in v[:2]):return False
+                    pts.append(coord(*v[:2]))
+                if pts[0]!=pts[-1]:return False
+                raw=pts[:-1]
+                if len(set(raw))<3 or any(a==b for a,b in zip(pts,pts[1:])):return False
+                # Remove harmless middle vertices only for topology checks.
+                r=list(_remove_collinear_vertices(raw))
+                if len(r)<3 or len(set(r))!=len(r):return False
+                if any(orient(r[i-1],a,r[(i+1)%len(r)])==0 for i,a in enumerate(r)):return False
+                a0=r[0]
+                area=math.fsum((a[0]-a0[0])*(b[1]-a0[1])-(a[1]-a0[1])*(b[0]-a0[0]) for a,b in zip(r,r[1:]+r[:1]))
+                if area==0:return False
+                for i,(a,b) in enumerate(zip(r,r[1:]+r[:1])):
+                    edges.append((min(a[0],b[0]),max(a[0],b[0]),pi,ri,i,len(r),a,b))
+                part.append(r)
+            parts.append(part)
+        active=[]
+        for edge in sorted(edges):
+            lo,hi,pi,ri,i,n,a,b=edge
+            keep=[]
+            for prev in active:
+                tick()
+                _,end,pj,rj,j,_,c,d=prev
+                if end<lo:continue
+                keep.append(prev)
+                if pi==pj and ri==rj and (abs(i-j)==1 or abs(i-j)==n-1):continue
+                if intersects(a,b,c,d):return False
+            keep.append(edge);active=keep
+        for part in parts:
+            outer,*holes=part
+            for i,h in enumerate(holes):
+                if not contains(outer,h[0]):return False
+                for other in holes[:i]:
+                    if contains(other,h[0]) or contains(h,other[0]):return False
+        def inside_part(part,p):return contains(part[0],p) and not any(contains(h,p) for h in part[1:])
+        for i,part in enumerate(parts):
+            for other in parts[:i]:
+                if inside_part(other,part[0][0]) or inside_part(part,other[0][0]):return False
+        return True
+    except (TypeError,ValueError,IndexError,OverflowError):return False
+
 
 def polygons(geometry,lon,lat):
     gtype=geometry.get('type'); cs=geometry.get('coordinates',[])
@@ -288,15 +382,24 @@ def layer(lon,lat,kind='gis'):
         if not isinstance(batch,list):raise UpstreamError('VWorld 건물 자료 형식 오류.')
         features.extend(batch)
         if page>=total:break
-    out=[];seen={}
+    out=[];seen={};pk_shapes=collections.defaultdict(set);parcel_shapes=collections.defaultdict(set)
+    invalid_pks=set();invalid_parcels=set()
     for f in features:
         if not isinstance(f,dict):continue
         g=f.get('geometry') or {};p=f.get('properties') or {}
         if not isinstance(g,dict) or not isinstance(p,dict):continue
-        rings=polygons(g,lon,lat)
-        if not rings:continue
+        raw_pk=text(p.get('mgmBldrgstPk') or p.get('mgm_bldrgst_pk')) if kind=='gis' else ''
+        raw_parcel=pnu(p) if kind=='gis' else ''
+        rings=polygons(g,lon,lat) if valid_geometry(g) else []
+        if not rings:
+            if raw_pk:invalid_pks.add(raw_pk)
+            if raw_parcel:invalid_parcels.add(raw_parcel)
+            continue
         # Geometry duplicates with conflicting attributes must not be silently scored.
         stable=geometry_key(g)
+        if raw_pk:pk_shapes[raw_pk].add(stable)
+        if raw_parcel:parcel_shapes[raw_parcel].add(stable)
+        unsupported=[]
         if kind=='spbd':
             # A road-name building management number is not a current PNU or
             # BuildingHUB PK; never derive either from its prefix.
@@ -306,23 +409,20 @@ def layer(lon,lat,kind='gis'):
         else:
             base=attrs(p);parcel=pnu(p);pk=text(p.get('mgmBldrgstPk') or p.get('mgm_bldrgst_pk'))
             note='VWorld GIS 속성 · 미확인·미지원 값은 산정 보류'
-            unsupported=[]
-            for raw,normalized,label in ((p.get('usability'),base[0],'용도'),(p.get('strct_cd'),base[1],'구조')):
-                if text(raw) not in ('','0','미상','미확인','해당없음') and not normalized:
-                    unsupported.append(label)
-            if unsupported:note+=' · 원자료 '+ '·'.join(unsupported)+' 값 있음(지원 분류와 대응 불가)'
+            unsupported=unsupported_attributes(p,base)
+            if unsupported:note+=' · 원자료 '+ '·'.join(['용도','구조'][i] for i in unsupported)+' 값 있음(지원 분류와 대응 불가)'
         if stable in seen:
             row=out[seen[stable]]
-            if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk:
+            if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk or row.get('gis_unsupported',[])!=unsupported:
                 row.update(attrs=['','',0],gis_attrs=['','',0],pnu='',hub_pk='',interior_point=None,data_note='중복 건물 도형의 속성이 충돌하여 산정 보류')
             continue
         seen[stable]=len(out)
-        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,interior_point=interior_point(g),data_note=note))
-    count=collections.Counter(f['pnu'] for f in out if f['pnu'])
-    pk_count=collections.Counter(f['hub_pk'] for f in out if f['hub_pk'])
+        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,gis_unsupported=unsupported,interior_point=interior_point(g),data_note=note))
     for f in out:
-        f['single_parcel_feature']=bool(f['pnu'] and count[f['pnu']]==1)
-        f['unique_pk']=bool(f['hub_pk'] and pk_count[f['hub_pk']]==1)
+        # Count original identities by distinct geometry before conflict cleanup.
+        # A discarded / malformed row cannot make another row appear unique.
+        f['single_parcel_feature']=bool(f['pnu'] and f['pnu'] not in invalid_parcels and len(parcel_shapes[f['pnu']])==1)
+        f['unique_pk']=bool(f['hub_pk'] and f['hub_pk'] not in invalid_pks and len(pk_shapes[f['hub_pk']])==1)
     return out
 
 def record_parcel(record):
@@ -379,8 +479,10 @@ def reconcile(feature,records,reference_parcel='',source=''):
         matched=None
     if matched is None:return preserve_hub_conflicts(feature,dict(attrs=original,note=(source+' · ' if source else '')+f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용'))
     vals=attrs(matched,hub=True); old=original; result=[]; conflicts=[]
+    gis_unsupported=set(feature.get('gis_unsupported',()))
+    hub_unsupported=set(unsupported_attributes(matched,vals,hub=True))
     for i,(a,b) in enumerate(zip(old,vals)):
-        if a and b and a!=b:result.append('' if isinstance(a,str) else 0);conflicts.append(i)
+        if (a and b and a!=b) or (i in gis_unsupported and b) or (i in hub_unsupported and a):result.append('' if isinstance(a,str) else 0);conflicts.append(i)
         else:result.append(a or b)
     return preserve_hub_conflicts(feature,dict(attrs=result,exact_id=True,hub_conflicts=conflicts,note='건축HUB 표제부 연결 · 확인된 값만 사용'))
 

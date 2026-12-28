@@ -6,7 +6,7 @@ from web.agent import answer, ROUTING
 from server import live_put
 from tests.test_service import request
 
-CASES=[c for name in ('agent_scope_final.json','agent_subtype_review28.json','agent_filter_review28.json') for c in json.loads((ROOT/'benchmarks'/name).read_text(encoding='utf8'))]
+CASES=[c for name in ('agent_scope_final.json','agent_subtype_review28.json','agent_filter_review28.json','agent_contract_review29.json') for c in json.loads((ROOT/'benchmarks'/name).read_text(encoding='utf8'))]
 A=['공동주택','철근콘크리트조',25]
 
 class FinalAgentScope(unittest.TestCase):

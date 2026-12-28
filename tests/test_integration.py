@@ -38,6 +38,22 @@ class Integration(unittest.TestCase):
             self.assertEqual(live_map.attrs({'usability':code,'strct_cd':'31','grnd_flr':2})[0],expected)
         self.assertIn('값 있음(지원 분류와 대응 불가)',rows[0]['data_note'])
         self.assertIn('reason',agent.lookup(rows[0]['attrs'],'prop'))
+        # Explicit lightweight steel is not missing information. Either
+        # direction of conflict with general steel must hold the score.
+        for gis,hubs in [('32','일반철골구조'),('경량철골구조','일반철골구조'),('31','경량철골구조')]:
+            f=geom();f['properties']['strct_cd']=gis
+            with self.subTest(gis=gis,hub=hubs),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
+                row=live_map.layer(127,36.6)[0]
+                result=live_map.reconcile(row,[dict(R,strctCdNm=hubs)])
+                self.assertEqual(result['attrs'],['공장시설','',2])
+                self.assertIn(1,result['hub_conflicts'])
+                self.assertIn('reason',agent.lookup(result['attrs'],'prop'))
+                self.assertEqual(live_map.reconcile(dict(row,hub_conflicts=result['hub_conflicts']),[R])['attrs'][1],'')
+        # Truly absent structures can still be enriched by an exact unique ID.
+        row=geom();row['properties']['strct_cd']=''
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([row])):
+            self.assertEqual(live_map.reconcile(live_map.layer(127,36.6)[0],[R])['attrs'],A)
+
 
     def test_env_precedence_and_no_execution(self):
         with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{'UPSTAGE_API_KEY':'existing'},clear=True):
@@ -108,6 +124,20 @@ class Integration(unittest.TestCase):
         with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([g,g2])):
             rows=live_map.layer(127,36.6)
         self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],['','',0]);self.assertFalse(rows[0]['hub_pk'])
+        # A conflicting duplicate must never erase an identity collision with B,
+        # even when input order changes or the duplicate reports another ID.
+        import itertools,copy
+        b=geom(127.00012,pk='pk1',attrs=False)
+        for conflict_pk in ('pk1','other',''):
+            duplicate=copy.deepcopy(g2);duplicate['properties']['mgmBldrgstPk']=conflict_pk
+            for order in itertools.permutations([g,duplicate,b]):
+                with self.subTest(conflict_pk=conflict_pk),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload(list(order))):
+                    rows=live_map.layer(127,36.6)
+                    row=next(r for r in rows if r['hub_pk']=='pk1')
+                    self.assertFalse(row['unique_pk'])
+                    self.assertFalse(row['single_parcel_feature'])
+                    self.assertIn('reason',agent.lookup(live_map.reconcile(row,[R])['attrs'],'prop'))
+
         base={'attrs':['공동주택','철골조',2],'pnu':PNU,'gis_attrs':['공동주택','철골조',2],'hub_pk':'pk1','unique_pk':True}
         first=live_map.reconcile(base,[R]);self.assertEqual(first['attrs'],['','철골조',2]);self.assertEqual(live_map.reconcile(dict(base,attrs=first['attrs']),[R])['attrs'],first['attrs'])
         # The HTTP cache must remember a conflict across inconclusive retries.
@@ -151,6 +181,34 @@ class Integration(unittest.TestCase):
         g['coordinates'].append([[127.00001,36.60001],[127.00002,36.60001],[127.00002,36.60002],[127.00001,36.60002],[127.00001,36.60001]])
         point=live_map.interior_point(g)
         self.assertTrue(live_map.point_in_polygon(g,point));self.assertFalse(live_map.point_in_polygon(g,(127.000015,36.600015)))
+        self.assertTrue(live_map.valid_geometry(g))
+        # Invalid source geometries must be excluded before any score or HUB join.
+        import copy
+        a,b,c,d,_=shape()['coordinates'][0]
+        invalid=[
+            [a,[127.00001,36.6],b,a], # zero area
+            [a,b,c,d], # open
+            [a,c,b,d,a], # bow tie
+            [a,b,c,[127.000015,36.59999],d,a], # nonzero-area crossing
+            [a,b,c,c,d,a], # repeated point
+        ]
+        for ring in invalid:
+            malformed=geom();malformed['geometry']['coordinates']=[ring]
+            with self.subTest(ring=ring),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([malformed])):
+                self.assertFalse(live_map.valid_geometry(malformed['geometry']))
+                self.assertEqual(live_map.layer(127,36.6),[])
+        outside=shape();outside['coordinates'].append(shape(127.00012)['coordinates'][0])
+        overlap={'type':'MultiPolygon','coordinates':[shape()['coordinates'],shape(127.000015)['coordinates']]}
+        separated={'type':'MultiPolygon','coordinates':[shape()['coordinates'],shape(127.00012)['coordinates']]}
+        self.assertFalse(live_map.valid_geometry(outside))
+        self.assertFalse(live_map.valid_geometry(overlap))
+        self.assertTrue(live_map.valid_geometry(separated))
+        # An invalid footprint claiming another building's ID prevents HUB enrichment.
+        bad=geom();bad['geometry']['coordinates']=[invalid[0]];good=geom(127.00012,attrs=False)
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([bad,good])):
+            row=live_map.layer(127,36.6)[0]
+            self.assertFalse(row['unique_pk']);self.assertIn('reason',agent.lookup(live_map.reconcile(row,[R])['attrs'],'prop'))
+
     def test_weather_and_failure(self):
         with patch('web.live_map.fetch_json',return_value={'current':{'temperature_2m':-3.2,'relative_humidity_2m':25,'wind_speed_10m':10.4,'time':'2026-12-25T11:00'}}):
             w=live_map.weather(127,36.6);self.assertEqual(w['wind_ms'],10.4);self.assertEqual(w['temperature_c'],-3.2)
