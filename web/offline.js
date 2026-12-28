@@ -23,6 +23,7 @@ async function api(path,data){
   }
   const aggregateCount=hit('aggregate_count');
   if(hit('individual_stats'))return guard('individual_stats');
+  if(aggregateCount&&hit('unsupported_filter'))return guard('unsupported_filter');
   if(hit('individual_history')||hit('individual_count')||(hit('history_count')&&!aggregateCount)||(hit('history')&&!hit('aggregate_history')&&!aggregateCount))return guard('history');
   const hasCheck=new RegExp(R.intents.check).test(compact);
   const intentText=hasCheck?compact.replace(new RegExp(R.check_rank_context),''):compact;
@@ -65,6 +66,18 @@ async function api(path,data){
     return false;
   });
   if(mismatch||Array.from(compact.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
+  const quantitative=!checkOnly&&(tools.some(n=>['profile','patterns','similar'].includes(n))||hit('ambiguous')||((hit('cas')||hit('prop'))&&hit('cause_measure')));
+  if(quantitative){
+    if(hit('unsupported_filter'))return guard('unsupported_filter');
+    if(hit('slice_clause')&&!causeQuery&&!hit('profile_rate'))return guard('unsupported_filter');
+    if(aggregateCount&&!causeQuery&&!hit('slice_count_query'))return guard('unsupported_filter');
+    if(causeQuery){
+      const escaped=aliases.map(([a])=>a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+      const pattern=R.slice_cause_query.split('<CAUSE>').join('(?:'+escaped.join('|')+')');
+      if(!(new RegExp(pattern)).test(compact))return guard('unsupported_filter');
+    }
+    if(hit('profile_rate')&&!causeQuery&&!hit('slice_rate_query'))return guard('unsupported_filter');
+  }
   if(!tools.length){if(hit('ambiguous'))tools=['profile','patterns'];else return guard('unknown','질문 확인');}
   if(item.reason)return {mode:'보류',tools:[],lines:[item.reason]};
   const evidence=k=>{

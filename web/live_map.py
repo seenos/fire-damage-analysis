@@ -5,6 +5,7 @@ are bounded to a chosen map or explicitly selected building, with no disk cache.
 """
 import time, urllib.error
 import collections, hashlib, json, math, os, re, urllib.parse, urllib.request
+from decimal import Decimal, localcontext
 from web.config import configured
 
 VW='https://api.vworld.kr/req/'
@@ -12,7 +13,7 @@ HUB='https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo'
 WEATHER='https://api.open-meteo.com/v1/forecast'
 USE_NAMES={'숙박시설':'숙박시설','노유자시설':'노유자시설','공장':'공장시설','공장시설':'공장시설','창고시설':'창고시설','단독주택':'단독주택','공동주택':'공동주택','판매시설':'판매시설','교육연구시설':'교육시설','교육시설':'교육시설','일반업무시설':'일반업무','일반업무':'일반업무','음식점':'음식점','일반음식점':'음식점'}
 # Only narrower, direct classes; never infer a restaurant from a neighborhood facility.
-USE_CODES={'01':'단독주택','02':'공동주택','07':'판매시설','17':'공장시설','18':'창고시설'}
+USE_CODES={'01000':'단독주택','02000':'공동주택','07000':'판매시설','17000':'공장시설','18000':'창고시설'}
 WALL_NAMES={'블록구조':'블록조','블록조':'블록조','블럭조':'블록조','블럭구조':'블록조','철골철근콘크리트구조':'철골철근콘크리트조','철골철근콘크리트조':'철골철근콘크리트조','철근콘크리트구조':'철근콘크리트조','철근콘크리트조':'철근콘크리트조','일반철골구조':'철골조','철골조':'철골조','일반철골조':'철골조','일반목구조':'목조','목조':'목조','벽돌구조':'벽돌조','벽돌조':'벽돌조','샌드위치패널조':'샌드위치패널조'}
 WALL_CODES={'12':'블록조','42':'철골철근콘크리트조','11':'벽돌조','21':'철근콘크리트조','31':'철골조','51':'목조'}
 class UpstreamError(RuntimeError): pass
@@ -116,7 +117,7 @@ def attrs(p,hub=False):
     # Do not equate either with 일반업무 or another existing model.
     mapped={'15000':'숙박시설','11000':'노유자시설','14200':'일반업무','10000':'교육시설','10004':'교육시설'}.get(use)
     if not mapped:
-        mapped=USE_NAMES.get(use,USE_CODES.get(use[:2],'') if use.isdigit() else '')
+        mapped=USE_NAMES.get(use,USE_CODES.get(use,''))
     return [mapped,WALL_NAMES.get(wall,WALL_CODES.get(wall,'') if wall.isdigit() else ''),floors(p.get('grndFlrCnt') if hub else p.get('grnd_flr'))]
 
 def pnu(p):
@@ -226,6 +227,29 @@ def _min_rotation(seq):
     start=min(i,j)
     return doubled[start:start+n]
 
+def _remove_collinear_vertices(points):
+    # Exact decimal-coordinate collinearity, never a distance-tolerance
+    # simplifier. A corner, overshoot or a distinct nearby footprint stays.
+    def middle(a,b,c):
+        if not (min(a[0],c[0])<=b[0]<=max(a[0],c[0]) and min(a[1],c[1])<=b[1]<=max(a[1],c[1])):return False
+        if a==c:return False
+        if a[0]==b[0]==c[0] or a[1]==b[1]==c[1]:return True
+        with localcontext() as ctx:
+            ctx.prec=80
+            ax,ay,bx,by,cx,cy=map(lambda v:Decimal(str(v)),(*a,*b,*c))
+            return (bx-ax)*(cy-ay)==(by-ay)*(cx-ax)
+    stack=[]
+    for p in points:
+        if stack and p==stack[-1]:continue
+        while len(stack)>=2 and middle(stack[-2],stack[-1],p):stack.pop()
+        stack.append(p)
+    q=collections.deque(stack)
+    while len(q)>3:
+        if q[0]==q[-1] or middle(q[-2],q[-1],q[0]):q.pop()
+        elif middle(q[-1],q[0],q[1]):q.popleft()
+        else:break
+    return tuple(q)
+
 def geometry_key(geometry):
     # Use original coordinates, not rounded screen pixels. Preserve each
     # polygon's exterior/holes and normalize only representation ordering.
@@ -234,7 +258,7 @@ def geometry_key(geometry):
     def ring_key(r):
         pts=tuple((float(p[0]),float(p[1])) for p in r)
         if len(pts)<4 or len(pts)>20000 or pts[0]!=pts[-1] or not all(math.isfinite(v) for p in pts for v in p):raise ValueError()
-        pts=pts[:-1]
+        pts=_remove_collinear_vertices(pts[:-1])
         if len(set(pts))<3:raise ValueError()
         return min(_min_rotation(pts),_min_rotation(pts[::-1]))
     try:

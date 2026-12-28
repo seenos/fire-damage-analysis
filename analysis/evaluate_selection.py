@@ -129,4 +129,7 @@ def main():
     for n,x in [('2023',dev),('2024–25',test)]:
         print(n,x['info'],'selected development:',winner,'base',round(x['base_rate'],4))
         for k,v in x['overall'].items():print(k,*[round(v[m],6) for m in ('auc','average_precision','top5','top10','top20','top100')],x['bootstrap']['delta_vs_pairs_ci'][k],x['selection_change'][k]['net_hits'])
-if __name__=='__main__':main()
+if __name__=='__main__':
+    from project_paths import utf8_stdout
+    utf8_stdout()
+    main()

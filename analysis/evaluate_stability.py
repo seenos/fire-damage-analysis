@@ -166,4 +166,6 @@ def main():
 
 
 if __name__ == '__main__':
+    from project_paths import utf8_stdout
+    utf8_stdout()
     main()

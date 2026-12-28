@@ -15,6 +15,16 @@ class PeerSolarBenchmark(unittest.TestCase):
         self.assertEqual(report['solar']['status'],'not_run')
         self.assertIsNone(report['paired_comparison'])
         self.assertEqual(report['rule']['summary']['api_attempts'],0)
+        saved=json.loads((bench.ROOT/'results'/'solar-peer-cause-v2-current.json').read_text(encoding='utf8'))
+        self.assertEqual(report['key_sha256'],saved['key_sha256'])
+        # Times and environment vary; outcome and evidence must reproduce.
+        skip={'elapsed_ms','runtime_ms'}
+        self.assertEqual({k:v for k,v in report['rule']['summary'].items() if k not in skip},
+                         {k:v for k,v in saved['rule']['summary'].items() if k not in skip})
+        for actual,prior in zip(report['rule']['rows'],saved['rule']['rows']):
+            self.assertEqual({k:v for k,v in actual.items() if k not in skip},{k:v for k,v in prior.items() if k not in skip})
+        self.assertEqual([r['id'] for r in report['rule']['rows'] if not r['passed']],['P14','P15','P19'])
+        self.assertEqual(report['rule']['summary']['scope_violations'],0)
 
     def test_no_key_live_block_preserves_rule_only(self):
         with patch.object(agent,'configured',return_value=False),patch.object(agent,'solar') as call:

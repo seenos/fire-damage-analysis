@@ -175,4 +175,7 @@ def main():
     else:print(payload,end='')
     return 2 if not report['dataset_match'] or (args.live and report['solar']['status']!='completed') else 0
 
-if __name__=='__main__':raise SystemExit(main())
+if __name__=='__main__':
+    from project_paths import utf8_stdout
+    utf8_stdout()
+    raise SystemExit(main())
