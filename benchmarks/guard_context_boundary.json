@@ -272,7 +272,7 @@
   {
     "question": "희생자 순위",
     "target": "cas",
-    "expected": "profile"
+    "expected": "cas_subtype"
   },
   {
     "question": "중상 위험 순위",
@@ -322,7 +322,7 @@
   {
     "question": "사망 순위와 점검 항목",
     "target": "cas",
-    "expected": "profile+check"
+    "expected": "cas_subtype"
   },
   {
     "question": "순위와 안전 점검 항목",

@@ -37,7 +37,7 @@ class IntentSixth(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'),'Node.js optional')
     def test_actual_offline_dispatcher(self):
         rows=[answer(A,c['t'],c['q']) for c in CASES]
-        out=subprocess.check_output(['node',str(ROOT/'tests/test_agent_intent_sixth.js')],cwd=ROOT,text=True)
+        out=subprocess.check_output(['node',str(ROOT/'tests/test_agent_intent_sixth.js')],cwd=ROOT,text=True,encoding="utf-8")
         actual=json.loads(out)
         for expected,got in zip(rows,actual):
             if expected['mode']=='로컬 규칙':expected['mode']='오프라인 규칙'

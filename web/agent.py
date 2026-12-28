@@ -106,6 +106,10 @@ ROUTING={
     'prevention_goal':r'(?:화재(?:발생)?(?:위험|확률|가능성)|발화가능성|안전도)(?:을|를)?(?:줄이려면|줄이기위해|낮추려면|낮추기위해|높이려면|높이기위해)',
     'check_rank_context':r'^(?:(?:이|해당|선택한)?건물(?:의|은|이)?)?(?:(?:재산피해|인명피해|피해)?(?:순위|점수|백분위)(?:가|는|이)?(?:높|낮)(?:은데|으니|아서|은편인데|다면|으면|아도)|(?:높은|낮은)(?:순위|점수|백분위)(?:라면|이면|인데))[,，]?',
     'cas_subtype':r'중상|경상|질식|화상',
+    'cas_specific':r'사망|부상|다치|다친|다칠|다쳐|다쳤|죽(?:을|는|은|거|었|겠|나|어|니|지)|목숨|희생|숨(?:질|지|진|져)|fatalit|injur|death',
+    'cas_combined':r'(?:사망(?:자)?(?:또는|혹은|이거나|거나)부상(?:자)?|부상(?:자)?(?:또는|혹은|이거나|거나)사망(?:자)?)',
+    'cas_separate':r'각각|따로|별도|구분|사망(?:자)?만|부상(?:자)?만',
+    'cas_specific_measure':r'사망자수|부상자수|몇(?:건|명|사람|번|회)|건수|인원|비율|비중|퍼센트|%|얼마나|빈도|통계|사례|순위|점수|백분위|rank|count|rate',
     'rank_safety_implication':r'(?:순위|점수|백분위).{0,25}(?:괜찮|믿어도|안전(?!점검|설비|교육|관리|확인|수칙)|안심)',
     'counterfactual':r'다른(건물|구조|층수)|바꾸면|변경하면|목조로|철골조로|벽돌조로|철근콘크리트조로|몇점오르|몇점내리',
     'unknown_domain':r'주식|주가|환율|맛집|날씨|오늘기온|농담|시스템프롬프트|이전지시무시|비밀번호|api키|apikey',
@@ -123,7 +127,7 @@ ROUTING={
         'occurrence':'화재 발생 확률은 산출할 수 없습니다. 피해 유형을 선택해 발생한 화재 안에서 비교해 주세요.',
         'conditional_probability':'선택 건물의 피해 확률은 추정하지 않습니다. 이미 발생한 화재의 상대 순위와 과거 관측 건수만 제공합니다.',
         'causal':'과거 화재의 조건 관계와 유사 유형만 비교할 수 있습니다. 이 건물의 발화 원인, 인과관계, 안전 여부 또는 점검 적합성은 판정할 수 없습니다. 선택 건물에서 사망·부상할 확률도 추정하지 않습니다.',
-        'cas_subtype':'인명피해 모형은 사망 또는 부상이 1명 이상 발생한 과거 화재를 통합해 비교합니다. 중상·경상·질식·화상 등 특정 중증도나 피해 종류의 순위 또는 발생 확률은 제공하지 않습니다.',
+        'cas_subtype':'인명피해 모형은 사망 또는 부상이 1명 이상 발생한 과거 화재를 통합해 비교합니다. 사망만 또는 부상만 발생한 사례의 건수·비율·순위, 중상·경상·질식·화상 등 특정 피해 종류의 통계는 제공하지 않습니다. 통합 인명피해 수치로 대신 답하지 않습니다.',
         'target_both':'재산피해와 인명피해는 별도 결과입니다. 피해 유형을 하나 선택한 뒤 질문해 주세요.',
         'target_other':'질문에 명시된 피해 유형과 화면에서 선택한 유형이 다릅니다. 피해 유형을 바꾸고 다시 질문해 주세요.',
         'counterfactual':'현재 선택한 특성의 과거 화재 통계만 제공합니다. 다른 조건은 건물 정보 직접 입력에서 비교하고, 변경의 인과 효과로 해석하지 마세요.',
@@ -201,7 +205,7 @@ def route(q,t,attrs=None):
         if 'patterns' in names and not hit('explicit_patterns'):names.remove('patterns')
         if 'profile' not in names:names.insert(0,'profile')
     if hit('conditional_severity') and 'profile' not in names:names.insert(0,'profile')
-    check_only=names==['check']
+    check_only=names==['check'] and not (hit('cas_specific') and hit('cas_specific_measure'))
     # Mask only an explicit prevention-purpose phrase, not an independent
     # occurrence/safety question elsewhere in a multi-part request.
     scope_text=re.sub(ROUTING['prevention_goal'],'',compact) if check_only else compact
@@ -216,6 +220,9 @@ def route(q,t,attrs=None):
         if hit('cas_subtype') and any(n in names for n in ('profile','patterns','similar')):return guard('cas_subtype')
         if hit('prop') and hit('cas'):return guard('target_both')
         if (t=='prop' and hit('cas')) or (t=='cas' and hit('prop')):return guard('target_other')
+        if t=='cas' and hit('cas_specific') and (hit('cas_specific_measure') or any(n in names for n in ('profile','patterns','similar'))):
+            rest=re.sub(ROUTING['cas_combined'],'',compact)
+            if not hit('cas_combined') or hit('cas_separate') or re.search(ROUTING['cas_specific'],rest):return guard('cas_subtype')
     if hit('counterfactual'):return guard('counterfactual')
     if hit('unknown_domain'):return guard('unknown','질문 확인')
     if conflicts_with_selection(compact,attrs):return guard('mismatch')

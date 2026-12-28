@@ -93,7 +93,7 @@ def strata_compare(rows,cols,bins,a,b,mode,groups,cut):
 
 def main():
     rows,bins,thresholds=parse()
-    results=json.loads((RESULTS/'results.json').read_text())
+    results=json.loads((RESULTS/'results.json').read_text(encoding='utf8'))
     pairs=[r for r in results['targets']['prop'] if r['stable']]
     cut=thresholds['95'];assert cut==results['cut'] and len(rows)==results['test']
     output={'scope':'2024–25 retrospective stable pairs; not causal, no new discoveries','area_train_quartiles':bins.tolist(),'thresholds_thousand_krw':thresholds,
@@ -117,4 +117,7 @@ def main():
         print(a,b,'raw95',raw['95']['ab_minus_a_only'],raw['95']['ab_minus_b_only'],'extended',
               [(k,round(v['contrast'],4) if v['contrast'] is not None else None,v['overlap_counts'],v['cluster_ci']) for k,v in stages['extended'].items()],flush=True)
     (RESULTS/'robustness-evaluation.json').write_text(json.dumps(output,ensure_ascii=False,indent=2,allow_nan=False)+'\n',newline='\n',encoding='utf8')
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import sys
+    if hasattr(sys.stdout,'reconfigure'):sys.stdout.reconfigure(encoding='utf8')
+    main()

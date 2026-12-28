@@ -6,7 +6,7 @@ from web.agent import answer, ROUTING
 from server import live_put
 from tests.test_service import request
 
-CASES=json.loads((ROOT/'benchmarks/agent_scope_final.json').read_text(encoding='utf8'))
+CASES=[c for name in ('agent_scope_final.json','agent_subtype_review28.json') for c in json.loads((ROOT/'benchmarks'/name).read_text(encoding='utf8'))]
 A=['공동주택','철근콘크리트조',25]
 
 class FinalAgentScope(unittest.TestCase):
@@ -50,7 +50,7 @@ class FinalAgentScope(unittest.TestCase):
     @unittest.skipUnless(shutil.which('node'),'Node.js optional')
     def test_actual_offline_dispatcher(self):
         rows=[answer(c.get('attrs',A),c['t'],c['q']) for c in CASES]
-        actual=json.loads(subprocess.check_output(['node',str(ROOT/'tests/test_agent_scope_final.js')],cwd=ROOT,text=True))
+        actual=json.loads(subprocess.check_output(['node',str(ROOT/'tests/test_agent_scope_final.js')],cwd=ROOT,text=True,encoding="utf-8"))
         self.assertEqual(len(actual),len(rows))
         for c,expected,got in zip(CASES,rows,actual):
             with self.subTest(q=c['q']):

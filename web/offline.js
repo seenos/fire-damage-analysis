@@ -38,7 +38,7 @@ async function api(path,data){
     if(!tools.includes('profile'))tools.unshift('profile');
   }
   if(hit('conditional_severity')&&!tools.includes('profile'))tools.unshift('profile');
-  const checkOnly=tools.length===1&&tools[0]==='check';
+  const checkOnly=tools.length===1&&tools[0]==='check'&&!(hit('cas_specific')&&hit('cas_specific_measure'));
   let scopeText=checkOnly?compact.replace(new RegExp(R.prevention_goal,'g'),''):compact;
   if(hit('conditional_severity'))scopeText=scopeText.replace(new RegExp(R.conditional_severity,'g'),'');
   if(hit('conditional_probability'))return guard('conditional_probability');
@@ -48,6 +48,10 @@ async function api(path,data){
     if(hit('cas_subtype')&&tools.some(n=>['profile','patterns','similar'].includes(n)))return guard('cas_subtype');
     if(hit('prop')&&hit('cas'))return guard('target_both');
     if((data.target==='prop'&&hit('cas'))||(data.target==='cas'&&hit('prop')))return guard('target_other');
+    if(data.target==='cas'&&hit('cas_specific')&&(hit('cas_specific_measure')||tools.some(n=>['profile','patterns','similar'].includes(n)))){
+      const rest=compact.replace(new RegExp(R.cas_combined,'g'),'');
+      if(!hit('cas_combined')||hit('cas_separate')||new RegExp(R.cas_specific).test(rest))return guard('cas_subtype');
+    }
   }
   if(hit('counterfactual'))return guard('counterfactual');
   if(hit('unknown_domain'))return guard('unknown','질문 확인');

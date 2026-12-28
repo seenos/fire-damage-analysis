@@ -19,7 +19,7 @@
 - **설치·API 키 없이:** [demo.html](demo.html) 파일 화면에서 **Download raw file** 버튼으로 저장한 뒤, 내려받은 HTML 파일을 브라우저에서 열고 건물을 선택합니다. GitHub의 소스 화면에서는 지도가 실행되지 않습니다. `patterns.html`에서는 조합별 비교 통계를, `verification.html`에서는 질문별 검증 결과와 한계를 확인할 수 있습니다.
 - **로컬 서비스:** 저장소를 내려받아 루트에서 `python server.py --open`을 실행합니다(Python 3.11 또는 3.12). 기본 지도는 원천 데이터와 API 키 없이 동작하며 종료는 Ctrl+C입니다.
 
-실제 장소·건물 도형 검색(VWorld), 건축HUB 및 Solar 연동은 선택 사항입니다. `.env.example`을 `.env`로 복사해 본인 키를 입력하세요. 실제 키는 GitHub에 올리지 않습니다. GIS와 건축HUB의 동일 건물 식별자가 확인되지 않으면 참고 정보만 제공하며 점수는 변경하지 않습니다. [API 설정 및 실행 자세히 보기](docs/reproduction.md#실제-외부-api-별도-검증).
+실제 장소·건물 도형 검색(VWorld), 건축HUB 및 Solar 연동은 선택 사항입니다. `.env.example`을 `.env`로 복사해 본인 키를 입력하세요. 실제 키는 GitHub에 올리지 않습니다. GIS와 건축HUB의 동일 건물 식별자가 확인되지 않으면 참고 정보만 제공하며 점수는 변경하지 않습니다. 동일 도형의 시작점·방향 차이는 중복으로 제거하고, 확인된 속성 충돌은 현재 지도에서 재조회해도 보류 상태를 유지합니다. [API 설정 및 실행 자세히 보기](docs/reproduction.md#실제-외부-api-별도-검증).
 
 ## 2. 기존 프로젝트에서 무엇을 개선했나?
 
@@ -71,7 +71,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe verify_all.py
 ```
 
-Linux/macOS: `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, `python verify_all.py`. Windows 및 Linux에서 실행을 검증했으며 macOS는 미검증입니다.
+Linux/macOS: `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, `python verify_all.py`. 이전 판본은 Windows 및 Linux에서 실행했습니다. 12월 28일 수정본은 Linux와 CP949 모의 환경에서 검증했으며 Windows 실기기 재실행과 macOS는 미검증입니다.
 
 **127개 자동 테스트 + 실제 로컬 HTTP 검사.** Node.js가 설치되어 있으면 `node test_ui.js`로 오프라인·지도 모의 DOM 검사도 실행할 수 있습니다. 원천 데이터 해시 확인 및 분석 재생성은 [재현 절차](docs/reproduction.md), 라이브 API 결과는 [검증 기록](docs/verification.md)을 참고하세요.
 

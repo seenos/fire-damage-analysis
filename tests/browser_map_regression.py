@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 async def run(root, before=False):
     env={**os.environ, **{k:'' for k in ('VWORLD_API_KEY','DATA_GO_KR_API_KEY','BLDG_HUB_API_KEY','UPSTAGE_API_KEY')}}
-    proc=subprocess.Popen([sys.executable,'server.py','--port','0'],cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+    proc=subprocess.Popen([sys.executable,'server.py','--port','0'],cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,encoding="utf-8")
     try:
         url=proc.stdout.readline().strip()
         assert url.startswith('http://127.0.0.1:'),url

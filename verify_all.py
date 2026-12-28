@@ -6,7 +6,9 @@ from http.server import ThreadingHTTPServer
 ROOT=Path(__file__).resolve().parent
 
 def main():
-    for argv in ([sys.executable,'-m','unittest','discover','-v','-s','tests','-t','.'],[sys.executable,'baseline/verify.py','-v']):subprocess.run(argv,cwd=ROOT,check=True)
+    # Child interpreters must inherit UTF-8 mode even on Korean Windows.
+    env=os.environ.copy();env["PYTHONUTF8"]="1"
+    for argv in ([sys.executable,'-m','unittest','discover','-v','-s','tests','-t','.'],[sys.executable,'baseline/verify.py','-v']):subprocess.run(argv,cwd=ROOT,check=True,env=env)
     import server
     # Force offline even on machines with keys. .env is not changed.
     with patch.dict(os.environ,{'UPSTAGE_API_KEY':'','VWORLD_API_KEY':'','DATA_GO_KR_API_KEY':'','BLDG_HUB_API_KEY':''}):

@@ -106,7 +106,9 @@ class Handler(BaseHTTPRequestHandler):
                 result=live_map.hub_for_feature(row)
                 with LIVE_LOCK:
                     if token not in LIVE_CACHE:raise ValueError()
-                    LIVE_CACHE[token][i].update(attrs=result['attrs'],data_note=result['note'],hub_candidate=result.get('candidate_attrs'))
+                    # Merge against current state under lock, not the pre-request snapshot.
+                    result=live_map.preserve_hub_conflicts(LIVE_CACHE[token][i],result)
+                    LIVE_CACHE[token][i].update(attrs=result['attrs'],data_note=result['note'],hub_candidate=result.get('candidate_attrs'),hub_conflicts=result.get('hub_conflicts',[]))
                     updated=dict(LIVE_CACHE[token][i])
                 return self.send(public_live(updated))
             if self.path!='/ask':return self.send({},code=404)

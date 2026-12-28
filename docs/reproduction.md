@@ -8,7 +8,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe verify_all.py
 ```
 
-127개 자동 테스트(분석·선택·민감도·알고리즘·서비스·Agent 등 120개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
+127개 자동 테스트(분석·선택·민감도·알고리즘·서비스·Agent 등 120개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 검증 실행기는 자식 Python에 UTF-8 모드를 지정하고 Node 결과는 UTF-8로 디코딩한다. 12월 28일 수정 후 한국어 Windows 실기기 재검증은 필요하며, Linux에서 CP949 입출력 모의 회귀를 수행했다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
 
 Linux/macOS에서는 다음처럼 가상환경을 활성화한 뒤 같은 명령을 사용할 수 있다. macOS 자체는 직접 검증하지 않았다.
 
@@ -122,7 +122,7 @@ Node.js가 이미 설치된 경우 `node test_ui.js`로 오프라인 및 실지�
 
 ## 교란 민감도 및 실제 데이터 알고리즘 비용 비교
 
-원천 자료를 준비한 후 `python -m analysis.evaluate_robustness`, `python -m web.build_view`, `python -m web.evaluate_agent`, `python -m web.offline`, `python -m unittest -v tests.test_robustness`, `python -m analysis.benchmark_deployment`, `python -m unittest -v tests.test_deployment_benchmark`를 실행한다. 계산 시간은 환경에 따라 달라지므로 동일 결과 여부와 7회 중앙값 등 측정 조건을 확인한다. [민감도](robustness.md) · [배포 비용](deployment-benchmark.md).
+원천 자료를 준비한 후 `python -X utf8 -m analysis.evaluate_robustness`, `python -m web.build_view`, `python -m web.evaluate_agent`, `python -m web.offline`, `python -m unittest -v tests.test_robustness`, `python -m analysis.benchmark_deployment`, `python -m unittest -v tests.test_deployment_benchmark`를 실행한다. 계산 시간은 환경에 따라 달라지므로 동일 결과 여부와 7회 중앙값 등 측정 조건을 확인한다. [민감도](robustness.md) · [배포 비용](deployment-benchmark.md).
 
 ## 전체 개선본 재현 순서
 
@@ -136,7 +136,7 @@ python -m analysis.train_supplement
 python -m analysis.cases
 python -m analysis.evaluate_selection
 python -m analysis.evaluate_gis_scope
-python -m analysis.evaluate_robustness
+python -X utf8 -m analysis.evaluate_robustness
 python -m web.build_view
 python -m web.evaluate_agent
 python -m analysis.evaluate_permutation

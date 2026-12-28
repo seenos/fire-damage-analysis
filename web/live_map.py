@@ -101,6 +101,7 @@ def search(query):
     return found
 
 def floors(x):
+    if isinstance(x,bool):return 0
     try:
         n=float(x)
         return int(n) if math.isfinite(n) and n.is_integer() and 1<=n<=199 else 0
@@ -213,6 +214,42 @@ def polygons(geometry,lon,lat):
             except (TypeError,ValueError,IndexError,OverflowError):continue
     return out
 
+def _min_rotation(seq):
+    # Linear-time lexicographically minimal cyclic rotation (Booth).
+    n=len(seq); doubled=seq+seq; i,j,k=0,1,0
+    while i<n and j<n and k<n:
+        a,b=doubled[i+k],doubled[j+k]
+        if a==b:k+=1;continue
+        if a>b:i=i+k+1;i+=i==j
+        else:j=j+k+1;j+=i==j
+        k=0
+    start=min(i,j)
+    return doubled[start:start+n]
+
+def geometry_key(geometry):
+    # Use original coordinates, not rounded screen pixels. Preserve each
+    # polygon's exterior/holes and normalize only representation ordering.
+    typ=geometry.get('type'); cs=geometry.get('coordinates',[])
+    polys=[cs] if typ=='Polygon' else cs if typ=='MultiPolygon' else []
+    def ring_key(r):
+        pts=tuple((float(p[0]),float(p[1])) for p in r)
+        if len(pts)<4 or len(pts)>20000 or pts[0]!=pts[-1] or not all(math.isfinite(v) for p in pts for v in p):raise ValueError()
+        pts=pts[:-1]
+        if len(set(pts))<3:raise ValueError()
+        return min(_min_rotation(pts),_min_rotation(pts[::-1]))
+    try:
+        parts=[]
+        for poly in polys:
+            if not poly:raise ValueError()
+            outer,*holes=map(ring_key,poly)
+            parts.append((outer,tuple(sorted(holes))))
+        if not parts:raise ValueError()
+        value=('canonical',tuple(sorted(parts)))
+    except (ValueError,TypeError,IndexError,OverflowError):
+        # Malformed geometries must not get merged merely by rounded pixels.
+        value=('raw',geometry)
+    return hashlib.sha256(json.dumps(value,ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:24]
+
 def layer(lon,lat,kind='gis'):
     if kind not in ('gis','spbd'):raise ValueError('지원하지 않는 지도 레이어')
     lon,lat=coord(lon,lat); dx=250/(111320*math.cos(math.radians(lat)));dy=250/110968
@@ -235,7 +272,7 @@ def layer(lon,lat,kind='gis'):
         rings=polygons(g,lon,lat)
         if not rings:continue
         # Geometry duplicates with conflicting attributes must not be silently scored.
-        stable=hashlib.sha256(json.dumps(rings,ensure_ascii=False).encode()).hexdigest()[:24]
+        stable=geometry_key(g)
         if kind=='spbd':
             # A road-name building management number is not a current PNU or
             # BuildingHUB PK; never derive either from its prefix.
@@ -291,6 +328,16 @@ def hub_records(parcel):
     # API may return more than requested; enforce exact parcel ourselves.
     return [r for r in raw if record_parcel(r)==parcel]
 
+def preserve_hub_conflicts(feature,result):
+    # Conflict is sticky for this loaded map. An inconclusive or contradictory
+    # retry cannot restore a score; reload the map to start fresh evidence.
+    blocked=sorted(set(feature.get('hub_conflicts',()))|set(result.get('hub_conflicts',())))
+    if not blocked:return result
+    result=dict(result,attrs=list(result['attrs']),hub_conflicts=blocked)
+    for i in blocked:result['attrs'][i]=0 if i==2 else ''
+    result['note']='GIS와 건축HUB 값의 충돌 기록 유지 · 해당 속성 산정 보류 (지도 재조회 필요)'
+    return result
+
 def reconcile(feature,records,reference_parcel='',source=''):
     # No proximity or largest-area fallback. A management PK is accepted only if
     # exact and unique in both layers; otherwise both sides must be unambiguous.
@@ -304,14 +351,14 @@ def reconcile(feature,records,reference_parcel='',source=''):
         # The visible subset may omit another building on the same parcel; do not
         # promote even one parcel candidate into building-level score evidence.
         if len(records)==1 and (feature.get('single_parcel_feature') or reference_parcel):
-            return dict(attrs=original,candidate_attrs=attrs(records[0],hub=True),note=(source+' · ' if source else '')+'동일 필지 표제부 후보 · 건물 ID 불일치/미확인, 점수에는 미반영')
+            return preserve_hub_conflicts(feature,dict(attrs=original,candidate_attrs=attrs(records[0],hub=True),note=(source+' · ' if source else '')+'동일 필지 표제부 후보 · 건물 ID 불일치/미확인, 점수에는 미반영'))
         matched=None
-    if matched is None:return dict(attrs=original,note=(source+' · ' if source else '')+f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용')
-    vals=attrs(matched,hub=True); old=original; result=[]; conflict=False
-    for a,b in zip(old,vals):
-        if a and b and a!=b:result.append('' if isinstance(a,str) else 0);conflict=True
+    if matched is None:return preserve_hub_conflicts(feature,dict(attrs=original,note=(source+' · ' if source else '')+f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용'))
+    vals=attrs(matched,hub=True); old=original; result=[]; conflicts=[]
+    for i,(a,b) in enumerate(zip(old,vals)):
+        if a and b and a!=b:result.append('' if isinstance(a,str) else 0);conflicts.append(i)
         else:result.append(a or b)
-    return dict(attrs=result,exact_id=True,note='GIS와 건축HUB 값이 달라 해당 속성 산정 보류' if conflict else '건축HUB 표제부 연결 · 확인된 값만 사용')
+    return preserve_hub_conflicts(feature,dict(attrs=result,exact_id=True,hub_conflicts=conflicts,note='건축HUB 표제부 연결 · 확인된 값만 사용'))
 
 def weather(lon,lat):
     lon,lat=coord(lon,lat)
@@ -325,7 +372,7 @@ def weather(lon,lat):
 
 def hub_for_feature(feature):
     parcel,source=candidate_parcel(feature)
-    if not parcel:return dict(attrs=feature.get('gis_attrs',feature['attrs']),note=source+' · 건축HUB 조회 보류',api_request_ok=False,record_count=0)
+    if not parcel:return preserve_hub_conflicts(feature,dict(attrs=feature.get('gis_attrs',feature['attrs']),note=source+' · 건축HUB 조회 보류',api_request_ok=False,record_count=0))
     records=hub_records(parcel)
     result=reconcile(feature,records,reference_parcel=parcel if not pnu(feature) else '',source=source)
     return dict(result,api_request_ok=True,record_count=len(records))
