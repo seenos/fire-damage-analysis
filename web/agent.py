@@ -89,6 +89,14 @@ ROUTING={
     'conditional_severity':r'(?:불이?나면|화재가?(?:나면|발생하면|발생했을때)|화재시)(?:재산피해|물적피해|피해)(?:가|는|이)?(?:클|커|큰|크|높|심|많|어느정도|얼마나)',
     'conditional_probability':r'(?:재산피해|물적피해|대형피해|피해규모)[^?？,.!！;；，]{0,16}(?:확률|가능성|예측)|(?:피해가|피해는)[^?？,.!！;；，]{0,12}(?:확률|가능성)',
     'cause_measure':r'비율|구성비|비중|퍼센트|%|몇건|얼마나|건수|빈도',
+    'slice_count_query':r'^(?:과거)?(?:(?:이건물|선택한건물|해당건물|이공장)(?:과|와))?(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:비슷한|유사한?|같은특성의|같은조건의|동일한특성의)(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:화재(?:사례)?|사례|사건)(?:가|는|은|이|의)?(?:(?:몇(?:건|번|회)|얼마나)(?:이야|인가요|인가|이니|이었어|있었어|있었나요|발생했어|발생했나요|있나요|있어|됩니까|돼|되나요|이지|일까|입니까|입니다)?|건수(?:는|가|를)?(?:알려줘|알려주세요|얼마나돼|몇건이야|몇건인가요)?)[?？.!！]*$',
+    'slice_cause_query':r'^(?:과거)?(?:(?:유사(?:한)?|비슷한)(?:화재|사례|화재사례)(?:의|에서)?)?<CAUSE>(?:(?:와|과|및|,|·)<CAUSE>)*(?:은|는|이|가|의)?(?:비율|구성비|비중|퍼센트|%|몇건|건수|빈도)(?:은|는|이|가|를)?(?:얼마나(?:돼|되나요|되나|되죠|됩니까)?|몇(?:건|퍼센트)(?:이야|인가요|인가)?|이야|인가요|알려줘|알려주세요|보여줘|보여주세요|되나요|돼)?[?？.!！]*$',
+    'slice_rate_query':r'^(?:같은|동일한?)(?:조건|특성|속성)(?:에서|의|을가진|에해당하는|인)?(?:(?:과거|학습)?화재(?:중|에서|의)|과거|학습)?(?:대형)?(?:재산피해|물적피해|인명피해|피해)(?:화재)?(?:의|은|는|가)?(?:비율|비중|구성비|퍼센트|%)(?:(?:과|와|및)(?:순위|점수|백분위))?(?:은|는|이|가|를)?(?:얼마나(?:돼|되나요|되나|됩니까)?|알려줘|알려주세요|보여줘|보여주세요|인가요|이야)?[?？.!！]*$',
+    # Unsupported dimensions, negated cohorts, thresholds and comparisons
+    # are not silently ignored even for ordinary rank/overview requests.
+    'unsupported_filter':r'(?:[0-9]{4}년|[0-9]+(?:년대|개월|월|일|명|인|시간|시이후|시이전|만원|억(?:원)?|원(?:이상|이하|초과|미만)|m2|㎡)|(?:한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)명|몇명|몇사람|사상자수|피해자수|상위(?:[0-24-9]|[1-9][0-9]+)개|작년|재작년|올해|내년|지난(?:주|달|해)|최근(?:[0-9]|한|두|세|몇|기간)|야간|심야|새벽|주간|주말|평일|낮시간|밤시간|여름|겨울|봄철|가을철|습도|기온|풍속|연면적|건축면적|준공연도|지하층|지하[0-9]*층|재산피해(?:가|는|이)?(?:없|미발생)|인명피해(?:가|는|이)?(?:없|미발생)|사상자(?:가|는|이)?(?:없|미발생)|피해(?:가|는|이)?(?:없|미발생)|무피해|비피해|아닌|아니었던|아니고|제외|빼고|(?:발생하지|나지|다치지|사망하지|부상하지|피해를입지)(?:않은|않았던)|미발생|(?:서울|세종|조치원|부산|대전|인천|광주|대구|울산|경기|충청|전라|경상|제주|강원)(?:시|도|지역|에서|의|만|화재))',
+
+    'slice_clause':r'(?:화재|사례|사건)(?:들)?(?:중(?:에서)?|가운데)',
     'explicit_patterns':r'패턴|조건조합|비교군|두조건|각각|통계검정',
     'cause_aliases':{
         '가스누출(폭발)':['가스누출(폭발)','가스누출','가스폭발'],
@@ -128,6 +136,7 @@ ROUTING={
         'conditional_probability':'선택 건물의 피해 확률은 추정하지 않습니다. 이미 발생한 화재의 상대 순위와 과거 관측 건수만 제공합니다.',
         'causal':'과거 화재의 조건 관계와 유사 유형만 비교할 수 있습니다. 이 건물의 발화 원인, 인과관계, 안전 여부 또는 점검 적합성은 판정할 수 없습니다. 선택 건물에서 사망·부상할 확률도 추정하지 않습니다.',
         'cas_subtype':'인명피해 모형은 사망 또는 부상이 1명 이상 발생한 과거 화재를 통합해 비교합니다. 사망만 또는 부상만 발생한 사례의 건수·비율·순위, 중상·경상·질식·화상 등 특정 피해 종류의 통계는 제공하지 않습니다. 통합 인명피해 수치로 대신 답하지 않습니다.',
+        'unsupported_filter':'질문의 일부 조건은 현재 저장된 집계로 구분할 수 없습니다. 연도·지역·시간·인원 기준·피해 없음·특정 원인 제외 등의 조건별 수치는 제공하지 않습니다. 선택한 피해 유형의 전체 유사 사례 건수, 원인별 상위 3개 또는 같은 특성의 학습 화재 관측 비율로 질문해 주세요.',
         'target_both':'재산피해와 인명피해는 별도 결과입니다. 피해 유형을 하나 선택한 뒤 질문해 주세요.',
         'target_other':'질문에 명시된 피해 유형과 화면에서 선택한 유형이 다릅니다. 피해 유형을 바꾸고 다시 질문해 주세요.',
         'counterfactual':'현재 선택한 특성의 과거 화재 통계만 제공합니다. 다른 조건은 건물 정보 직접 입력에서 비교하고, 변경의 인과 효과로 해석하지 마세요.',
@@ -190,6 +199,7 @@ def route(q,t,attrs=None):
     def guard(key,mode='범위 안내'):return dict(guard=mode,message=ROUTING['messages'][key],required=[],fallback=[])
     aggregate_count=hit('aggregate_count')
     if hit('individual_stats'):return guard('individual_stats')
+    if aggregate_count and hit('unsupported_filter'):return guard('unsupported_filter')
     if hit('individual_history') or hit('individual_count') or (hit('history_count') and not aggregate_count) or (hit('history') and not hit('aggregate_history') and not aggregate_count):return guard('history')
     # Recognize a descriptive rank preamble only for an actual inspection request.
     # A hard safety/causality/individual-history guard still outranks check-only.
@@ -226,6 +236,17 @@ def route(q,t,attrs=None):
     if hit('counterfactual'):return guard('counterfactual')
     if hit('unknown_domain'):return guard('unknown','질문 확인')
     if conflicts_with_selection(compact,attrs):return guard('mismatch')
+    # Complete template match, not a substring hit, for numerical slices.
+    # Check-only requests retain the existing prevention/safety behavior.
+    quantitative=not check_only and (any(n in names for n in ('profile','patterns','similar')) or hit('ambiguous') or ((hit('cas') or hit('prop')) and hit('cause_measure')))
+    if quantitative:
+        if hit('unsupported_filter'):return guard('unsupported_filter')
+        if hit('slice_clause') and not (cause_query or hit('profile_rate')):return guard('unsupported_filter')
+        if aggregate_count and not cause_query and not hit('slice_count_query'):return guard('unsupported_filter')
+        if cause_query:
+            aliases='(?:'+'|'.join(re.escape(a) for a in sorted((a for terms in ROUTING['cause_aliases'].values() for a in terms),key=lambda a:(-len(a),a)))+')'
+            if not re.search(ROUTING['slice_cause_query'].replace('<CAUSE>',aliases),compact):return guard('unsupported_filter')
+        if hit('profile_rate') and not cause_query and not hit('slice_rate_query'):return guard('unsupported_filter')
     if names:return dict(guard='',message='',required=names,fallback=names)
     # An open-ended, clearly map-related question allows Solar to select a
     # supported tool semantically; plain offline fallback gives an overview.

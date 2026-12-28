@@ -125,18 +125,22 @@ def extra_panels(agent):
     if not peer.get('dataset_match') or not peer.get('rule'):
         raise ValueError('Check the frozen dataset and rerun web.benchmark_solar_peer before building the dashboard.')
     rule=peer['rule']['summary']
+    current_peer=read('solar-peer-cause-v2-current.json')
+    if not current_peer.get('dataset_match') or not current_peer.get('rule'):raise ValueError('Current offline replay missing')
+    current=current_peer['rule']['summary']
     solar=peer['solar']
     summary=solar.get('summary')
     live=summary if (solar['status']=='completed' and summary and summary.get('model_success_count') and not summary.get('fallback_count')) else None
     unavailable='이 파일은 실제 API 평가 미실행' if solar['status']=='not_run' else '실제 API 평가 미완료 · 성능 비교 보류'
     sol_rows=[['규칙 기반',f"{rule['passed']}/{rule['n']}",rule['scope_violations'],rule['unsupported_response'],rule['api_attempts']],['실제 Solar',f"{live['passed']}/{live['n']}" if live else unavailable,live['scope_violations'] if live else '—',live['unsupported_response'] if live else '—',summary['api_attempts'] if summary else '—']]
-    status='이전 계약 실측 기록' if live else '이전 계약 실측 기록 참고'
+    sol_rows.append(['현재 v2 로컬 재실행',f"{current['passed']}/{current['n']}",current['scope_violations'],current['unsupported_response'],current['api_attempts']])
+    status='이전 계약 실측 기록 · 현재 로컬 대조' if live else '이전 기록 · 현재 로컬 대조'
     statement=f"이전 계약 규칙 기반 {rule['passed']}/{rule['n']} · "+(f"Solar {live['passed']}/{live['n']}" if live else unavailable)
     solar_panel=panel('solar','06','Solar Agent',status,'pending' if not live else 'ok','규칙 기반보다 실제 Solar가 더 근거에 맞는 답변을 제공하는가?',
         '동일한 고정 질문과 정답표에서 근거 일치, 오류·보류, 응답시간·실제 사용량을 비교.',
         statement,
-        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>현재 고정 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이며, 목표·안전 및 질문 의미·개별 이력·관측 비율 경계 181개와 12월 28일 추가 사망·부상 범위 14개를 별도 검사했다. 아래 20문항 비교는 발화 요인 집계 변경 이전 계약의 보존 기록이다. 변경된 계약은 별도 로컬 회귀만 실행했으며 Solar 실제 호출은 다시 수행하지 않았다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 2026-12-25 별도 실측에서는 호출 대상 11건 중 8건에서 Solar 응답을 채택하고 3건은 로컬 규칙으로 대체했다. 전체 서비스는 19/20으로 로컬과 같았다.</p>',
-        'results/solar-peer-benchmark.json · docs/solar-peer-benchmark.md')
+        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>현재 고정 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이며, 목표·안전 및 질문 의미·개별 이력·관측 비율 경계 181개와 12월 28일 추가 사망·부상 범위 14개를 별도 검사했다. 또한 조건 누락 방지 31문항을 추가하여 총 226개를 검사했다. 표의 이전 기록은 보존하고 현재 v2 정답표 20문항의 로컬 재실행 17/20을 별도 표시한다. P14·P15·P19는 도구·필수 문구·응답 종류는 일치했으나 이전 문장 해시와 달라 미통과로 기록했다. 범위 위반은 0건이며 최신 Solar 실제 호출은 수행하지 않았다. 2026-12-25 별도 실측에서는 호출 대상 11건 중 8건에서 Solar 응답을 채택하고 3건은 로컬 규칙으로 대체했다. 전체 서비스는 19/20으로 로컬과 같았다.</p>',
+        'results/solar-peer-benchmark.json · results/solar-peer-cause-v2-current.json · docs/solar-peer-benchmark.md')
     return [null_panel,year_panel,solar_panel]
 
 if __name__=='__main__':

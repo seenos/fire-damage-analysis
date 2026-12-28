@@ -31,6 +31,11 @@ class Integration(unittest.TestCase):
         for bad in (True,False,0,200,1.5,'true'):
             self.assertEqual(live_map.floors(bad),0)
         self.assertEqual(live_map.floors('2'),2)
+        for code in ('17','170','170000','17999','17001','17000extra','１７０００',170000):
+            with self.subTest(code=code):
+                self.assertEqual(live_map.attrs({'usability':code,'strct_cd':'31','grnd_flr':2}),['','철골조',2])
+        for code,expected in [('01000','단독주택'),('02000','공동주택'),('07000','판매시설'),('17000','공장시설'),('18000','창고시설'),('10004','교육시설'),('14200','일반업무')]:
+            self.assertEqual(live_map.attrs({'usability':code,'strct_cd':'31','grnd_flr':2})[0],expected)
         self.assertIn('값 있음(지원 분류와 대응 불가)',rows[0]['data_note'])
         self.assertIn('reason',agent.lookup(rows[0]['attrs'],'prop'))
 
@@ -66,6 +71,23 @@ class Integration(unittest.TestCase):
             normalized=live_map.layer(127,36.6)
         self.assertEqual(len(normalized),2)
         self.assertEqual(normalized[0]['attrs'],A)
+        # A redundant vertex on the same straight segment is not a new building.
+        densified=copy.deepcopy(g)
+        ring=densified['geometry']['coordinates'][0]
+        a,b=ring[0],ring[1]
+        ring.insert(1,[(a[0]+b[0])/2,a[1]])
+        densified['properties']['grnd_flr']=3
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([g,densified])):
+            result=live_map.layer(127,36.6)
+        self.assertEqual(len(result),1);self.assertEqual(result[0]['attrs'],['','',0])
+        # Exact diagonal collinearity normalized, but tiny genuine corner retained.
+        outer=[[127.0,36.0],[127.02,36.02],[127.02,36.0],[127.0,36.0]]
+        tri={'type':'Polygon','coordinates':[outer]}
+        same={'type':'Polygon','coordinates':[[outer[0],[127.01,36.01],*outer[1:]]]}
+        bent={'type':'Polygon','coordinates':[[outer[0],[127.01,36.010000001],*outer[1:]]]}
+        self.assertEqual(live_map.geometry_key(tri),live_map.geometry_key(same))
+        self.assertNotEqual(live_map.geometry_key(tri),live_map.geometry_key(bent))
+        self.assertEqual(live_map.geometry_key(tri),live_map.geometry_key({'type':'Polygon','coordinates':[list(reversed(same['coordinates'][0]))]}))
         different=copy.deepcopy(rotated);different['properties']['grnd_flr']=3
         with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([g,different])):
             self.assertEqual(live_map.layer(127,36.6)[0]['attrs'],['','',0])
