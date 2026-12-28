@@ -44,6 +44,19 @@ def build():
         table(['목표','후보','학습 통과','평가 재현','양 연도 방향 유지'],stable)+'<p>철골조×산업시설의 2024–2025년 대형 재산피해 비율은 27.19%, 철골조 단독 15.81%, 산업시설 단독 16.63%다. 관찰된 화재의 비율이며 인과가 아니다. 지역·연면적·연도 등을 층화한 비교에서 저층×공장시설의 공장시설 단독 대비 차이는 사라졌다.</p>',
         'results/results.json · docs/experiments.md · patterns.html'))
     # Use the fixed model-selection comparison on the same eligible sample.
+    # Supplemental evaluation: restrict NFDS records to prospective numeric GIS code labels.
+    gis=read('gis-scope-evaluation.json')
+    gn=gis['counts']['numeric_code_proxy']
+    gb=gis['counts']['broad']
+    g_rows=[]
+    for key,label in [('broad','기본 모형 입력 충족'),('numeric_code_proxy','숫자 GIS 코드 대응 범주')]:
+        prop=gis['targets']['prop'][key]
+        cas=gis['targets']['cas'][key]
+        g_rows.append([label,f"{prop['n']:,}",f"{prop['single']['auc']:.4f} → {prop['pairs']['auc']:.4f}",
+                       f"{cas['single']['auc']:.4f}",pct(prop['single']['precision_at_10pct'],2)+' → '+pct(prop['pairs']['precision_at_10pct'],2)])
+    gis_html=('<h3>GIS 숫자 코드 대응 범위 제한 평가</h3>'
+        + table(['평가 화재 범위','건수','재산피해 AUC (주효과→복합)','인명피해 AUC (주효과)','재산 상위 10%'],g_rows)
+        +f'<p>기본 모형 입력 {gb:,}건 중 숫자 코드 대응 범주의 {gn:,}건을 재평가했습니다. 음식점·샌드위치패널조 {gb-gn:,}건은 이 제한 범위에서 제외했으나 직접 입력·명칭 매핑은 별개입니다. 실제 GIS 건물 ID에 연결된 표본이 아니며 기존 모형과 표시 점수는 바꾸지 않았습니다. 상위 10%의 뚜렷한 선별 개선은 확인되지 않았습니다.</p>')
     m=selection['retrospective_2024_2025']['overall']
     modelrows=[[name,f"{metric['auc']:.4f}",pct(metric['top10'],2)] for name,metric in m.items() if name in ('single','pairs','cart','profile30')]
     yearly=read('supplement.json')['years']
@@ -56,17 +69,27 @@ def build():
     supplement=('<h3>확장 모형의 연도별 검증</h3>'
         +table(['평가 연도','화재 건수','재산피해 AUC (95% 구간)','인명피해 AUC (95% 구간)'],tests)
         +'<p>확장 조건에 해당하는 전국 화재를 연도별로 평가했습니다. 피해 유무별로 2,000회 재표집한 구간입니다. 위 모형과 표본이 달라 AUC를 직접 비교할 수 없습니다.</p>')
+    reference=read('rank-reference-sensitivity.json')['main']
+    reference_rows=[]
+    for target,label in [('prop','재산피해'),('cas','인명피해')]:
+        for key,name in [('all_four_encoded','네 속성 분류 가능'),('four_encoded_supported_30','산정 가능한 30건 이상 조합')]:
+            d=reference['target'][target]['differences'][key]
+            reference_rows.append([label,name,f"{reference['reference_n'][key]:,}",f"{d['max_abs_unrounded_points']:.1f}",d['changed_color_bin_count']])
+    reference_html=('<h3>백분위 비교 기준 민감도</h3>'
+        +'<p>표시 백분위는 미분류 33,070건을 포함한 전체 학습 화재 99,473건의 모형 점수 분포 기준입니다. 기준을 바꾸면 백분위와 색상 구간도 달라집니다.</p>'
+        +table(['목표','대체 기준','학습 화재 건수','최대 차이(백분위점, 반올림 전)','색상 구간 변경(57개 중)'],reference_rows)
+        +'<p>모형 자체와 현재 점수 정의를 바꾸지 않은 민감도 확인입니다. 실제 건물 전체의 순위나 발생 확률이 아니며, 색상은 통계적 위험 등급이 아닙니다.</p>')
     parts.append(panel('ranking','02','실제 선별 지표','우위 미입증','warn','복합 조건을 쓰면 상위 점검 대상 선택이 더 나아지는가?',
-        '같은 지도 산정 가능 평가 집단에서 단일 조건 모형의 AUC와 Precision@10%를 함께 비교.',
+        '기본 모형 입력을 충족하는 같은 평가 화재 집단에서 단일 조건 모형의 AUC와 Precision@10%를 비교.',
         f"복합 모형 AUC {m['pairs']['auc']:.4f} · 상위 10% {pct(m['pairs']['top10'],2)}",
-        table(['모형','AUC','Precision@10%'],modelrows)+'<p>상위 10% 선별에서 더 좋은 방법이라는 확실한 근거는 없다. 순위 비교와 피해 사례 선별을 구분하며, 비화재 건물에 대한 성능은 알 수 없다.</p>'+supplement,
-        'results/selection-evaluation.json · results/supplement.json · docs/model-selection.md'))
+        table(['모형','AUC','Precision@10%'],modelrows)+'<p>위 표의 범위는 기본 모형 입력을 충족한 과거 화재 32,372건이며 실제 GIS 건물과 연결된 표본이 아닙니다. 상위 10% 선별에서 더 좋은 방법이라는 확실한 근거는 없다. 순위 비교와 피해 사례 선별을 구분하며, 비화재 건물에 대한 성능은 알 수 없다.</p>'+gis_html+supplement+reference_html,
+        'results/selection-evaluation.json · results/gis-scope-evaluation.json · results/supplement.json · results/rank-reference-sensitivity.json · docs/service.md'))
     mine=benchmark['mining_actual_2020_23']
     parts.append(panel('cost','03','알고리즘의 실제 비용','trade-off 확인','ok','PCY와 LSH가 동일한 결과를 유지하며 실제 계산량을 줄이는가?',
         '동일 입력·출력 기준으로 비교량, 실행시간, 자료구조 비용을 비교.',
         f"PCY 후보 {mine['apriori_candidate_pairs']} → {mine['pcy_candidate_pairs']} · 직접 집계가 더 빠름",
         table(['집계 방법','중앙값(ms)'],[[k, f"{v['median_ms']:.2f}"] for k,v in mine['methods'].items()])+
-        '<p>LSH 최종 검색은 114개 질의에서 정확 전수 검색 예시와 일치했지만 정확 프로필 조회가 더 빠르다. 후보 감소를 서버 전체 속도 향상으로 해석하지 않는다.</p>',
+        '<p>발화 요인을 최고 유사도 층에서 빈도순 집계한다. 실제 배포 질의는 모두 정확 프로필이 있었고, 학습 기간 제한 색인에서는 후보만 112/114 일치, 전수 보완 후 114/114 일치했다. 최종 일치는 보완 설계의 결과이며 정확 프로필 조회가 더 빠르다.</p>',
         'results/deployment-benchmark.json · docs/deployment-benchmark.md'))
     parts.extend(extra_panels(agent))
     nav=[('patterns','복합 조건','재현성'),('ranking','모델','상위 선별'),('cost','알고리즘','속도와 정확성'),('null','무작위 대조','우연성'),('years','시간 안정성','연도 비교'),('solar','Solar Agent','실제 성능')]
@@ -83,7 +106,7 @@ def extra_panels(agent):
     null_panel=panel('null','04','무작위 대조군','조건부 차이 관찰','ok','피해와 건물 특성 관계가 우연이라면 같은 규칙이 얼마나 남을까?',
         f"{null['repetitions']:,}회 연도×지역 안 피해 표지 섞기. 후보 쌍과 검정 기준 유지, 실제와 전체 통과 수 비교.",
         f"실제 재현 {combined['replicated']['observed']}쌍 · 같은 수 이상 무작위 {combined['replicated']['replicates_at_least_observed']}/{null['repetitions']:,}회",
-        table(['단계','실제','대조군 평균','대조군 최대','MC 꼬리확률'],null_rows)+'<p>피해 라벨을 섞은 조건부 무관계 실험이다. 학습 단계에서는 무작위 실험 '+str(combined['selected']['replicates_any'])+'/'+f"{null['repetitions']:,}"+'회에 하나 이상 규칙이 나온 점도 함께 고려해야 한다. Monte Carlo 꼬리확률은 보정 추정치이며 0이 아니다. 교란·원인·개별 건물 화재 확률을 검증한 것은 아니다. 사후 검증이며 새로운 외부 검증 자료가 아니다.</p>',
+        table(['단계','실제','대조군 평균','대조군 최대','MC 꼬리확률'],null_rows)+'<p>피해 라벨을 섞은 조건부 무관계 실험이다. 학습 단계에서는 무작위 실험 '+str(combined['selected']['replicates_any'])+'/'+f"{null['repetitions']:,}"+'회에 하나 이상 규칙이 나온 점도 함께 고려해야 한다. Monte Carlo 꼬리확률은 보정 추정치이며 0이 아니다. 단일 특성 효과까지 제거하므로 조합 고유 효과·상호작용의 검정이 아니다. 교란·원인·개별 건물 화재 확률을 검증한 것은 아니다. 사후 검증이며 새로운 외부 검증 자료가 아니다.</p>',
         'results/permutation-evaluation.json · docs/permutation.md')
     yrs=read('stability-evaluation.json')
     year_rows=[]
@@ -107,12 +130,12 @@ def extra_panels(agent):
     live=summary if (solar['status']=='completed' and summary and summary.get('model_success_count') and not summary.get('fallback_count')) else None
     unavailable='이 파일은 실제 API 평가 미실행' if solar['status']=='not_run' else '실제 API 평가 미완료 · 성능 비교 보류'
     sol_rows=[['규칙 기반',f"{rule['passed']}/{rule['n']}",rule['scope_violations'],rule['unsupported_response'],rule['api_attempts']],['실제 Solar',f"{live['passed']}/{live['n']}" if live else unavailable,live['scope_violations'] if live else '—',live['unsupported_response'] if live else '—',summary['api_attempts'] if summary else '—']]
-    status='실제 비교 수행' if live else '별도 실측 기록 참고'
-    statement=f"새 기준 규칙 기반 {rule['passed']}/{rule['n']} · "+(f"Solar {live['passed']}/{live['n']}" if live else unavailable)
+    status='이전 계약 실측 기록' if live else '이전 계약 실측 기록 참고'
+    statement=f"이전 계약 규칙 기반 {rule['passed']}/{rule['n']} · "+(f"Solar {live['passed']}/{live['n']}" if live else unavailable)
     solar_panel=panel('solar','06','Solar Agent',status,'pending' if not live else 'ok','규칙 기반보다 실제 Solar가 더 근거에 맞는 답변을 제공하는가?',
         '동일한 고정 질문과 정답표에서 근거 일치, 오류·보류, 응답시간·실제 사용량을 비교.',
         statement,
-        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>기존 고정 30문항 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이다. 별도 20문항은 오류 분석 후 규칙 개선에 사용한 회귀 검사다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 2026-12-25 별도 실측에서는 호출 대상 11건 중 8건에서 Solar 응답을 채택하고 3건은 로컬 규칙으로 대체했다. 전체 서비스는 19/20으로 로컬과 같았다.</p>',
+        table(['방식','정답표 통과','범위 오류','검토 필요','API 시도'],sol_rows)+f'<p>현재 고정 로컬·모의 회귀는 {agent["passed"]}/{agent["n"]}이며, 목표·안전 및 질문 의미·개별 이력·관측 비율 경계 181개와 12월 28일 추가 사망·부상 범위 14개를 별도 검사했다. 아래 20문항 비교는 발화 요인 집계 변경 이전 계약의 보존 기록이다. 변경된 계약은 별도 로컬 회귀만 실행했으며 Solar 실제 호출은 다시 수행하지 않았다. 개별 신고 이력 안내는 기존 정답표에 없는 문구여서 미통과로 집계한다. 2026-12-25 별도 실측에서는 호출 대상 11건 중 8건에서 Solar 응답을 채택하고 3건은 로컬 규칙으로 대체했다. 전체 서비스는 19/20으로 로컬과 같았다.</p>',
         'results/solar-peer-benchmark.json · docs/solar-peer-benchmark.md')
     return [null_panel,year_panel,solar_panel]
 

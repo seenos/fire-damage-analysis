@@ -1,0 +1,154 @@
+{
+  "definition": "Training-supported four-feature NFDS fire profiles (>=30 train records); subset with numeric GIS parser-compatible use and wall categories only. Category proxy, no GIS identity join. Explicit text mappings still exist.",
+  "train_n": 99473,
+  "test_n": 48865,
+  "cutoff_thousand_krw": 35492.0,
+  "numeric_use_categories": [
+    "공동주택",
+    "공장시설",
+    "교육시설",
+    "노유자시설",
+    "단독주택",
+    "숙박시설",
+    "일반업무",
+    "창고시설",
+    "판매시설"
+  ],
+  "numeric_wall_categories": [
+    "목조",
+    "벽돌조",
+    "블록조",
+    "철골조",
+    "철골철근콘크리트조",
+    "철근콘크리트조"
+  ],
+  "explicit_name_use_categories": [
+    "공동주택",
+    "공장시설",
+    "교육시설",
+    "노유자시설",
+    "단독주택",
+    "숙박시설",
+    "음식점",
+    "일반업무",
+    "창고시설",
+    "판매시설"
+  ],
+  "explicit_name_wall_categories": [
+    "목조",
+    "벽돌조",
+    "블록조",
+    "샌드위치패널조",
+    "철골조",
+    "철골철근콘크리트조",
+    "철근콘크리트조"
+  ],
+  "counts": {
+    "broad": 32372,
+    "numeric_code_proxy": 26730,
+    "excluded": 5642,
+    "unsupported_numeric_use": 4656,
+    "unsupported_numeric_wall": 1066,
+    "both": 80,
+    "excluded_by_use": {
+      "음식점": 4656
+    },
+    "excluded_by_wall": {
+      "샌드위치패널조": 1066
+    }
+  },
+  "targets": {
+    "prop": {
+      "broad": {
+        "delta_auc_pairs_minus_single_95ci": [
+          0.004753734889216377,
+          0.0009445882446759359,
+          0.008562881533756818
+        ],
+        "delta_precision_at_10pct_pairs_minus_single_bootstrap_95ci": [
+          -0.003673092927913441,
+          0.0005282232577613016
+        ],
+        "n": 32372,
+        "positive": 2331,
+        "base_rate": 0.07200667243296677,
+        "single": {
+          "auc": 0.7537177240582587,
+          "precision_at_10pct": 0.2529984534185696
+        },
+        "pairs": {
+          "auc": 0.758471458947475,
+          "precision_at_10pct": 0.2512281676065193
+        }
+      },
+      "numeric_code_proxy": {
+        "delta_auc_pairs_minus_single_95ci": [
+          0.005238519937931119,
+          0.0005730062199462722,
+          0.009904033655915965
+        ],
+        "delta_precision_at_10pct_pairs_minus_single_bootstrap_95ci": [
+          -0.0017093061562769422,
+          0.0024851845831419194
+        ],
+        "n": 26730,
+        "positive": 2016,
+        "base_rate": 0.07542087542087542,
+        "single": {
+          "auc": 0.7478109693946366,
+          "precision_at_10pct": 0.25681885071261906
+        },
+        "pairs": {
+          "auc": 0.7530494893325678,
+          "precision_at_10pct": 0.25688988651951594
+        }
+      }
+    },
+    "cas": {
+      "broad": {
+        "delta_auc_pairs_minus_single_95ci": [
+          -0.0021351625648589057,
+          -0.005799326540501717,
+          0.001529001410783906
+        ],
+        "delta_precision_at_10pct_pairs_minus_single_bootstrap_95ci": [
+          -0.007489889272385554,
+          0.0008491009586966156
+        ],
+        "n": 32372,
+        "positive": 2014,
+        "base_rate": 0.06221425923637711,
+        "single": {
+          "auc": 0.5969346892720715,
+          "precision_at_10pct": 0.09434282113907705
+        },
+        "pairs": {
+          "auc": 0.5947995267072126,
+          "precision_at_10pct": 0.09147233534341512
+        }
+      },
+      "numeric_code_proxy": {
+        "delta_auc_pairs_minus_single_95ci": [
+          -0.0022774253221240492,
+          -0.006790244834043379,
+          0.00223539418979528
+        ],
+        "delta_precision_at_10pct_pairs_minus_single_bootstrap_95ci": [
+          -0.002900530186248078,
+          0.0008890185945163365
+        ],
+        "n": 26730,
+        "positive": 1787,
+        "base_rate": 0.06685372240927796,
+        "single": {
+          "auc": 0.5809982069695291,
+          "precision_at_10pct": 0.0961464958873446
+        },
+        "pairs": {
+          "auc": 0.578720781647405,
+          "precision_at_10pct": 0.09505328424247343
+        }
+      }
+    }
+  }
+}

@@ -38,7 +38,7 @@ class DeploymentBenchmarkTest(unittest.TestCase):
                 self.assertEqual(row["final_exact_top3"],57)
                 self.assertLessEqual(row["candidate_only_exact_top3"],57)
                 self.assertLessEqual(row["mean_eligible_initial_candidates"],row["mean_initial_candidates"])
-        self.assertEqual(sum(row["exact_fallbacks"] for row in actual["target_stats"].values()),8)
+        self.assertEqual(sum(row["exact_fallbacks"] for row in actual["target_stats"].values()),0)
 
 
 if __name__ == "__main__":

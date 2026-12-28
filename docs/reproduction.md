@@ -8,7 +8,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe verify_all.py
 ```
 
-97개 자동 테스트(분석·선택·민감도·알고리즘·서비스·Agent 등 90개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
+127개 자동 테스트(분석·선택·민감도·알고리즘·서비스·Agent 등 120개와 기존 기준선 7개) 및 실제 로컬 HTTP 요청을 검증한다. 검증 실행기는 자식 Python에 UTF-8 모드를 지정하고 Node 결과는 UTF-8로 디코딩한다. 12월 28일 수정 후 한국어 Windows 실기기 재검증은 필요하며, Linux에서 CP949 입출력 모의 회귀를 수행했다. 보유 키가 있어도 오프라인 점검 중 실제 외부 API는 호출하지 않는다. 저장된 결과를 확인하므로 원천 데이터 없이도 실행된다. 아래 명령의 python은 위 가상환경의 Python을 사용한다.
 
 Linux/macOS에서는 다음처럼 가상환경을 활성화한 뒤 같은 명령을 사용할 수 있다. macOS 자체는 직접 검증하지 않았다.
 
@@ -105,7 +105,7 @@ local-view.html을 열면 로컬 지도를 확인할 수 있다. 격자를 직�
 python verify_live.py --query "조치원역" --solar
 ```
 
-실제 네트워크를 사용하는 별도 검사다. 공공 장소 검색 결과, 건물 도형 수·산정 수, 건축HUB 필지 조회와 고유 ID 여부, 기상 자료, Solar 피해별 근거 응답을 JSON으로 출력한다. 미확인 연결(건축HUB 정확한 건물 ID 연결 포함)이나 실패 시 종료 코드 1. API 정상 응답과 정확한 건물 매칭을 별도 표시한다. 키나 원본 건축물대장 응답은 출력하지 않는다. `--solar`는 최대 네 번의 실제 API 호출을 허용한다. 이 명령의 실행 결과를 오프라인 자동 검사와 구분한다.
+실제 네트워크를 사용하는 별도 검사다. 공공 장소 검색 결과, 건물 도형 수·산정 수, 건축HUB 필지 조회와 고유 ID 여부, 기상 자료, Solar 피해별 근거 응답을 JSON으로 출력한다. 기본 검사는 정상적인 건축HUB 응답에서 동일 필지 표제부를 한 건 이상 확인하면 API 조회 성공으로 판정한다(`status=parcel_reference`). 이는 정확한 건물 ID의 1:1 연결이나 점수 갱신을 입증하지 않으며 `exact_id=false`를 그대로 표시한다. 응답은 정상이지만 해당 필지의 표제부가 없으면 `status=no_matching_records`, 필지 확인 불가 또는 실제 API 오류도 별도로 표시하고 종료 코드 1을 반환한다. 정확한 건물 ID 연결까지 요구하려면 `--require-exact-hub`를 명시한다. 조회 실패 및 필수 키 미설정은 종료 코드 1이다. 지도 산정 수는 기존·확장 모형을 구분하여 출력한다. 키나 원본 건축물대장 응답은 출력하지 않는다. `--solar`는 최대 네 번의 실제 API 호출을 허용한다. 이 명령의 실행 결과를 오프라인 자동 검사와 구분한다.
 
 ### 실제 UI 확인 순서
 
@@ -122,7 +122,7 @@ Node.js가 이미 설치된 경우 `node test_ui.js`로 오프라인 및 실지�
 
 ## 교란 민감도 및 실제 데이터 알고리즘 비용 비교
 
-원천 자료를 준비한 후 `python -m analysis.evaluate_robustness`, `python -m web.build_view`, `python -m web.evaluate_agent`, `python -m web.offline`, `python -m unittest -v tests.test_robustness`, `python -m analysis.benchmark_deployment`, `python -m unittest -v tests.test_deployment_benchmark`를 실행한다. 계산 시간은 환경에 따라 달라지므로 동일 결과 여부와 7회 중앙값 등 측정 조건을 확인한다. [민감도](robustness.md) · [배포 비용](deployment-benchmark.md).
+원천 자료를 준비한 후 `python -X utf8 -m analysis.evaluate_robustness`, `python -m web.build_view`, `python -m web.evaluate_agent`, `python -m web.offline`, `python -m unittest -v tests.test_robustness`, `python -m analysis.benchmark_deployment`, `python -m unittest -v tests.test_deployment_benchmark`를 실행한다. 계산 시간은 환경에 따라 달라지므로 동일 결과 여부와 7회 중앙값 등 측정 조건을 확인한다. [민감도](robustness.md) · [배포 비용](deployment-benchmark.md).
 
 ## 전체 개선본 재현 순서
 
@@ -135,12 +135,13 @@ python -m analysis.train
 python -m analysis.train_supplement
 python -m analysis.cases
 python -m analysis.evaluate_selection
-python -m analysis.evaluate_robustness
+python -m analysis.evaluate_gis_scope
+python -X utf8 -m analysis.evaluate_robustness
 python -m web.build_view
 python -m web.evaluate_agent
 python -m analysis.evaluate_permutation
 python -m analysis.evaluate_stability
-python -m web.benchmark_solar_peer --output results/solar-peer-benchmark.json
+python -m web.benchmark_solar_peer
 python -m analysis.cost
 python -m analysis.benchmark_deployment
 python -m web.build_verification
@@ -157,11 +158,14 @@ node test_ui.js # 선택: Node.js 설치 시
 ```bash
 python -m analysis.evaluate_permutation
 python -m analysis.evaluate_stability
-python -m web.benchmark_solar_peer --output results/solar-peer-benchmark.json
+python -m web.benchmark_solar_peer
 python -m web.build_verification
 python -m web.offline
 ```
 
-위 통계 실험은 원천 자료가 필요하다. Agent 기본 테스트는 저장된 자료만 사용하며 키나 외부 호출이 필요 없다. **실제 Solar 비교는 별도 승인 및 키가 필요하며 최초 기준선 실행에서 미실행**이다. [실제 비교 명령과 비용 제한](solar-peer-benchmark.md)을 참조한다. 기본 재현 명령은 실제 API를 부르지 않는다.
+위 통계 실험은 원천 자료가 필요하다. Agent 기본 테스트는 저장된 자료만 사용하며 키나 외부 호출이 필요 없다. 이전 실측 계약의 결과 solar-peer-benchmark.json과 정답표는 보존하며 변경된 사례 근거의 로컬 회귀도 보존한다. 위 명령은 기존 보고서를 덮지 않고 현재 정답표 대조 결과를 출력한다. **실제 Solar 비교는 별도 승인 및 키가 필요하며 최초 기준선 실행에서 미실행**이다. [실제 비교 명령과 비용 제한](solar-peer-benchmark.md)을 참조한다. 기본 재현 명령은 실제 API를 부르지 않는다.
 
 확장 모형은 python -m analysis.train_supplement로 results/supplement.json을 재생성한다. python -m unittest tests.test_supplement는 저장된 조치원역 코드 조합을 다시 계산한다. 모형을 재생성한 뒤 python -m web.offline을 실행하고 서버를 다시 시작한다.
+
+
+GIS 범주 제한 평가는 원천 자료와 의존성 준비 후 `python -m analysis.evaluate_gis_scope`로 재현하며 기존 모형 파일을 덮어쓰지 않는다. 선택 사항인 실제 브라우저 모의 응답 검사는 Python Playwright 및 Chromium을 별도로 설치한 환경에서 `python tests/browser_map_regression.py`로 수행한다. 외부 키와 실제 API는 사용하지 않는다.

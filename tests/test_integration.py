@@ -22,6 +22,18 @@ def vw_payload(features,status='OK'):
     return {'response':{'status':status,'page':{'total':1},'result':{'featureCollection':{'features':features}}}}
 
 class Integration(unittest.TestCase):
+    def test_nonempty_unsupported_not_missing(self):
+        f=geom()
+        f['properties'].update(usability='14000',strct_cd='32')
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
+            rows=live_map.layer(127.0,36.6)
+        self.assertEqual(rows[0]['attrs'],['','',2])
+        for bad in (True,False,0,200,1.5,'true'):
+            self.assertEqual(live_map.floors(bad),0)
+        self.assertEqual(live_map.floors('2'),2)
+        self.assertIn('값 있음(지원 분류와 대응 불가)',rows[0]['data_note'])
+        self.assertIn('reason',agent.lookup(rows[0]['attrs'],'prop'))
+
     def test_env_precedence_and_no_execution(self):
         with tempfile.TemporaryDirectory() as d,patch.dict(os.environ,{'UPSTAGE_API_KEY':'existing'},clear=True):
             p=Path(d)/'.env';p.write_text('UPSTAGE_API_KEY=override\nVWORLD_API_KEY="dummy"\nUNRELATED=bad\nDATA_GO_KR_API_KEY=\n',encoding='utf8')
@@ -45,6 +57,24 @@ class Integration(unittest.TestCase):
         self.assertEqual(len(rows),2);self.assertEqual(rows[0]['attrs'],A);self.assertEqual(rows[1]['attrs'],['','',0]);self.assertFalse(rows[0]['single_parcel_feature']);self.assertFalse(rows[0]['unique_pk'])
         for row in rows:
             self.assertEqual(live_map.reconcile(row,[R])['attrs'],row['attrs'])
+        import copy
+        rotated=copy.deepcopy(g);ring=rotated['geometry']['coordinates'][0][:-1]
+        ring=ring[2:]+ring[:2];rotated['geometry']['coordinates']=[ring+[ring[0]]]
+        reversed_g=copy.deepcopy(g);reversed_g['geometry']['coordinates'][0].reverse()
+        close=geom(127.000000001,pk='other')
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([g,rotated,reversed_g,close])):
+            normalized=live_map.layer(127,36.6)
+        self.assertEqual(len(normalized),2)
+        self.assertEqual(normalized[0]['attrs'],A)
+        different=copy.deepcopy(rotated);different['properties']['grnd_flr']=3
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([g,different])):
+            self.assertEqual(live_map.layer(127,36.6)[0]['attrs'],['','',0])
+        # Same projected screen footprint is not sufficient; preserve holes
+        # and multipolygon grouping when canonicalizing.
+        g_with_hole=copy.deepcopy(g['geometry']);g_with_hole['coordinates'].append([[127.000005,36.600005],[127.000015,36.600005],[127.000015,36.600015],[127.000005,36.600015],[127.000005,36.600005]])
+        self.assertNotEqual(live_map.geometry_key(g_with_hole),live_map.geometry_key(g['geometry']))
+        mp={'type':'MultiPolygon','coordinates':[g['geometry']['coordinates'],g2['geometry']['coordinates']]}
+        self.assertEqual(live_map.geometry_key(mp),live_map.geometry_key(dict(mp,coordinates=list(reversed(mp['coordinates'])))))
     def test_exact_hub_and_conflict(self):
         base={'attrs':['','',0],'pnu':PNU,'hub_pk':'pk1','unique_pk':True,'single_parcel_feature':True}
         self.assertEqual(live_map.reconcile(base,[R])['attrs'],A)
@@ -58,6 +88,23 @@ class Integration(unittest.TestCase):
         self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],['','',0]);self.assertFalse(rows[0]['hub_pk'])
         base={'attrs':['공동주택','철골조',2],'pnu':PNU,'gis_attrs':['공동주택','철골조',2],'hub_pk':'pk1','unique_pk':True}
         first=live_map.reconcile(base,[R]);self.assertEqual(first['attrs'],['','철골조',2]);self.assertEqual(live_map.reconcile(dict(base,attrs=first['attrs']),[R])['attrs'],first['attrs'])
+        # The HTTP cache must remember a conflict across inconclusive retries.
+        f=geom();f['properties']['grnd_flr']=3
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy','DATA_GO_KR_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([f])):
+            code,body=request('/live/map',{'lon':127,'lat':36.6})
+            self.assertEqual(code,200);token=json.loads(body)['token']
+            for records in ([R],[],[dict(R,grndFlrCnt=None)],[dict(R,grndFlrCnt=3)],[R,R]):
+                with patch('web.live_map.hub_records',return_value=records):
+                    code,body=request('/live/hub',{'token':token,'id':0})
+                    self.assertEqual(code,200);row=json.loads(body)
+                    self.assertEqual(row['attrs'],['공장시설','철골조',0])
+                    self.assertIn('reason',row['values']['prop'])
+                    self.assertIn('충돌',row['data_note'])
+            current=server.live_row(token,0)
+            self.assertEqual(current['hub_conflicts'],[2])
+            # Simulate a stale, non-conflicting response arriving after conflict.
+            stale={'attrs':A,'note':'old response'}
+            self.assertEqual(live_map.preserve_hub_conflicts(current,stale)['attrs'],['공장시설','철골조',0])
     def test_hub_api_parcel_filter(self):
         with patch.dict(os.environ,{'DATA_GO_KR_API_KEY':'dummy%2Bkey'},clear=True),patch('web.live_map.fetch_json',return_value={'response':{'header':{'resultCode':'00'},'body':{'totalCount':2,'items':{'item':[R,dict(R,bun='9999')]}}}}) as mock:
             self.assertEqual(live_map.hub_records(PNU),[R]);self.assertEqual(mock.call_args.args[1]['serviceKey'],'dummy+key')

@@ -77,7 +77,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send((ROOT/file).read_bytes(),kind)
         if path=='/info':
             return self.send(dict(local=(ROOT/'local-map.json').is_file(),solar=configured('UPSTAGE_API_KEY'),
-                                  evaluation=read('evaluation.json'),live=configured('VWORLD_API_KEY'),hub=configured('DATA_GO_KR_API_KEY') or configured('BLDG_HUB_API_KEY')))
+                                  evaluation=read('evaluation.json'),gisScope=read('gis-scope-evaluation.json'),live=configured('VWORLD_API_KEY'),hub=configured('DATA_GO_KR_API_KEY') or configured('BLDG_HUB_API_KEY')))
         if path in ['/map/demo','/map/local']:
             try:features=dataset(path.split('/')[-1])
             except ValueError:return self.send({},code=404)
@@ -106,7 +106,9 @@ class Handler(BaseHTTPRequestHandler):
                 result=live_map.hub_for_feature(row)
                 with LIVE_LOCK:
                     if token not in LIVE_CACHE:raise ValueError()
-                    LIVE_CACHE[token][i].update(attrs=result['attrs'],data_note=result['note'],hub_candidate=result.get('candidate_attrs'))
+                    # Merge against current state under lock, not the pre-request snapshot.
+                    result=live_map.preserve_hub_conflicts(LIVE_CACHE[token][i],result)
+                    LIVE_CACHE[token][i].update(attrs=result['attrs'],data_note=result['note'],hub_candidate=result.get('candidate_attrs'),hub_conflicts=result.get('hub_conflicts',[]))
                     updated=dict(LIVE_CACHE[token][i])
                 return self.send(public_live(updated))
             if self.path!='/ask':return self.send({},code=404)

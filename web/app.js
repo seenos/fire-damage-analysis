@@ -12,6 +12,7 @@ const pendingHub=new Set();
 let activePanel='map',customVersion=0;
 function showPanel(panel){
   customVersion++;activePanel=panel;
+  $('search-card').hidden=panel!=='map';
   $('building-panel').hidden=panel!=='analysis';$('edit').hidden=panel!=='custom';$('validation').hidden=panel!=='validation';
   for(const id of ['map','analysis','custom','validation'])$('nav-'+id).setAttribute('aria-pressed',String(panel===id));
   if(panel!=='analysis'){version++;$('answer').replaceChildren()}
@@ -49,8 +50,8 @@ map.onpointerup=e=>{
 };
 $('previous').onclick=()=>{if(rows.length)select((chosen-1+rows.length)%rows.length)};
 $('next').onclick=()=>{if(rows.length)select((chosen+1)%rows.length)};
-function color(v){return v==null?'#b9c1c4':['#a5d9d1','#499e99','#1a6270','#eea04c','#bd472e'][Math.min(4,Math.floor(v/20))]}
-function draw(){
+function color(v){return v==null?'#b9c1c4':['#a5d9d1','#72b8ac','#579e9c','#b56924','#8f3327'][Math.min(4,Math.floor(v/20))]}
+function draw(refreshSelection=true){
   map.replaceChildren();
   rows.forEach((f,i)=>{
     const path=document.createElementNS(map.namespaceURI,'path');
@@ -63,6 +64,8 @@ function draw(){
       path.setAttribute('aria-label',(i+1)+'동 '+f.attrs[0]+' · 확장 모형 · 탐색용 '+f.values[target].rank.toFixed(1)+'백분위');
     }else path.setAttribute('fill',color(f.values[target].rank));
     path.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(i)}};
+    const selected=activePanel==='analysis'&&!custom&&chosen===i;
+    path.classList.toggle('active',selected);path.setAttribute('aria-pressed',String(selected));
     map.append(path);
   });
   const n=rows.filter(x=>x.values[target].rank!=null).length;
@@ -71,12 +74,12 @@ function draw(){
   $('map-location').textContent=source==='demo'?'가상 건물 배치도':source==='live'?liveTitle:'로컬 건물 도형';
   $('map-source-label').textContent=source==='demo'?'가상 배치도 · 실제 위치 아님':source==='live'?'건물 도형: VWorld · 조회 영역만 표시':'건물 도형: AL_D010 · 연구용';
   $('map-count').textContent=fmt(rows.length)+'동 · 산정 '+fmt(n)+'동';
-  $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 가로·세로 약 500m · '+liveTitle+' · 정보 미확인 시 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
+  $('coverage').textContent=(source==='demo'?'건물 위치·속성은 가상이며 통계는 소방청 자료입니다.':source==='live'?'VWorld 실제 건물 도형 · 가로·세로 약 500m · '+liveTitle+' · 미확인·지원 분류 밖은 보류':'AL_D010 건물 도형 · 500m 구역 · 분류 매핑은 연구용입니다.')+' '+rows.length+'동 중 '+n+'동 산정 · '+(rows.length-n)+'동 보류';
   if(extra){
     $('coverage').textContent+=' · 보라색 '+extra+'동은 별도 확장 모형으로 산정한 탐색용 결과입니다.';
     $('map-count').textContent=fmt(rows.length)+'동 · 기존 '+fmt(n-extra)+'동 · 확장 '+fmt(extra)+'동';
   }
-  metrics();render();
+  metrics();if(refreshSelection)render();
 }
 function keepSelectedVisible(){
   if(custom||!rows[chosen]||typeof map.getBoundingClientRect!=='function')return;
@@ -103,22 +106,22 @@ function render(){
   $('previous').disabled=$('next').disabled=!rows.length;
   $('map-hint').textContent=custom?'건물 선택으로 지도 분석에 돌아갑니다.':'건물을 선택하면 분석 결과를 볼 수 있습니다.';
   $('target-badge').textContent=target==='cas'?'인명피해 · 탐색용':'재산피해 상대 순위';
-  $('scope-note').textContent=(target==='cas'?'인명피해 순위는 탐색용입니다. ':'')+'화재가 발생한 사례 안에서의 상대 순위입니다. 이 건물에서 불이 날 확률은 알 수 없습니다.';
+  $('scope-note').textContent=(target==='cas'?'인명피해 순위는 탐색용입니다. ':'')+'미분류 행을 포함한 전체 학습 화재 99,473건의 모형 점수 대비 상대 순위입니다. 화재 발생 확률은 아닙니다.';
   const item=custom||rows[chosen];
   $('hub').hidden=!(source==='live'&&!custom&&item?.hub_available);$('hub').disabled=pendingHub.has(liveToken+':'+chosen);
   $('data-note').textContent=$('hub').disabled?'표제부 자료 확인 중…':(!custom&&source==='live'&&item?.data_note)||'';
-  if(!custom&&source==='live'&&item?.hub_candidate){const [u,w,h]=item.hub_candidate;$('data-note').textContent+=' · 후보: '+(u||'용도 미확인')+' / '+(w||'구조 미확인')+' / '+(h?h+'층':'층수 미확인');}
+  if(!custom&&source==='live'&&item?.hub_candidate){const [u,w,h]=item.hub_candidate;$('data-note').textContent+=' · 후보: '+(u||'용도 미확인·미지원')+' / '+(w||'구조 미확인·미지원')+' / '+(h?h+'층':'층수 미확인');}
   if(!item){$('tag').textContent='';$('title').textContent='표시할 건물이 없습니다';for(const id of ['attr','rank','desc','rules','cases'])$(id).replaceChildren();return;}
   const [u,w,h]=item.attrs,x=item.values[target];
   $('tag').textContent=custom?'직접 입력 · 가정한 조건':(source==='demo'?'가상 건물':source==='live'?'실제 VWorld 건물':'로컬 지도')+' / '+String(chosen+1).padStart(2,'0');
-  $('title').textContent=u||'용도 미확인';$('attr').textContent=(w||'구조 미확인')+' · '+(h?'지상 '+h+'층':'층수 미확인');
+  $('title').textContent=u||'용도 미확인·미지원';$('attr').textContent=(w||'구조 미확인·미지원')+' · '+(h?'지상 '+h+'층':'층수 미확인');
   $('rank').textContent=x.reason?'산정 보류':(target==='prop'?'재산':'인명')+'피해 '+x.rank.toFixed(1)+'백분위';
   $('desc').textContent=x.reason?holdReason(item.attrs)+' · 산정 보류':('같은 조건의 학습 화재 '+fmt(x.n)+'건 중 '+(target==='prop'?'대형 재산피해 ':'인명피해 ')+fmt(x.hits)+'건 · 2020–2023');
   const rules=$('rules');rules.replaceChildren();
   if(x.supplement){
     $('target-badge').textContent='확장 모형 · 탐색용';
     $('rank').textContent='확장 · '+$('rank').textContent;
-    $('scope-note').textContent='별도 모형의 학습 화재 내 순위입니다. 기존 모형과 직접 비교할 수 없으며 화재 발생 확률이 아닙니다.';
+    $('scope-note').textContent='별도 모형의 전체 학습 화재 99,473건(미분류 포함) 내 순위입니다. 기존 모형과 직접 비교할 수 없으며 화재 발생 확률이 아닙니다.';
     put(rules,'strong','같은 조건의 전국 화재 기록');
     put(rules,'p',x.validation,'note');
     put(rules,'p','이 건물의 실제 이력이 아닙니다. 확장 분류는 기존 조합 검정 대상에 포함되지 않았습니다.');
@@ -135,12 +138,12 @@ function render(){
       put(row,'i','').style.width=(100*h/n/max)+'%';put(row,'span',pct(h/n));
       row.title=fmt(h)+' / '+fmt(n)+'건';
     });
-    put(card,'p','2024–2025 · 두 조건 '+fmt(r.groups[0][1])+' / '+fmt(r.groups[0][0])+'건 · '+r.id,'note');
+    put(card,'p','2024–2025 · 지도 지원 분류 내 비교 · 두 조건 '+fmt(r.groups[0][1])+' / '+fmt(r.groups[0][0])+'건 · '+r.id,'note');
     if(r.sensitivity)put(card,'p',r.sensitivity,'note')
   }
   const cases=$('cases');cases.replaceChildren();
-  put(cases,'div','2020–2025년 같은 피해 유형의 익명 사례 유형 예시 · 개별 건물 사례가 아닙니다.','note');
-  for(const r of x.similar||[])put(cases,'p','Jaccard '+r.similarity.toFixed(3)+' · '+r.cause+' · 대형 재산피해 '+(r.large?'있음':'없음')+' · 인명피해 '+(r.casualty?'있음':'없음')+' / '+r.common.map(i=>i.split(':')[1]).join(' · ')+(r.count?' · 유형 표본 '+fmt(r.count)+'건':''));
+  put(cases,'div','2020–2025년 최고 유사도 화재의 발화 요인별 빈도 상위 3개 · 선택 피해 유형 내 구성비 · 개별 건물 이력이 아닙니다.','note');
+  for(const r of x.similar||[])put(cases,'p','최고 Jaccard '+r.similarity.toFixed(3)+' · '+r.pattern_count+'개 동률 프로필 · '+r.cause+' '+fmt(r.count)+' / '+fmt(r.denominator)+'건 ('+(100*r.share).toFixed(1)+'%) · 2020–2025년 '+(r.target==='prop'?'대형 재산피해':'인명피해')+' 화재 집계'+(r.denominator<30?' · 표본 주의: 전체 사례가 30건 미만으로 대표성이 검증되지 않았습니다.':''));
   if(!x.reason&&!x.similar?.length)put(cases,'p','해당 피해 유형의 유사 사례가 없습니다.');
   if(x.reason)put(cases,'p','사례 조회를 보류합니다.');
 }
@@ -149,7 +152,7 @@ function holdReason([use,wall,height]){
   if(!use)missing.push('용도');
   if(!wall)missing.push('구조');
   if(!Number.isInteger(height)||height<1||height>=200)missing.push('층수');
-  return missing.length?missing.join('·')+' 미확인':'지원하는 학습 조합 없음';
+  return missing.length?missing.join('·')+' 미확인·미지원':'지원하는 학습 조합 없음';
 }
 function showCoverage(){
   const counts=new Map(),box=$('coverage-detail');
@@ -177,7 +180,13 @@ function metrics(){
     const el=put($('metrics'),'div',label+(k===(target==='prop'?'pairs':'single')?' · 채택':''));
     put(el,'strong','AUC '+e[k].auc.toFixed(4));put(el,'span','상위 10% 중 피해 '+pct(e[k]['10']));
   }
-  $('explain').textContent='평가 화재 '+fmt(d.total)+'건 중 '+fmt(d.available)+'건('+pct(d.available/d.total)+')을 산정했습니다. 네 속성이 모두 분류되고 같은 조건의 학습 사례가 30건 이상일 때만 표시합니다. 상위 10% 선별 성능의 개선은 확인되지 않았습니다.';
+  $('explain').textContent='위 수치는 평가 화재 '+fmt(d.total)+'건 중 기본 모형 입력을 충족한 '+fmt(d.available)+'건('+pct(d.available/d.total)+')의 결과입니다. 실제 GIS 건물과 연결된 표본은 아닙니다. 상위 10% 선별의 뚜렷한 개선은 확인되지 않았습니다.';
+  const g=state.gisScope?.targets?.[target]?.numeric_code_proxy;
+  if(g){
+    const k=target==='prop'?'pairs':'single',b=put($('metrics'),'div','GIS 숫자 코드 대응 범주 · '+fmt(g.n)+'건');
+    put(b,'strong','AUC '+g[k].auc.toFixed(4));put(b,'span','상위 10% 중 피해 '+pct(g[k].precision_at_10pct));
+    $('explain').textContent+=' 마지막 수치는 숫자 코드 대응 범주로 제한한 대리 표본입니다. 명칭 입력은 별개이며 실제 건물 ID 일치를 검증하지 않았습니다.';
+  }
 }
 async function api(path,data){
   const r=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
@@ -254,7 +263,12 @@ $('hub').onclick=async()=>{
   if(pendingHub.has(key))return;
   pendingHub.add(key);$('hub').disabled=true;$('data-note').textContent='표제부 자료 확인 중…';
   try{const updated=await api('/live/hub',{token,id:i});if(token!==liveToken)return;
-    liveRows[i]=updated;if(source==='live'&&!custom){rows=liveRows;draw()}
-  }catch(err){if(token===liveToken&&source==='live'&&chosen===i&&!custom)$('data-note').textContent=err.message+' · 기존 GIS 값 유지'}
-  finally{pendingHub.delete(key);if(token===liveToken&&source==='live'&&chosen===i)$('hub').disabled=false}
+    pendingHub.delete(key);
+    liveRows[i]=updated;if(source==='live'){rows=liveRows;draw(!custom&&chosen===i)}
+  }catch(err){
+    pendingHub.delete(key);
+    if(token===liveToken&&source==='live'&&chosen===i&&!custom){
+      $('hub').disabled=false;$('data-note').textContent=err.message+' · 기존 GIS 값 유지';
+    }
+  }finally{pendingHub.delete(key);if(token===liveToken&&source==='live'&&chosen===i&&!custom)$('hub').disabled=false}
 };

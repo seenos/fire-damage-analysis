@@ -15,6 +15,25 @@ function setup(script,fetch){
 const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
 (async()=>{
  const a=setup(embedded,()=>{throw Error('offline network call')});await wait();await wait();
+ assert.equal(a.$('metrics').children.length,4);
+ assert(a.$('metrics').children[3].textContent.includes('26,730건'));
+ assert.equal(a.$('metrics').children[3].children[0].textContent,'AUC 0.7530');
+ assert(a.$('explain').textContent.includes('실제 건물 ID 일치를 검증하지 않았습니다'));
+ // The legend uses the exact same five discrete score bands as the paths.
+ const css=fs.readFileSync(path.join(root,'web','style.css'),'utf8');
+ const palette=['#a5d9d1','#72b8ac','#579e9c','#b56924','#8f3327'];
+ const lum=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((s,x,i)=>s+x*[.2126,.7152,.0722][i],0);
+ for(let i=0;i<palette.length;i++){
+   assert.equal(vm.runInContext('color('+i*20+')',a.context),palette[i]);
+   assert.equal(vm.runInContext('color('+(i*20+19.99)+')',a.context),palette[i]);
+   assert(css.includes(palette[i]+' '+i*20+'% '+(i+1)*20+'%'));
+   if(i)assert(lum(palette[i])<lum(palette[i-1]),'rank band luminance must decrease');
+ }
+ assert.equal(vm.runInContext('color(100)',a.context),palette[4]);
+ assert.equal(vm.runInContext('color(null)',a.context),'#b9c1c4');
+ const formHover=css.match(/form button:hover:not\(:disabled\)\{background:(#[0-9a-f]{6});color:#fff;/i);
+ assert(formHover,'primary form hover needs explicit contrasting foreground/background');
+ assert(1.05/(lum(formHover[1])+.05)>=4.5,'white hover label contrast');
  assert.equal(a.$('map').children.length,48);assert(a.$('building-panel').hidden);assert(!a.$('sample-tools').hidden);assert.equal(a.$('demo-streets').visibility,'visible');assert(a.$('map-count').textContent.startsWith('48동 · 산정 '));a.$('next').click();assert(!a.$('building-panel').hidden);assert.equal(a.$('selection-position').textContent,'2 / 48');a.$('previous').click();assert.equal(a.$('selection-position').textContent,'1 / 48');assert.equal(a.$('rank').textContent,'재산피해 94.0백분위');a.$('analysis-close').click();assert(a.$('building-panel').hidden);a.$('sample-q').value='공장시설';a.$('sample-search').onsubmit(event);assert(a.$('sample-results').children.length>0);a.$('sample-results').children[0].click();assert(!a.$('building-panel').hidden);a.$('cas').click();assert.equal(a.$('rank').textContent,'인명피해 51.8백분위');
  a.$('q').value='순위 근거';await a.$('chat').onsubmit(event);assert(a.$('answer').children.some(x=>x.textContent.includes('51.8백분위')));
  for(const [question,expected] of [['신고 이력과 점수','개별 건물'],['안전 인증을 받을 수 있나요','안전 여부'],['타버릴 확률','산출할 수 없습니다']]){
@@ -29,6 +48,39 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
   assert.equal(JSON.stringify([...out.tools].sort()),JSON.stringify([...row.expected].sort()),row.question);
   assert.equal(out.mode,row.expected_mode==='로컬 규칙'?'오프라인 규칙':row.expected_mode,row.question);
  }
+ // The same new wording oracle must pass via the bundled offline dispatcher.
+ const guardRows=['guard_rephrasing.json','guard_context_boundary.json'].flatMap(name=>JSON.parse(fs.readFileSync(path.join(root,'benchmarks',name),'utf8')));
+ for(const row of guardRows){
+  const out=await vm.runInContext('api("/ask",'+JSON.stringify({source:'custom',attrs:['공장시설','철골조',2],target:row.target,question:row.question})+')',a.context);
+  if(row.expected in snapshot.routing.messages){
+    assert.equal(out.mode,'범위 안내',row.question);
+    assert.equal(out.tools.length,0,row.question);
+    assert.equal(out.lines[0],snapshot.routing.messages[row.expected],row.question);
+    assert(!out.lines.join('').includes('94.0백분위')&&!out.lines.join('').includes('51.8백분위'),row.question);
+  }else{
+    assert.equal(out.tools.join('+'),row.expected,row.question);
+    if(row.expected==='check')assert(!out.lines.join('').includes('백분위')&&out.lines.join('').includes('안전 판정이나 법정 점검을 대신하지 않습니다'),row.question);
+    if(row.expected.includes('profile'))assert(out.lines.join('').includes(row.target==='prop'?'94.0백분위':'51.8백분위'),row.question);
+  }
+ }
+ // Exercise actual UI render and offline chat for the 29/30 denominator boundary.
+ async function checkCauseWarning(ui,attrs,denom,expected){
+   ui.$('prop').click();
+   ui.$('use').value=attrs[0];ui.$('wall').value=attrs[1];ui.$('height').value=String(attrs[2]);
+   await ui.$('custom').onsubmit(event);
+   const lines=ui.$('cases').children.slice(1).map(x=>x.textContent);
+   assert(lines.length>0);
+   for(const line of lines){assert(line.includes('/ '+denom+'건'));assert.equal(line.includes('표본 주의'),expected);assert.equal(line.includes('대표성이 검증되지'),expected);}
+ }
+ await checkCauseWarning(a,['창고시설','철근콘크리트조',4],29,true);
+ a.$('q').value='주로 어떤 원인으로 불이 났어요?';await a.$('chat').onsubmit(event);
+ assert(a.$('answer').children.some(x=>x.textContent.includes('표본 주의')&&x.textContent.includes('48.3%')));
+ await checkCauseWarning(a,['공장시설','벽돌조',2],30,false);
+ a.$('q').value='어떤 원인으로 주로 불이 났어?';await a.$('chat').onsubmit(event);
+ assert(a.$('answer').children.some(x=>x.textContent.includes('43.3%')));
+ assert(!a.$('answer').children.some(x=>x.textContent.includes('표본 주의')));
+ a.$('q').value='주로 어떤 원인으로 불이 났어요? 이 건물 신고 날짜는?';await a.$('chat').onsubmit(event);
+ assert(a.$('answer').children.some(x=>x.textContent.includes('개별 건물')));
  const added=await vm.runInContext('api("/custom",{attrs:["숙박시설","철근콘크리트조",4]})',a.context);
  assert(added.prop.supplement&&added.prop.n>=30);
  const extraAnswer=await vm.runInContext('api("/ask",{attrs:["공동주택","철골철근콘크리트조",8],target:"prop",question:"철골철근콘크리트조 점수"})',a.context);
@@ -46,8 +98,9 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  }
  const values=attrs=>snapshot.catalog[[attrs[0],attrs[1],attrs[2]<=2?1:attrs[2]<=5?3:6].join('|')]||{prop:{reason:'산정 보류'},cas:{reason:'산정 보류'}};
  const called=[];const get=(path,opts)=>{called.push([path,opts?.method]);let body=opts?.body?JSON.parse(opts.body):{};let out;
-  if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation};
+  if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation,gisScope:snapshot.gisScope};
   else if(path==='/map/demo')out=snapshot.demo.map(x=>({...x,values:values(x.attrs)}));
+  else if(path==='/custom')out=values(body.attrs);
   else if(path==='/live/search')out={items:[{title:'공개 장소',lon:127,lat:36.6}]};
   else if(path==='/live/map')out={token:'fixture',rows:[{...snapshot.demo[0],attrs:['','',0],values:values(['','',0]),hub_available:true,data_note:'GIS 결측'}]};
   else if(path==='/live/weather')out={observed_at:'2026-12-25T11:00',temperature_c:-3.2,humidity:25,wind_ms:10.4};
@@ -71,11 +124,13 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  assert(delayed.$('attr').textContent.includes('4층'));
  const b=setup(fs.readFileSync(path.join(root,'web','app.js'),'utf8'),get);await wait();await wait();assert(!b.$('live-tools').hidden);assert(b.$('sample-tools').hidden);assert(b.$('building-panel').hidden);
  b.$('live-q').value='공개 장소';await b.$('live-search').onsubmit(event);assert.equal(b.$('live-results').children.length,1);await b.$('live-results').children[0].onclick();assert.equal(b.$('rank').textContent,'산정 보류');assert.equal(b.$('demo-streets').visibility,'hidden');assert.equal(b.$('selection-position').textContent,'1 / 1');assert.equal(b.$('live-results').children.length,0);assert(b.$('weather').textContent.includes('10.4m/s'));assert(b.$('weather').textContent.includes('피해 순위에 반영하지 않음'));
- assert(b.$('coverage-detail').children[1].textContent.includes('용도·구조·층수 미확인 · 1동'));
+ assert(b.$('coverage-detail').children[1].textContent.includes('용도·구조·층수 미확인·미지원 · 1동'));
  assert(b.$('coverage').textContent.includes('가로·세로 약 500m'));
  await Promise.all([b.$('hub').onclick(),b.$('hub').onclick()]);
  assert.equal(called.filter(x=>x[0]==='/live/hub').length,1);
- assert.equal(b.$('hub').disabled,false);assert.equal(b.$('coverage-detail').children[0].textContent,'1동 중 0동 보류');
- assert.equal(b.$('rank').textContent,'재산피해 94.0백분위');b.$('cas').click();b.$('q').value='순위';await b.$('chat').onsubmit(event);assert(b.$('answer').children.some(x=>x.textContent.includes('51.8')));assert(called.filter(x=>x[0].startsWith('/live/')).every(x=>x[1]==='POST'));
+ assert.equal(b.$('hub').disabled,false);assert.equal(b.$('data-note').textContent,'정확한 ID 연결');assert.equal(b.$('coverage-detail').children[0].textContent,'1동 중 0동 보류');
+ assert.equal(b.$('rank').textContent,'재산피해 94.0백분위');b.$('cas').click();assert.equal(b.$('metrics').children[3].children[0].textContent,'AUC 0.5810');b.$('q').value='순위';await b.$('chat').onsubmit(event);assert(b.$('answer').children.some(x=>x.textContent.includes('51.8')));assert(called.filter(x=>x[0].startsWith('/live/')).every(x=>x[1]==='POST'));
+ await checkCauseWarning(b,['창고시설','철근콘크리트조',4],29,true);
+ await checkCauseWarning(b,['공장시설','벽돌조',2],30,false);
  console.log('PASS: offline and live-map DOM contract, weather display, selected-mode evidence, no offline fetch.');
 })().catch(e=>{console.error(e);process.exitCode=1});

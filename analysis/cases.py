@@ -80,11 +80,9 @@ def load_examples(cut, path=DATA):
 class CaseIndex:
     """Fixed-seed MinHash and 10×4 LSH, with exact Jaccard reranking.
 
-    If fewer than k distinct eligible examples have Jaccard 1.0, exact
-    retrieval over eligible patterns completes the answer. This conservative
-    fallback is deliberate: exact-profile ties are complete in any LSH bucket,
-    but approximate candidates need not include the true nearest neighbors.
-    The small four-field index does not imply a speed advantage.
+    Exact matches include all eligible records in the one identical pattern.
+    Otherwise exhaustive fallback covers every tied maximal-similarity pattern.
+    Causes aggregate across outcome subgroups; denominator includes all causes.
     """
 
     def __init__(self, corpus, cut):
@@ -128,21 +126,29 @@ class CaseIndex:
         if target not in TARGETS or type(k) is not int or k < 1:
             raise ValueError("Invalid target or k")
         q = set(query)
-        ranked = []
+        counts = Counter()
+        best = 0.
+        patterns_at_best = 0
         for p in sorted(patterns):
-            common = sorted(q.intersection(p))
+            common = q.intersection(p)
             if not common:
                 continue
             sim = len(common)/len(q.union(p))
-            for ex in self.by_pattern[p]:
-                if ex.eligible(target):
-                    ranked.append((sim, ex, common))
-        # Exact Jaccard, then stable anonymous categorical tie break. Exports
-        # represent distinct category combinations, not identifiable events.
-        ranked.sort(key=lambda t: (-t[0], t[1]))
-        return [dict(similarity=round(sim, 6), large=ex.large, casualty=ex.casualty,
-                     cause=ex.cause, common=common, items=list(ex.items),
-                     count=self.corpus[ex]) for sim, ex, common in ranked[:k]]
+            eligible = [ex for ex in self.by_pattern[p] if ex.eligible(target)]
+            if not eligible or sim < best:
+                continue
+            if sim > best:
+                counts.clear()
+                patterns_at_best = 0
+                best = sim
+            patterns_at_best += 1
+            for ex in eligible:
+                counts[ex.cause] += self.corpus[ex]
+        total = sum(counts.values())
+        return [dict(similarity=round(best, 6), cause=cause, count=count,
+                     denominator=total, share=count/total, pattern_count=patterns_at_best,
+                     target=target)
+                for cause,count in sorted(counts.items(),key=lambda x:(-x[1],x[0]))[:k]]
 
     def query(self, items, target, k=3):
         if target not in TARGETS or type(k) is not int or k < 1:
@@ -153,7 +159,7 @@ class CaseIndex:
                         indexed_patterns=len(self.patterns), reason="속성 미확인")
         cand = self.candidates(query)
         found = self.rank(query, target, cand, k)
-        fallback = len(found) < k or found[-1]["similarity"] != 1.0
+        fallback = not found or found[0]["similarity"] != 1.0
         if fallback:
             found = self.rank(query, target, self.patterns, k)
         return dict(cases=found, fallback=fallback, cut=self.cut,

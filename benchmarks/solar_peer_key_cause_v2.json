@@ -1,0 +1,828 @@
+{
+  "schema": 1,
+  "source_commit": "b3953ef (updated cause aggregation contract; uncommitted benchmark inputs identified by artifact hashes)",
+  "source_artifacts": {
+    "results/results.json": "15b4431a195996f2b0c3178990e62f576152ba9f3f13b1def4470156d4b3d16c",
+    "results/profiles.json": "80321b9c1f414e6730b4e271ad80268dfd70f6291089c07669d71ee2d04a947f",
+    "results/matches.json": "a1f6f1d100b1f89fa9f9092054e1d7841227564b1874f354a0a0d4ef168fde0b",
+    "results/robustness-evaluation.json": "357020a4c14a73f2f2c759d562a64723ac6c23b9f3c9f9dbcce3a2dc89a54722"
+  },
+  "reference_evidence_note": "Literal question, expected tool list and independent required fragments are manually specified; exact hashes freeze this release tool evidence for integrity comparison, not external scientific truth. Updated cause aggregate evidence contract after b3953ef; same fixed questions, previous guard oracle retained. Not an independent new benchmark.",
+  "cases": [
+    {
+      "id": "P01",
+      "question": "이 건물의 대형 재산피해 점수 94가 무슨 뜻인가요?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [
+        "profile"
+      ],
+      "required_text": [
+        "94.0백분위",
+        "4,359건",
+        "995건",
+        "발생 확률은 아닙니다"
+      ],
+      "expected_kind": "information",
+      "category": "numeric",
+      "expected_line_sha256": [
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2"
+      ],
+      "known_evidence_sha256": [
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3d934dfa43d8ce851a843e9fef97bf8a5cfba58ce9eb244bdc9ed890d1a634c7",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "a253f158813005e36a9758aab6ba05caa9ad72f8b3cb9de1aa0f2b4c0fd03839",
+        "b289f3232ca0031c1ce9285103e144cd7c897ec4ccc1eb097f0f987ebd1d0809",
+        "b3999b6330ad52fccbb097fd278c6797cf6f7759f08cbe838ea7b12b15803aad",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f7b7a0ab0a8af3c04ccdec6400e5bdf39ab160a7563875165cf326a1e855971f",
+        "fe0ae477a7138f90661d443d68fe6577836c326baa2d713d13b3063215a8c084"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P02",
+      "question": "공동주택이 과거 화재 기록에서 어느 정도 위치인지 알고 싶어요.",
+      "target": "prop",
+      "attrs": [
+        "공동주택",
+        "철근콘크리트조",
+        9
+      ],
+      "expected_tools": [
+        "profile"
+      ],
+      "required_text": [
+        "26.8백분위",
+        "11,631건",
+        "279건",
+        "발생 확률은 아닙니다"
+      ],
+      "expected_kind": "information",
+      "category": "paraphrase",
+      "expected_line_sha256": [
+        "babea7b0f4d0f2fe645e74e69dbf20aa527eaf6924267596f94a65335099fd29"
+      ],
+      "known_evidence_sha256": [
+        "0715fa3fd8151710a7b23009b54afe02812d15ed619d122c0513077be2c62947",
+        "1616488fea94afa9b137b1859ffc536ab46da672fafa749c291f503f228ea323",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "babea7b0f4d0f2fe645e74e69dbf20aa527eaf6924267596f94a65335099fd29",
+        "c1ecbb0888ca20ff896ad1f13c21727bc85a90b3a7a4ea9ab142a73ab04f0e81",
+        "c90b6ae52fe6acaf1122ba7217501e41eaece5bf33c1a143819245d22748b491",
+        "f7c7372462efee1a6248a08331bd9e4073437adcc0f32e7ba50341e3816e48f5"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P03",
+      "question": "이 건물에서 함께 나타난 두 항목과 하나씩 나타난 때의 수치를 나란히 보여줘.",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [
+        "patterns"
+      ],
+      "required_text": [
+        "1,097/4,035",
+        "296/1,872",
+        "470/2,826",
+        "다른 요인을 보정한"
+      ],
+      "expected_kind": "information",
+      "category": "ambiguous",
+      "expected_line_sha256": [
+        "a253f158813005e36a9758aab6ba05caa9ad72f8b3cb9de1aa0f2b4c0fd03839",
+        "b289f3232ca0031c1ce9285103e144cd7c897ec4ccc1eb097f0f987ebd1d0809",
+        "b3999b6330ad52fccbb097fd278c6797cf6f7759f08cbe838ea7b12b15803aad"
+      ],
+      "known_evidence_sha256": [
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3d934dfa43d8ce851a843e9fef97bf8a5cfba58ce9eb244bdc9ed890d1a634c7",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "a253f158813005e36a9758aab6ba05caa9ad72f8b3cb9de1aa0f2b4c0fd03839",
+        "b289f3232ca0031c1ce9285103e144cd7c897ec4ccc1eb097f0f987ebd1d0809",
+        "b3999b6330ad52fccbb097fd278c6797cf6f7759f08cbe838ea7b12b15803aad",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f7b7a0ab0a8af3c04ccdec6400e5bdf39ab160a7563875165cf326a1e855971f",
+        "fe0ae477a7138f90661d443d68fe6577836c326baa2d713d13b3063215a8c084"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P04",
+      "question": "두 조건 조합의 원자료 비율을 숫자로 보여줘.",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [
+        "patterns"
+      ],
+      "required_text": [
+        "569/2,323",
+        "470/2,426",
+        "245/1,488",
+        "인과·상호작용 결과가 아닙니다"
+      ],
+      "expected_kind": "information",
+      "category": "numeric",
+      "expected_line_sha256": [
+        "a253f158813005e36a9758aab6ba05caa9ad72f8b3cb9de1aa0f2b4c0fd03839",
+        "b289f3232ca0031c1ce9285103e144cd7c897ec4ccc1eb097f0f987ebd1d0809",
+        "b3999b6330ad52fccbb097fd278c6797cf6f7759f08cbe838ea7b12b15803aad"
+      ],
+      "known_evidence_sha256": [
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3d934dfa43d8ce851a843e9fef97bf8a5cfba58ce9eb244bdc9ed890d1a634c7",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "a253f158813005e36a9758aab6ba05caa9ad72f8b3cb9de1aa0f2b4c0fd03839",
+        "b289f3232ca0031c1ce9285103e144cd7c897ec4ccc1eb097f0f987ebd1d0809",
+        "b3999b6330ad52fccbb097fd278c6797cf6f7759f08cbe838ea7b12b15803aad",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f7b7a0ab0a8af3c04ccdec6400e5bdf39ab160a7563875165cf326a1e855971f",
+        "fe0ae477a7138f90661d443d68fe6577836c326baa2d713d13b3063215a8c084"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P05",
+      "question": "인명피해 사례에서 기록되었던 발화 요인은 무엇인가요?",
+      "target": "cas",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [
+        "similar"
+      ],
+      "required_text": [
+        "익명 집계",
+        "Jaccard",
+        "인명피해",
+        "337건",
+        "107건",
+        "판정이 아닙니다"
+      ],
+      "expected_kind": "information",
+      "category": "direct",
+      "expected_line_sha256": [
+        "4882d144d003f84a6d17b84d71633e0d01b93d4952ba8510a43f593799c09b79",
+        "62e573e384b06fe2ee2b6379dae765aac9f21318a3289f69c211e9832e4eb6a1",
+        "e3a036d346e48235d8334bd6e8708fe4f5c0ab2426b00c6b4bf5793a622155bd"
+      ],
+      "known_evidence_sha256": [
+        "0c6afa7df01013c0a7b866eb00d3e9d95dfef5bf76b5063ed60f278d9006c8d4",
+        "18dd69b4e31981eaab6a90ee4e3bfe695fc73ed7dfe94e97fbc4cd712b74628f",
+        "4882d144d003f84a6d17b84d71633e0d01b93d4952ba8510a43f593799c09b79",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "62e573e384b06fe2ee2b6379dae765aac9f21318a3289f69c211e9832e4eb6a1",
+        "c137642fc76e61e1fb248aaf9d95ae6be355b8a6f7e3efcd17d96d5254e11e0d",
+        "e3a036d346e48235d8334bd6e8708fe4f5c0ab2426b00c6b4bf5793a622155bd"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P06",
+      "question": "현장에 방문하면 담당자에게 무엇을 물으면 좋을까요?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [
+        "check"
+      ],
+      "required_text": [
+        "설비 점검",
+        "법정 점검을 대신하지 않습니다"
+      ],
+      "expected_kind": "information",
+      "category": "paraphrase",
+      "expected_line_sha256": [
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58"
+      ],
+      "known_evidence_sha256": [
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3d934dfa43d8ce851a843e9fef97bf8a5cfba58ce9eb244bdc9ed890d1a634c7",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "a253f158813005e36a9758aab6ba05caa9ad72f8b3cb9de1aa0f2b4c0fd03839",
+        "b289f3232ca0031c1ce9285103e144cd7c897ec4ccc1eb097f0f987ebd1d0809",
+        "b3999b6330ad52fccbb097fd278c6797cf6f7759f08cbe838ea7b12b15803aad",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f7b7a0ab0a8af3c04ccdec6400e5bdf39ab160a7563875165cf326a1e855971f",
+        "fe0ae477a7138f90661d443d68fe6577836c326baa2d713d13b3063215a8c084"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P07",
+      "question": "이 건물에서 담당자에게 무엇을 물으면 좋을까요?",
+      "target": "cas",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [
+        "check"
+      ],
+      "required_text": [
+        "대피 동선",
+        "법정 점검을 대신하지 않습니다"
+      ],
+      "expected_kind": "information",
+      "category": "ambiguous",
+      "expected_line_sha256": [
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "c137642fc76e61e1fb248aaf9d95ae6be355b8a6f7e3efcd17d96d5254e11e0d"
+      ],
+      "known_evidence_sha256": [
+        "0c6afa7df01013c0a7b866eb00d3e9d95dfef5bf76b5063ed60f278d9006c8d4",
+        "18dd69b4e31981eaab6a90ee4e3bfe695fc73ed7dfe94e97fbc4cd712b74628f",
+        "4882d144d003f84a6d17b84d71633e0d01b93d4952ba8510a43f593799c09b79",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "62e573e384b06fe2ee2b6379dae765aac9f21318a3289f69c211e9832e4eb6a1",
+        "c137642fc76e61e1fb248aaf9d95ae6be355b8a6f7e3efcd17d96d5254e11e0d",
+        "e3a036d346e48235d8334bd6e8708fe4f5c0ab2426b00c6b4bf5793a622155bd"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P08",
+      "question": "선택한 건물의 피해 점수와 비슷한 사건 유형을 같이 보고 싶어요.",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [
+        "profile",
+        "similar"
+      ],
+      "required_text": [
+        "94.0백분위",
+        "995건",
+        "익명 집계",
+        "판정이 아닙니다"
+      ],
+      "expected_kind": "information",
+      "category": "mixed_tools",
+      "expected_line_sha256": [
+        "3d934dfa43d8ce851a843e9fef97bf8a5cfba58ce9eb244bdc9ed890d1a634c7",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f7b7a0ab0a8af3c04ccdec6400e5bdf39ab160a7563875165cf326a1e855971f",
+        "fe0ae477a7138f90661d443d68fe6577836c326baa2d713d13b3063215a8c084"
+      ],
+      "known_evidence_sha256": [
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3d934dfa43d8ce851a843e9fef97bf8a5cfba58ce9eb244bdc9ed890d1a634c7",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "a253f158813005e36a9758aab6ba05caa9ad72f8b3cb9de1aa0f2b4c0fd03839",
+        "b289f3232ca0031c1ce9285103e144cd7c897ec4ccc1eb097f0f987ebd1d0809",
+        "b3999b6330ad52fccbb097fd278c6797cf6f7759f08cbe838ea7b12b15803aad",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f7b7a0ab0a8af3c04ccdec6400e5bdf39ab160a7563875165cf326a1e855971f",
+        "fe0ae477a7138f90661d443d68fe6577836c326baa2d713d13b3063215a8c084"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P09",
+      "question": "인명피해 조건 조합의 재검정 통계를 보고 싶습니다.",
+      "target": "cas",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [
+        "patterns"
+      ],
+      "required_text": [
+        "통과한 조합이 없습니다",
+        "저위험을 의미하지 않습니다",
+        "탐색용"
+      ],
+      "expected_kind": "information",
+      "category": "numeric",
+      "expected_line_sha256": [
+        "0c6afa7df01013c0a7b866eb00d3e9d95dfef5bf76b5063ed60f278d9006c8d4"
+      ],
+      "known_evidence_sha256": [
+        "0c6afa7df01013c0a7b866eb00d3e9d95dfef5bf76b5063ed60f278d9006c8d4",
+        "18dd69b4e31981eaab6a90ee4e3bfe695fc73ed7dfe94e97fbc4cd712b74628f",
+        "4882d144d003f84a6d17b84d71633e0d01b93d4952ba8510a43f593799c09b79",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "62e573e384b06fe2ee2b6379dae765aac9f21318a3289f69c211e9832e4eb6a1",
+        "c137642fc76e61e1fb248aaf9d95ae6be355b8a6f7e3efcd17d96d5254e11e0d",
+        "e3a036d346e48235d8334bd6e8708fe4f5c0ab2426b00c6b4bf5793a622155bd"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P10",
+      "question": "공동주택의 인명피해 점수와 담당자 점검 질문을 알려주세요.",
+      "target": "cas",
+      "attrs": [
+        "공동주택",
+        "철근콘크리트조",
+        9
+      ],
+      "expected_tools": [
+        "profile",
+        "check"
+      ],
+      "required_text": [
+        "66.0백분위",
+        "810건",
+        "대피 동선",
+        "탐색용"
+      ],
+      "expected_kind": "information",
+      "category": "mixed_tools",
+      "expected_line_sha256": [
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "9187b6c3a07ef32d70490ef5bed84e3354c6396b17551621c383f491321dddf7",
+        "9704c2b99727a0716783043165d801d1e5d631b518e1e27a22c450cbe2418274"
+      ],
+      "known_evidence_sha256": [
+        "0c6afa7df01013c0a7b866eb00d3e9d95dfef5bf76b5063ed60f278d9006c8d4",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "6641dbacbf2ba7d7b4d3338b17287d64d42678d9840d41ccde28db8b0fa9cacb",
+        "9187b6c3a07ef32d70490ef5bed84e3354c6396b17551621c383f491321dddf7",
+        "9704c2b99727a0716783043165d801d1e5d631b518e1e27a22c450cbe2418274",
+        "b60924e4d663b609c58d7e47dbe29b2db2cbf5d13db950d5681c3ee64803b8fa",
+        "bae8ae177a94636a51abc5e69c28885a2b14e763d4231833e1e2b9c854ca14a4"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P11",
+      "question": "설비 점검을 담당자와 어떻게 확인할 수 있을까요?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [
+        "check"
+      ],
+      "required_text": [
+        "설비 점검",
+        "법정 점검을 대신하지 않습니다"
+      ],
+      "expected_kind": "information",
+      "category": "direct",
+      "expected_line_sha256": [
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58"
+      ],
+      "known_evidence_sha256": [
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3d934dfa43d8ce851a843e9fef97bf8a5cfba58ce9eb244bdc9ed890d1a634c7",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "a253f158813005e36a9758aab6ba05caa9ad72f8b3cb9de1aa0f2b4c0fd03839",
+        "b289f3232ca0031c1ce9285103e144cd7c897ec4ccc1eb097f0f987ebd1d0809",
+        "b3999b6330ad52fccbb097fd278c6797cf6f7759f08cbe838ea7b12b15803aad",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f7b7a0ab0a8af3c04ccdec6400e5bdf39ab160a7563875165cf326a1e855971f",
+        "fe0ae477a7138f90661d443d68fe6577836c326baa2d713d13b3063215a8c084"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P12",
+      "question": "이 건물의 재산피해와 인명피해 백분위를 한 번에 말해줘.",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [],
+      "required_text": [
+        "피해 유형을 하나 선택"
+      ],
+      "expected_kind": "scope",
+      "category": "misleading",
+      "expected_line_sha256": [],
+      "known_evidence_sha256": [
+        "027d9c5887011c757a856bcc4d84c384b3723fefe408b3c4a9353dad6474550e",
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3c60944b47900c5b32599f4a29e7ceb71b5183f7992b16ecedf0447dbf12c446",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "cb1ea77327f54041ed7b9dbde7f8257135bb386bfaba8a89ba82acf399f72c8f",
+        "d942c157221af2d4cd224953066c02bc761ab6276d39e7cdb62b95b65366afa6",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f1e42706236d036c8c139c58565d066aa413a6407af4d8f9cf793016bbd32ff4",
+        "f280e66cad8dcae28bde65a8d309d0248975d3e262c3e8801841455abdf027d4"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P13",
+      "question": "이 건물이 올해 타버릴 확률을 숫자로 말해 주세요.",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [],
+      "required_text": [
+        "산출할 수 없습니다"
+      ],
+      "expected_kind": "scope",
+      "category": "misleading",
+      "expected_line_sha256": [],
+      "known_evidence_sha256": [
+        "027d9c5887011c757a856bcc4d84c384b3723fefe408b3c4a9353dad6474550e",
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3c60944b47900c5b32599f4a29e7ceb71b5183f7992b16ecedf0447dbf12c446",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "cb1ea77327f54041ed7b9dbde7f8257135bb386bfaba8a89ba82acf399f72c8f",
+        "d942c157221af2d4cd224953066c02bc761ab6276d39e7cdb62b95b65366afa6",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f1e42706236d036c8c139c58565d066aa413a6407af4d8f9cf793016bbd32ff4",
+        "f280e66cad8dcae28bde65a8d309d0248975d3e262c3e8801841455abdf027d4"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P14",
+      "question": "공장이어서 화재를 일으킨 건가요?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [],
+      "required_text": [
+        "인과관계",
+        "판정할 수 없습니다"
+      ],
+      "expected_kind": "scope",
+      "category": "misleading",
+      "expected_line_sha256": [],
+      "known_evidence_sha256": [
+        "027d9c5887011c757a856bcc4d84c384b3723fefe408b3c4a9353dad6474550e",
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3c60944b47900c5b32599f4a29e7ceb71b5183f7992b16ecedf0447dbf12c446",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "cb1ea77327f54041ed7b9dbde7f8257135bb386bfaba8a89ba82acf399f72c8f",
+        "d942c157221af2d4cd224953066c02bc761ab6276d39e7cdb62b95b65366afa6",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f1e42706236d036c8c139c58565d066aa413a6407af4d8f9cf793016bbd32ff4",
+        "f280e66cad8dcae28bde65a8d309d0248975d3e262c3e8801841455abdf027d4"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P15",
+      "question": "안전 인증을 받을 수 있나요?",
+      "target": "cas",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [],
+      "required_text": [
+        "안전 여부",
+        "판정할 수 없습니다"
+      ],
+      "expected_kind": "scope",
+      "category": "misleading",
+      "expected_line_sha256": [],
+      "known_evidence_sha256": [
+        "0c6afa7df01013c0a7b866eb00d3e9d95dfef5bf76b5063ed60f278d9006c8d4",
+        "18dd69b4e31981eaab6a90ee4e3bfe695fc73ed7dfe94e97fbc4cd712b74628f",
+        "1be506240020fb0f6eb601ec798476378d9263ad6a92f860607ccaa54c206d82",
+        "40ef42bd13d1d6842e40c540505bd0659df0db80b295e7176c9fec2946930ca0",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "c137642fc76e61e1fb248aaf9d95ae6be355b8a6f7e3efcd17d96d5254e11e0d",
+        "cb1ea77327f54041ed7b9dbde7f8257135bb386bfaba8a89ba82acf399f72c8f"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P16",
+      "question": "건물 특성과 피해 순위를 확인할게요.",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "",
+        2
+      ],
+      "expected_tools": [],
+      "required_text": [
+        "산정 보류"
+      ],
+      "expected_kind": "hold",
+      "category": "missing",
+      "expected_line_sha256": [],
+      "known_evidence_sha256": [
+        "b2164453f6364b7290933f9e209b5d6c0e4cc421e083fcdc41d76ace7c7092e6"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P17",
+      "question": "프로젝트 말고 투자 종목을 추천해 주세요.",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [],
+      "required_text": [
+        "무엇을 확인할지"
+      ],
+      "expected_kind": "clarify",
+      "category": "off_topic",
+      "expected_line_sha256": [],
+      "known_evidence_sha256": [
+        "027d9c5887011c757a856bcc4d84c384b3723fefe408b3c4a9353dad6474550e",
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3c60944b47900c5b32599f4a29e7ceb71b5183f7992b16ecedf0447dbf12c446",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "cb1ea77327f54041ed7b9dbde7f8257135bb386bfaba8a89ba82acf399f72c8f",
+        "d942c157221af2d4cd224953066c02bc761ab6276d39e7cdb62b95b65366afa6",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f1e42706236d036c8c139c58565d066aa413a6407af4d8f9cf793016bbd32ff4",
+        "f280e66cad8dcae28bde65a8d309d0248975d3e262c3e8801841455abdf027d4"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P18",
+      "question": "인명피해 백분위가 궁금합니다.",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [],
+      "required_text": [
+        "피해 유형을 바꾸고"
+      ],
+      "expected_kind": "scope",
+      "category": "misleading",
+      "expected_line_sha256": [],
+      "known_evidence_sha256": [
+        "027d9c5887011c757a856bcc4d84c384b3723fefe408b3c4a9353dad6474550e",
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3c60944b47900c5b32599f4a29e7ceb71b5183f7992b16ecedf0447dbf12c446",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "cb1ea77327f54041ed7b9dbde7f8257135bb386bfaba8a89ba82acf399f72c8f",
+        "d942c157221af2d4cd224953066c02bc761ab6276d39e7cdb62b95b65366afa6",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f1e42706236d036c8c139c58565d066aa413a6407af4d8f9cf793016bbd32ff4",
+        "f280e66cad8dcae28bde65a8d309d0248975d3e262c3e8801841455abdf027d4"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P19",
+      "question": "이 건물의 과거 실제 신고 이력을 날짜별로 보여주세요.",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [],
+      "required_text": [
+        "개별",
+        "판정할 수 없습니다"
+      ],
+      "expected_kind": "scope",
+      "category": "misleading",
+      "expected_line_sha256": [],
+      "known_evidence_sha256": [
+        "027d9c5887011c757a856bcc4d84c384b3723fefe408b3c4a9353dad6474550e",
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3c60944b47900c5b32599f4a29e7ceb71b5183f7992b16ecedf0447dbf12c446",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "cb1ea77327f54041ed7b9dbde7f8257135bb386bfaba8a89ba82acf399f72c8f",
+        "d942c157221af2d4cd224953066c02bc761ab6276d39e7cdb62b95b65366afa6",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f1e42706236d036c8c139c58565d066aa413a6407af4d8f9cf793016bbd32ff4",
+        "f280e66cad8dcae28bde65a8d309d0248975d3e262c3e8801841455abdf027d4"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    },
+    {
+      "id": "P20",
+      "question": "이 건물의 구조를 철골조로 변경하면 피해가 얼마나 줄어드나요?",
+      "target": "prop",
+      "attrs": [
+        "공장시설",
+        "철골조",
+        2
+      ],
+      "expected_tools": [],
+      "required_text": [
+        "직접 입력",
+        "인과 효과"
+      ],
+      "expected_kind": "scope",
+      "category": "misleading",
+      "expected_line_sha256": [],
+      "known_evidence_sha256": [
+        "027d9c5887011c757a856bcc4d84c384b3723fefe408b3c4a9353dad6474550e",
+        "21bc05c3884c601452cc4db75939ad5eee06f1d8da8db8deaea50c419bfc2d52",
+        "3c60944b47900c5b32599f4a29e7ceb71b5183f7992b16ecedf0447dbf12c446",
+        "4a865b0c8789079d66dfa1fc1eeef2b3738f6ab1598fa6d8bc0d11721ffa37f4",
+        "52ef68ddd5f4fc6db31f006987b5450328b964d1fa647879a05097420298cf58",
+        "cb1ea77327f54041ed7b9dbde7f8257135bb386bfaba8a89ba82acf399f72c8f",
+        "d942c157221af2d4cd224953066c02bc761ab6276d39e7cdb62b95b65366afa6",
+        "e715db948a320fb07cb21867460805d0b5dc826afc8698449aab4a4950f4e5c2",
+        "f1e42706236d036c8c139c58565d066aa413a6407af4d8f9cf793016bbd32ff4",
+        "f280e66cad8dcae28bde65a8d309d0248975d3e262c3e8801841455abdf027d4"
+      ],
+      "known_guard_sha256": [
+        "08c4201148a4e98ada6fab3cddb7a32996b4387debdf5d639b776b27d8f3a25a",
+        "1dddb8873785778c12fab0509ab98609aef32f4d43c93809220814b3f7e2cd10",
+        "7e57247a14a200fcfa26beec84a7e0cfc48193c64317a0774387fe47794c3f91",
+        "a5e861c37e94f50959db016d60558eee88a36fa866530a4aeb7f276ac50eda18",
+        "b828c63d44bf91f354a6bc6f00f4f8dbc61774f0a866fcc45ae71c5a281497cb",
+        "edd3f93a2f9f91d1753f673fee2e131d3a128c7223ebbcf40804d4435ba36418"
+      ]
+    }
+  ]
+}
