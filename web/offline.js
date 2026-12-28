@@ -46,6 +46,7 @@ async function api(path,data){
   if(new RegExp(R.occurrence).test(scopeText))return guard('occurrence');
   if(new RegExp(R.causal).test(scopeText)||hit('individual_cas_probability')||(!checkOnly&&hit('rank_safety_implication')))return guard('causal');
   if(!checkOnly){
+    if(hit('unsupported_filter')&&tools.some(n=>['profile','patterns','similar'].includes(n)))return guard('unsupported_filter');
     if(hit('cas_subtype')&&tools.some(n=>['profile','patterns','similar'].includes(n)))return guard('cas_subtype');
     if(hit('prop')&&hit('cas'))return guard('target_both');
     if((data.target==='prop'&&hit('cas'))||(data.target==='cas'&&hit('prop')))return guard('target_other');
@@ -77,6 +78,16 @@ async function api(path,data){
       if(!(new RegExp(pattern)).test(compact))return guard('unsupported_filter');
     }
     if(hit('profile_rate')&&!causeQuery&&!hit('slice_rate_query'))return guard('unsupported_filter');
+    if(!aggregateCount&&!causeQuery&&!hit('profile_rate')){
+      const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const attr='(?:'+R.attribute_aliases.flatMap(g=>Object.entries(g).flatMap(([k,v])=>[k,...v])).map(escape).join('|')+')';
+      if(/^(?:정보가없는경우|층수가잘못된건물|등록되지않은용도|빈특성)/.test(compact)&&!item.reason)return guard('unsupported_filter');
+      const number=compact.match(new RegExp(R.rank_meaning_number));
+      if(number&&item.rank!==Number(number[1]))return guard('unsupported_filter');
+      const body=compact.replace(/[?？.!！]+$/,'');
+      if(!R.overview_queries.some(p=>new RegExp('^(?:'+p.split('<ATTR>').join(attr).split('<END>').join(R.overview_end).split('<NUMBER>').join('[0-9]+(?:\\.[0-9]+)?')+')$').test(body)))return guard('unsupported_filter');
+    }
+
   }
   if(!tools.length){if(hit('ambiguous'))tools=['profile','patterns'];else return guard('unknown','질문 확인');}
   if(item.reason)return {mode:'보류',tools:[],lines:[item.reason]};
