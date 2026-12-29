@@ -94,7 +94,7 @@ async function api(path,data){
     return false;
   });
   const groundText=compact.replace(new RegExp(R.basement_pattern,'g'),'');
-  if(hit('decimal_floor')||mismatch||Array.from(groundText.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
+  if(hit('decimal_floor')||new RegExp(R.leading_decimal_floor).test(q)||mismatch||Array.from(groundText.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
   if(checkOnly&&hit('basement_pattern')&&new RegExp(R.floor_pattern).test(groundText.replace(new RegExp(R.explicit_ground_pattern,'g'),'')))return guard('basement_ambiguous');
   const quantitative=!checkOnly&&(tools.some(n=>['profile','patterns','similar'].includes(n))||overview!==null||hit('ambiguous')||((hit('cas')||hit('prop'))&&hit('cause_measure')));
   if(quantitative){

@@ -66,7 +66,7 @@ def fetch_json(url,params):
 
 def vw_params():
     if not configured('VWORLD_API_KEY'):raise UpstreamError('VWORLD_API_KEY 미설정')
-    return {'key':key_value('VWORLD_API_KEY'),'domain':os.getenv('VWORLD_DOMAIN') or 'http://localhost:8765','format':'json','crs':'EPSG:4326'}
+    return {'key':key_value('VWORLD_API_KEY'),'domain':key_value('VWORLD_DOMAIN') or 'http://localhost:8765','format':'json','crs':'EPSG:4326'}
 
 def response(payload):
     r=payload.get('response',{})
@@ -144,8 +144,8 @@ def _use_class(raw):
 
 # Exact title-register labels and codes verified against public government
 # documentation. Do not infer arbitrary 5-digit prefixes or broaden GIS scope.
-_HUB_USE_CODES={'01001':'단독주택','02001':'공동주택','07100':'판매시설','17100':'공장시설','18001':'창고시설'}
-_HUB_USE_NAMES={'아파트':'공동주택','소매시장':'판매시설','창고':'창고시설'}
+_HUB_USE_CODES={'01001':'단독주택','01002':'단독주택','01003':'단독주택','02001':'공동주택','02002':'공동주택','02003':'공동주택','04001':'음식점','07100':'판매시설','17100':'공장시설','18001':'창고시설'}
+_HUB_USE_NAMES={'다중주택':'단독주택','다가구주택':'단독주택','아파트':'공동주택','연립주택':'공동주택','다세대주택':'공동주택','소매시장':'판매시설','창고':'창고시설'}
 def _hub_use_class(raw):
     use=text(raw)
     return _HUB_USE_CODES.get(use) or _HUB_USE_NAMES.get(use) or _use_class(raw)
@@ -597,9 +597,16 @@ def preserve_hub_conflicts(feature,result):
             if seen[i] and value and seen[i]!=value:blocked.add(i)
             if value and not seen[i]:seen[i]=value
         result=dict(result,hub_seen=seen)
-    if result.get('retry_missing') and feature.get('hub_seen') and feature.get('unique_pk'):
+    if result.get('retry_missing'):
+        original=list(feature.get('gis_attrs',feature['attrs']))
+        active=list(feature['attrs'])
+        seen=feature.get('hub_seen',('', '', 0))
+        # hub_seen is historical conflict evidence, not proof that HUB values
+        # are still in use. Only an active, previously confirmed enrichment
+        # of a missing GIS field may survive an empty response.
+        retained=feature.get('unique_pk') and any(not a and b and b==c and i not in blocked for i,(a,b,c) in enumerate(zip(original,active,seen)))
         note=result['note'].split(' · 이전 1:1 확인값 유지(이번 조회 미확인)')[0].replace(' · GIS 확인값만 사용','')
-        result=dict(result,attrs=list(feature['attrs']),note=note+' · 이전 1:1 확인값 유지(이번 조회 미확인)')
+        result=dict(result,attrs=active if retained else original,note=note+(' · 이전 1:1 확인값 유지(이번 조회 미확인)' if retained else ' · GIS 확인값만 사용'))
     if not blocked:return result
     result=dict(result,attrs=list(result['attrs']),hub_conflicts=sorted(blocked))
     for i in blocked:result['attrs'][i]=0 if i==2 else ''
