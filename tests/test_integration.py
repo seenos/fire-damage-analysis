@@ -22,6 +22,52 @@ def vw_payload(features,status='OK'):
     return {'response':{'status':status,'page':{'total':1},'result':{'featureCollection':{'features':features}}}}
 
 class Integration(unittest.TestCase):
+    def test_geographic_numeric_precision_and_floor_precision_are_separate(self):
+        import io,itertools,copy
+        # Test actual upstream JSON parsing, not pre-rounded Python values.
+        for literal,floor in itertools.product(('127.0','127.00000000000001','127.000000000000001','127.000000000000000'),(2,3)):
+            first=geom();second=geom()
+            second['properties']['grnd_flr']=floor
+            for point in second['geometry']['coordinates'][0]:
+                if point[0]==127.0:point[0]='RAW_COORD'
+            for order in ((first,second),(second,first),(second,)):
+                raw=json.dumps(vw_payload(list(order))).replace('"RAW_COORD"',literal).encode()
+                with self.subTest(literal=literal,floor=floor,rows=len(order)),patch.object(live_map,'vw_params',return_value={}),patch('urllib.request.urlopen',return_value=io.BytesIO(raw)):
+                    rows=live_map.layer(127,36.6)
+                self.assertEqual(len(rows),1)
+                expected=['','',0] if len(order)==2 and floor!=2 else ['공장시설','철골조',floor]
+                self.assertEqual(rows[0]['attrs'],expected)
+                if not all(expected):self.assertIn('reason',agent.lookup(rows[0]['attrs'],'prop'))
+        # Numeric JSON strings are not coordinates; near-integral floors
+        # must not become a valid integer in the same parsed feature.
+        f=geom();f['properties']['grnd_flr']='RAW_FLOOR'
+        raw=json.dumps(vw_payload([f])).replace('"RAW_FLOOR"','2.0000000000000001').encode()
+        with patch.object(live_map,'vw_params',return_value={}),patch('urllib.request.urlopen',return_value=io.BytesIO(raw)):
+            rows=live_map.layer(127,36.6)
+        self.assertEqual(rows[0]['attrs'],['공장시설','철골조',0])
+        f=geom();f['geometry']['coordinates'][0][0][0]='127.000000000000001'
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
+            self.assertRaises(live_map.UpstreamError,live_map.layer,127,36.6)
+
+    def test_nested_incomplete_vworld_geometry_cannot_authorize_hub(self):
+        import copy
+        good=geom(attrs=False)
+        # Include incomplete nested arrays at all supported GeoJSON depths,
+        # including missing coordinate pairs, nulls and invalid numeric types.
+        cases=[('Polygon',v) for v in ([],[[]],[None],[[[]]],[[None]*4],[[[127]]*4],[[[127,True]]*4])]
+        cases += [('MultiPolygon',v) for v in ([],[[]],[None],[[[]]],[[None]],[[[[]]]],[[[None]*4]])]
+        for typ,coords in cases:
+            bad={'geometry':{'type':typ,'coordinates':coords},'properties':{}}
+            for order in ([good,bad],[bad,good]):
+                with self.subTest(typ=typ,coords=coords),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload(order)),patch.object(live_map,'hub_records') as hub:
+                    self.assertEqual(request('/live/map',{'lon':127,'lat':36.6})[0],502)
+                    hub.assert_not_called()
+        # A valid multipolygon remains usable.
+        f=geom();f['geometry']={'type':'MultiPolygon','coordinates':[shape()['coordinates'],shape(127.00012)['coordinates']]}
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
+            rows=live_map.layer(127,36.6)
+        self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],A)
+
     def test_nonempty_unsupported_not_missing(self):
         for bad in ('0_2','2.0000000000000001','2e0','２','2.01','1_0'):
             with self.subTest(floor=bad):self.assertEqual(live_map.floors(bad),0)

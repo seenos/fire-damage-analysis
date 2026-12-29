@@ -165,6 +165,7 @@ ROUTING={
     'individual_cas_probability':r'(사망|부상|다칠|다치게될|다쳐|죽을|인명피해|사상|희생|중상|경상(?![남북]도)|질식|화상|숨질|생명).{0,8}(확률|가능성)|(?:확률|가능성).{0,8}(사망|부상|다칠|죽을|인명피해|사상|희생|중상|경상(?![남북]도)|질식|화상|숨질|생명)|죽(나요|는지|는거야|나[?]|어요[?]|어[?])|다쳐(요(?!서)|[?])',
     'prevention_goal':r'(?:화재(?:발생)?(?:위험|확률|가능성)|발화가능성|안전도)(?:을|를)?(?:줄이려면|줄이기위해|낮추려면|낮추기위해|높이려면|높이기위해)',
     'check_rank_context':r'^(?:(?:이|해당|선택한)?건물(?:의|은|이)?)?(?:(?:(?:대형)?(?:재산피해|물적피해|인명피해|사상피해|피해))?(?:순위|점수|백분위)(?:가|는|이)?(?:높|낮)(?:은데|으니|아서|은편인데|다면|으면|아도)|(?:높은|낮은)(?:순위|점수|백분위)(?:라면|이면|인데))[,，]?',
+    'cas_severity':r'(?:대형|대규모|중대한|심각한|중증)(?:인명피해|사상피해|사상자피해)',
     'cas_subtype':r'중상|경상(?![남북]도)|질식|화상',
     'cas_specific':r'사망|부상|다치|다친|다칠|다쳐|다쳤|죽(?:을|는|은|거|었|겠|나|어|니|지)|목숨|희생|숨(?:질|지|진|져)|fatalit|injur|death',
     'cas_combined':r'(?:사망(?:자)?(?:또는|혹은|이거나|거나)부상(?:자)?|부상(?:자)?(?:또는|혹은|이거나|거나)사망(?:자)?)',
@@ -188,6 +189,7 @@ ROUTING={
         'occurrence':'화재 발생 확률은 산출할 수 없습니다. 피해 유형을 선택해 발생한 화재 안에서 비교해 주세요.',
         'conditional_probability':'선택 건물의 피해 확률은 추정하지 않습니다. 이미 발생한 화재의 상대 순위와 과거 관측 건수만 제공합니다.',
         'causal':'과거 화재의 조건 관계와 유사 유형만 비교할 수 있습니다. 이 건물의 발화 원인, 인과관계, 안전 여부 또는 점검 적합성은 판정할 수 없습니다. 선택 건물에서 사망·부상할 확률도 추정하지 않습니다.',
+        'cas_severity':'인명피해 모형은 사망·부상이 1명 이상 발생한 과거 화재를 통합합니다. 대형 인명피해의 별도 기준·건수·비율·순위는 제공하지 않습니다.',
         'cas_subtype':'인명피해 모형은 사망 또는 부상이 1명 이상 발생한 과거 화재를 통합해 비교합니다. 사망만 또는 부상만 발생한 사례의 건수·비율·순위, 중상·경상·질식·화상 등 특정 피해 종류의 통계는 제공하지 않습니다. 통합 인명피해 수치로 대신 답하지 않습니다.',
         'prop_any_damage':'현재 재산피해 분석은 3,549만 2천 원 이상인 대형 재산피해 화재만 별도로 집계합니다. 재산피해가 0원 초과인 전체 화재의 건수·비율은 제공하지 않습니다. 대형 재산피해를 명시하거나 화면에서 선택한 피해 유형의 순위로 질문해 주세요.',
         'rank_why_note':'조건 조합 통계는 참고 자료이며 모형 점수를 구성 요소별로 분해한 결과가 아닙니다.',
@@ -289,6 +291,7 @@ def route(q,t,attrs=None):
     def guard(key,mode='범위 안내'):return dict(guard=mode,message=ROUTING['messages'][key],required=[],fallback=[])
     aggregate_count=hit('aggregate_count')
     if hit('individual_stats'):return guard('individual_stats')
+    if hit('cas_severity'):return guard('cas_severity')
     if aggregate_count and (hit('unsupported_filter') or hit('basement_pattern')):return guard('unsupported_filter')
     # A damage qualifier can sit between the building and the similarity cue.
     # Only a complete supported count question overrides the individual-count hint.

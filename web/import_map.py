@@ -32,7 +32,10 @@ def read(stem):
             blob=exact(g,words*2,'SHP record')
             r=exact(f,w,'DBF record')
             if r[:1] not in (b' ',b'*'):raise ValueError('Invalid DBF record marker')
-            if r[0]==42 or len(blob)<44 or blob[:4]!=b'\x05\0\0\0':continue
+            # Structural corruption invalidates the whole import, even if a
+            # second record would otherwise provide a plausible score.
+            if blob[:4]==b'\x05\0\0\0':polygon_layout(blob)
+            if r[0]==42 or blob[:4]!=b'\x05\0\0\0':continue
             x,y,X,Y=struct.unpack_from('<4d',blob,4)
             yield ((x+X)/2,(y+Y)/2),attributes(*(r[s].strip(b' \0').decode('cp949','replace') for s in offsets)),blob
         if g.read(1):raise ValueError('SHP/DBF record count mismatch')
@@ -43,15 +46,24 @@ def projected_coord(x,y):
     return float(x),float(y)
 
 
+def polygon_layout(blob):
+    if len(blob)<44:raise ValueError('SHP polygon record layout mismatch')
+    parts,n=struct.unpack_from('<ii',blob,36)
+    if not 1<=parts<=n//4 or n<4 or len(blob)!=44+4*parts+16*n:
+        raise ValueError('SHP polygon record layout mismatch')
+    ids=list(struct.unpack_from(f'<{parts}i',blob,44))+[n]
+    if ids[0]!=0 or any(z-a<4 for a,z in zip(ids,ids[1:])):
+        raise ValueError('SHP polygon record layout mismatch')
+    return parts,n,ids
+
+
 def shape_geometry(blob):
     """Decode Polygon record, grouping shells and holes by containment depth.
     Validate in the original projected-metre coordinates before rounding.
     """
     try:
-        parts,n=struct.unpack_from('<ii',blob,36)
-        if not 1<=parts<=n//4 or not 4<=n<=20000 or len(blob)!=44+4*parts+16*n:return None
-        ids=list(struct.unpack_from(f'<{parts}i',blob,44))+[n]
-        if ids[0]!=0 or any(z-a<4 for a,z in zip(ids,ids[1:])):return None
+        parts,n,ids=polygon_layout(blob)
+        if n>20000:return None
         points=[list(projected_coord(u,v)) for u,v in struct.iter_unpack('<dd',blob[44+4*parts:])]
         rings=[points[a:z] for a,z in zip(ids,ids[1:])]
         for ring in rings:

@@ -18,14 +18,17 @@ WALL_NAMES={'블록구조':'블록조','블록조':'블록조','블럭조':'블�
 WALL_CODES={'12':'블록조','42':'철골철근콘크리트조','11':'벽돌조','21':'철근콘크리트조','31':'철골조','51':'목조'}
 class UpstreamError(RuntimeError): pass
 
+class RoundedNumericLiteral(str):
+    """A JSON number whose fractional precision would be lost as a float."""
+
 def preserve_float_literal(raw):
     # JSON numbers can round a non-integral literal to an integer (e.g. 2.0000000000000001).
     # Preserve the original token in that case so exact integer consumers cannot accept it.
     value=float(raw)
     if math.isfinite(value) and value.is_integer():
         try:
-            if Decimal(raw)!=Decimal(int(value)):return raw
-        except InvalidOperation:return raw
+            if Decimal(raw)!=Decimal(int(value)):return RoundedNumericLiteral(raw)
+        except InvalidOperation:return RoundedNumericLiteral(raw)
     return value
 
 def fetch_json(url,params):
@@ -402,13 +405,16 @@ def _remove_collinear_vertices(points):
         else:break
     return tuple(q)
 
-def geometry_key(geometry):
+def geometry_key(geometry,precision=None):
     # Use original coordinates, not rounded screen pixels. Preserve each
     # polygon's exterior/holes and normalize only representation ordering.
+    # Live geographic keys optionally coalesce sub-micrometre numeric noise;
+    # local projected-metre keys and geometry validation retain native precision.
     typ=geometry.get('type'); cs=geometry.get('coordinates',[])
     polys=[cs] if typ=='Polygon' else cs if typ=='MultiPolygon' else []
     def ring_key(r):
         pts=tuple((float(p[0]),float(p[1])) for p in r)
+        if precision is not None:pts=tuple(tuple(round(v,precision) for v in p) for p in pts)
         if len(pts)<4 or len(pts)>20000 or pts[0]!=pts[-1] or not all(math.isfinite(v) for p in pts for v in p):raise ValueError()
         pts=_remove_collinear_vertices(pts[:-1])
         if len(set(pts))<3:raise ValueError()
@@ -432,6 +438,34 @@ def _count(value):
     if type(value) is int and value>=0:return value
     if isinstance(value,str) and re.fullmatch(r'[0-9]+',value):return int(value)
     raise ValueError('invalid count')
+
+def _normalize_vworld_geometry(g):
+    # Reject structurally incomplete responses before any row can establish
+    # unique identity. Topologically invalid but well-shaped rings continue
+    # through the existing identity-conflict handling in layer().
+    if not isinstance(g,dict) or g.get('type') not in ('Polygon','MultiPolygon'):
+        raise ValueError('geometry object')
+    cs=g.get('coordinates')
+    if not isinstance(cs,list) or not cs:raise ValueError('empty coordinates')
+    polys=[cs] if g['type']=='Polygon' else cs
+    result=[]
+    for poly in polys:
+        if not isinstance(poly,list) or not poly:raise ValueError('empty polygon')
+        rings=[]
+        for ring in poly:
+            if not isinstance(ring,list) or len(ring)<4:raise ValueError('incomplete ring')
+            points=[]
+            for point in ring:
+                if not isinstance(point,list) or len(point)<2:raise ValueError('incomplete position')
+                # Only JSON numeric tokens may be converted, never arbitrary
+                # JSON strings. Floor fields retain their exact-literal guard.
+                xy=[float(v) if isinstance(v,RoundedNumericLiteral) else v for v in point[:2]]
+                if any(type(v) not in (int,float) or not math.isfinite(v) for v in xy):
+                    raise ValueError('invalid position')
+                points.append(xy+point[2:])
+            rings.append(points)
+        result.append(rings)
+    return dict(g,coordinates=result[0] if g['type']=='Polygon' else result)
 
 def _vworld_features(params,max_pages,size):
     features=[];expected_pages=None;expected_records=None
@@ -461,8 +495,11 @@ def _vworld_features(params,max_pages,size):
             raise UpstreamError('VWorld 조회 자료 불완전 · 빈 페이지.')
         if batch and (total<page or count==0):
             raise UpstreamError('VWorld 조회 자료 불완전 · 페이지 정보 불일치.')
-        if any(not isinstance(f,dict) or not isinstance(f.get('properties'),dict) or not isinstance(f.get('geometry'),dict) or f['geometry'].get('type') not in ('Polygon','MultiPolygon') or not isinstance(f['geometry'].get('coordinates'),list) or not f['geometry']['coordinates'] for f in batch):
-            raise UpstreamError('VWorld 조회 자료 불완전 · 잘못된 도형 행.')
+        try:
+            if any(not isinstance(f,dict) or not isinstance(f.get('properties'),dict) for f in batch):raise ValueError('feature')
+            batch=[dict(f,geometry=_normalize_vworld_geometry(f.get('geometry'))) for f in batch]
+        except (ValueError,TypeError,OverflowError):
+            raise UpstreamError('VWorld 조회 자료 불완전 · 잘못된 도형 행.') from None
         if total>1:
             # Identical page contents cannot establish complete coverage.
             signature=tuple(sorted(hashlib.sha256(json.dumps(f,sort_keys=True).encode()).digest() for f in batch))
@@ -519,7 +556,7 @@ def layer(lon,lat,kind='gis'):
             if raw_parcel:invalid_parcels.add(raw_parcel)
             continue
         # Geometry duplicates with conflicting attributes must not be silently scored.
-        stable=geometry_key(g)
+        stable=geometry_key(g,precision=12)
         if raw_pk:pk_shapes[raw_pk].add(stable)
         if raw_parcel:parcel_shapes[raw_parcel].add(stable)
         unsupported=[]

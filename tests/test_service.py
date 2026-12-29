@@ -95,6 +95,23 @@ class Service(unittest.TestCase):
                 import_map.main(stem,[x,y])
             self.assertEqual(out.read_bytes(),before)
             dbf.write_bytes(original)
+            # A structurally corrupt internal polygon record must stop the
+            # entire import, in either order and with either center mode.
+            shp=stem.with_suffix('.shp');original_shp=shp.read_bytes()
+            good=polygon([same]);bad_count=bytearray(good);struct.pack_into('<i',bad_count,40,6)
+            bad_offset=bytearray(good);struct.pack_into('<i',bad_offset,44,1)
+            bad_parts=bytearray(good);struct.pack_into('<i',bad_parts,36,2)
+            for malformed in (bytes(bad_count),bytes(bad_offset),bytes(bad_parts),good[:36]):
+                for index in (0,1,len(records)-1):
+                    corrupted=[blob for blob,_ in records];corrupted[index]=malformed
+                    with shp.open('wb') as f:
+                        f.write(b'\0'*100)
+                        for i,blob in enumerate(corrupted):f.write(struct.pack('>ii',i+1,len(blob)//2)+blob)
+                    for center in ([x,y],None):
+                        with self.subTest(layout=len(malformed),index=index,center=center),patch.object(import_map,'ROOT',Path(d)),self.assertRaisesRegex(ValueError,'SHP polygon record layout mismatch'):
+                            import_map.main(stem,center)
+                        self.assertEqual(out.read_bytes(),before)
+            shp.write_bytes(original_shp)
             for bad in ('EPSG:15186','EPSG:51860','unrelated 5186'):
                 stem.with_suffix('.prj').write_text(bad,encoding='ascii')
                 with patch.object(import_map,'ROOT',Path(d)),self.assertRaisesRegex(ValueError,'EPSG:5186 required'):
