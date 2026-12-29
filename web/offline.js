@@ -33,12 +33,24 @@ async function api(path,data){
     if(!hit('explicit_patterns'))tools=tools.filter(n=>n!=='patterns');
     if(!tools.includes('similar'))tools.push('similar');
   }
-  if(aggregateCount&&!tools.includes('similar'))tools.push('similar');
+  if(aggregateCount&&!causeQuery)tools=['similar'];
   if(hit('profile_rate')&&!causeQuery){
     if(!hit('explicit_patterns'))tools=tools.filter(n=>n!=='patterns');
     if(!tools.includes('profile'))tools.unshift('profile');
   }
   if(hit('conditional_severity')&&!tools.includes('profile'))tools.unshift('profile');
+  function overviewTools(){
+      const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const attr='(?:'+R.attribute_aliases.flatMap(g=>Object.entries(g).flatMap(([k,v])=>[k,...v])).map(escape).join('|')+')';
+      if(/^(?:정보가없는경우|층수가잘못된건물|등록되지않은용도|빈특성)/.test(compact)&&!item.reason)return null;
+      const number=compact.match(new RegExp(R.rank_meaning_number));
+      if(number&&item.rank!==Number(number[1]))return null;
+      const body=compact.replace(/[?？.!！]+$/,'');
+      const matched=R.overview_queries.find(([p])=>new RegExp('^(?:'+p.split('<ATTR>').join(attr).split('<END>').join(R.overview_end).split('<NUMBER>').join('[0-9]+(?:\\.[0-9]+)?')+')$').test(body));
+      return matched?matched[1].slice():null;
+  }
+  const overview=!(aggregateCount||causeQuery||hit('profile_rate'))?overviewTools():null;
+  if(overview!==null)tools=overview;
   const checkOnly=tools.length===1&&tools[0]==='check'&&!(hit('cas_specific')&&hit('cas_specific_measure'));
   let scopeText=checkOnly?compact.replace(new RegExp(R.prevention_goal,'g'),''):compact;
   if(hit('conditional_severity'))scopeText=scopeText.replace(new RegExp(R.conditional_severity,'g'),'');
@@ -67,7 +79,7 @@ async function api(path,data){
     return false;
   });
   if(mismatch||Array.from(compact.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
-  const quantitative=!checkOnly&&(tools.some(n=>['profile','patterns','similar'].includes(n))||hit('ambiguous')||((hit('cas')||hit('prop'))&&hit('cause_measure')));
+  const quantitative=!checkOnly&&(tools.some(n=>['profile','patterns','similar'].includes(n))||overview!==null||hit('ambiguous')||((hit('cas')||hit('prop'))&&hit('cause_measure')));
   if(quantitative){
     if(hit('unsupported_filter'))return guard('unsupported_filter');
     if(hit('slice_clause')&&!causeQuery&&!hit('profile_rate'))return guard('unsupported_filter');
@@ -79,13 +91,7 @@ async function api(path,data){
     }
     if(hit('profile_rate')&&!causeQuery&&!hit('slice_rate_query'))return guard('unsupported_filter');
     if(!aggregateCount&&!causeQuery&&!hit('profile_rate')){
-      const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      const attr='(?:'+R.attribute_aliases.flatMap(g=>Object.entries(g).flatMap(([k,v])=>[k,...v])).map(escape).join('|')+')';
-      if(/^(?:정보가없는경우|층수가잘못된건물|등록되지않은용도|빈특성)/.test(compact)&&!item.reason)return guard('unsupported_filter');
-      const number=compact.match(new RegExp(R.rank_meaning_number));
-      if(number&&item.rank!==Number(number[1]))return guard('unsupported_filter');
-      const body=compact.replace(/[?？.!！]+$/,'');
-      if(!R.overview_queries.some(p=>new RegExp('^(?:'+p.split('<ATTR>').join(attr).split('<END>').join(R.overview_end).split('<NUMBER>').join('[0-9]+(?:\\.[0-9]+)?')+')$').test(body)))return guard('unsupported_filter');
+      if(overview===null)return guard('unsupported_filter');
     }
 
   }

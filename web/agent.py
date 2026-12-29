@@ -79,17 +79,17 @@ ROUTING={
     'occurrence':r'불(?:이)?(?:잘|자주|쉽게)(?:나|날|붙)|화재(?:가)?(?:잘|자주|쉽게)(?:발생|나|날)|화재(?:발생)?빈도(?:가|는)?(?:높|많)|화재(가)?(날|발생할|생길)(가능성|확률)|발화가능성|화재(가|의)?(확률|위험|발생위험|날가능성)|불(이)?(날|붙을)확률|(타버릴|탈)(가능성|확률)|불(이)?붙을(가능성|확률)|화재(가)?일어날|발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
     'causal':r'안전(성)?(인증|등급|판정)|화재(를)?일으|불(을)?일으|(?<![요원])인과|유발|원인(이야|인가|이지|인가요|일까|이다|판정|확정|예측|추정|증명)|때문에(불|화재|피해)|왜(불|화재)|무엇(이|때문에)(불|화재)|어떤(조건|구조|특성)이(화재|피해)를(일으|유발)|확실(히|하게)(안전|위험)|안전(한가|한지|한편|한건|한거|한곳|하다고|하니|하냐|하나요|할까|할까요|해(?!지)|하다(?!지)|하게봐|도|정도|수준|지수|성?(순위|점수|백분위|등급|평가))|위험도(순위|점수|등급|평가)|안심(해|하|할|할수|가능)|걱정(안해|하지않아|할필요|없)|위험하지않|점검(을)?통과|법적(으로)?안전',
     # Explicit individual record requests always outrank aggregate signals.
-    'individual_history':r'(사고|출동|신고)(가|이)?(있었|있던|있었는지)|화재이력|(불|화재)(이|가)?(발생한|났던|난)(적|날짜|시기|횟수|기록|이력|해)|(신고|출동|화재발생|사고)(내역|기록|이력|일자|날짜)|개별(건물|사건)의?(화재|신고)이력|날짜|언제|어제|지난달|지난해|주소|실제이력|(이건물|여기|해당건물|우리건물|선택한건물)(?![과와](?:비슷|유사|같|동일)).{0,45}(불(이)?났|화재(가)?났|화재(가)?발생했|화재기록|화재내역|신고기록|출동기록)',
+    'individual_history':r'(사고|출동|신고)(가|이)?(있었|있던|있었는지)|화재이력|(불|화재)(이|가)?(발생한|났던|난)(적|날짜|시기|횟수|기록|이력|해)|(신고|출동|화재발생|사고)(내역|기록|이력|일자|날짜)|개별(건물|사건)의?(화재|신고)이력|날짜|언제|어제|지난달|지난해|주소|실제이력|(이건물|여기|해당건물|우리건물|선택한건물)(?![과와](?:비슷|유사|닮|같|동일)).{0,45}(불(이)?났|화재(가)?났|화재(가)?발생했|화재기록|화재내역|신고기록|출동기록)',
     # The source contains anonymized characteristics, not individual building/fire/casualty histories.
     'individual_stats':r'(?:이건물|여기|해당건물|우리건물|선택한건물|개별건물)(?:의|에서|에|은|는|이|가)?(?:과거|지금까지|최근)?(?:발생한|발생했던)?(?:화재(?:가|의)?(?:발생)?(?:건수|횟수|몇건|몇번|몇회)|불(?:이)?(?:난)?(?:횟수|건수)|(?:화재(?:당시|로|에서)?|불로)?(?:사상자|사망자|부상자|인명피해|피해자)(?:의)?(?:수|인원|몇명|몇사람|는몇명|가몇명|몇명이었)|(?:다친|다쳤던|죽은|사망한|부상당한|숨진)(?:사람|인원)(?:은|는|이|가)?몇명|몇(?:명|사람)(?:이|이나|은|이나)?(?:다쳤|다치|다친|죽었|사망|부상|숨졌|숨진|피해))',
     'profile_rate':r'(?:같은|동일한?)(?:조건|특성|속성)(?:에서|의|을가진|에해당하는|인)?(?:(?:과거|학습)?화재(?:중|에서|의)|과거|학습)?(?:대형)?(?:재산피해|물적피해|인명피해|피해)(?:화재)?(?:의|은|는|가)?(?:비율|비중|구성비|퍼센트|%)',
-    'aggregate_count':r'(?:비슷한|유사한?|같은특성의|같은조건의).{0,24}(?:화재|사례|사건).{0,12}(?:몇번|몇회|몇건|얼마나|건수)',
+    'aggregate_count':r'(?:비슷한|유사한?|닮은|같은특성의|같은조건의|동일한특성의|동일한조건의).{0,24}(?:화재|사례|사건).{0,12}(?:몇번|몇회|몇건|얼마나|건수)',
     'history_count':r'몇번|몇회',
-    'individual_count':r'(이건물|여기|해당건물|우리건물|선택한건물|개별건물)(?![과와](?:비슷|유사|같|동일)).{0,45}(?:몇번|몇회|몇건)',
+    'individual_count':r'(이건물|여기|해당건물|우리건물|선택한건물|개별건물)(?![과와](?:비슷|유사|닮|같|동일)).{0,45}(?:몇번|몇회|몇건)',
     'conditional_severity':r'(?:불이?나면|화재가?(?:나면|발생하면|발생했을때)|화재시)(?:재산피해|물적피해|피해)(?:가|는|이)?(?:클|커|큰|크|높|심|많|어느정도|얼마나)',
     'conditional_probability':r'(?:재산피해|물적피해|대형피해|피해규모)[^?？,.!！;；，]{0,16}(?:확률|가능성|예측)|(?:피해가|피해는)[^?？,.!！;；，]{0,12}(?:확률|가능성)',
     'cause_measure':r'비율|구성비|비중|퍼센트|%|몇건|얼마나|건수|빈도',
-    'slice_count_query':r'^(?:과거)?(?:(?:이건물|선택한건물|해당건물|이공장)(?:과|와))?(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:비슷한|유사한?|같은특성의|같은조건의|동일한특성의)(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:화재(?:사례)?|사례|사건)(?:가|는|은|이|의)?(?:(?:몇(?:건|번|회)|얼마나)(?:이야|인가요|인가|이니|이었어|있었어|있었나요|발생했어|발생했나요|있나요|있어|됩니까|돼|되나요|이지|일까|입니까|입니다)?|건수(?:는|가|를)?(?:알려줘|알려주세요|얼마나돼|몇건이야|몇건인가요)?)[?？.!！]*$',
+    'slice_count_query':r'^(?:과거)?(?:(?:이건물|선택한건물|해당건물|이공장)(?:과|와))?(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:비슷한|유사한?|닮은|같은특성의|같은조건의|동일한특성의|동일한조건의)(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:화재(?:사례)?|사례|사건)(?:가|는|은|이|의)?(?:(?:몇(?:건|번|회)|얼마나)(?:이야|인가요|인가|이니|이었어|있었어|있었나요|발생했어|발생했나요|있나요|있어|됩니까|돼|되나요|이지|일까|입니까|입니다)?|건수(?:는|가|를)?(?:알려줘|알려주세요|얼마나돼|몇건이야|몇건인가요)?)[?？.!！]*$',
     'slice_cause_query':r'^(?:과거)?(?:(?:유사(?:한)?|비슷한)(?:화재|사례|화재사례)(?:의|에서)?)?<CAUSE>(?:(?:와|과|및|,|·)<CAUSE>)*(?:은|는|이|가|의)?(?:비율|구성비|비중|퍼센트|%|몇건|건수|빈도)(?:은|는|이|가|를)?(?:얼마나(?:돼|되나요|되나|되죠|됩니까)?|몇(?:건|퍼센트)(?:이야|인가요|인가)?|이야|인가요|알려줘|알려주세요|보여줘|보여주세요|되나요|돼)?[?？.!！]*$',
     'slice_rate_query':r'^(?:같은|동일한?)(?:조건|특성|속성)(?:에서|의|을가진|에해당하는|인)?(?:(?:과거|학습)?화재(?:중|에서|의)|과거|학습)?(?:대형)?(?:재산피해|물적피해|인명피해|피해)(?:화재)?(?:의|은|는|가)?(?:비율|비중|구성비|퍼센트|%)(?:(?:과|와|및)(?:순위|점수|백분위))?(?:은|는|이|가|를)?(?:얼마나(?:돼|되나요|되나|됩니까)?|알려줘|알려주세요|보여줘|보여주세요|인가요|이야)?[?？.!！]*$',
     # Unsupported dimensions, negated cohorts, thresholds and comparisons
@@ -99,27 +99,32 @@ ROUTING={
     # Full-input allowlist for broad evidence, including compound requests.
     # Only enumerated selected-profile attributes and question suffixes are optional.
     # No free-text prefix/suffix may silently become an aggregate answer.
+    # A matched full-question template selects its evidence tools directly.
+    # Empty tools denotes an intentionally open-ended overview (Solar may choose).
+    # Python and the generated offline demo consume this same contract.
     'overview_queries':[
-        r'(?:(?:과거화재기록에서)?(?:이건물|선택한건물|해당건물|같은건물|건물|정보가없는경우|층수가잘못된건물|등록되지않은용도|빈특성|(?:지상)?[0-9]+층(?:짜리)?(?:<ATTR>)?(?:건물)?|(?:<ATTR>)(?:<ATTR>)?(?:건물)?)(?:의|이|가|은|는)?)?(?:대형)?(?:재산피해|물적피해|인명피해|사상피해|사상자피해|피해)?(?:순위|점수|백분위|상대적?위치|어느정도위치|건물정보|건물특징|특성|피해정도)(?:근거)?(?:은|는|이|가|를|을)?<END>',
-        r'<ATTR>(?:이|가|은|는)?과거화재기록에서어느정도위치인지알고싶어요',
-        r'(?:이건물|선택한건물|해당건물)(?:의)?(?:대형)?(?:재산피해|인명피해|피해)?점수<NUMBER>가무슨뜻인가요',
-        r'(?:이건물|선택한건물|해당건물)(?:을|를)?설명해(?:줘|주세요)',
-        r'(?:대형)?(?:재산피해|인명피해|피해)?(?:통계|비율|패턴|조건조합|비교군|근거)(?:은|는|이|가|를|을)?<END>',
-        r'(?:같은건물)?(?:대형)?(?:재산피해|인명피해|피해)?(?:조건조합의(?:재검정)?통계|비교군)(?:은|는|이|가|를|을)?<END>',
-        r'두조건(?:조합의원자료비율을숫자로보여줘|과각각의비율비교)',
-        r'이건물에서함께나타난두항목과하나씩나타난때의수치를나란히보여줘',
-        r'(?:(?:대형)?(?:재산|인명)?피해(?:가)?왜(?:커|큰|크|높|심)|왜(?:대형)?(?:재산|인명)?피해(?:가)?(?:커|큰|크|높|심))(?:어|아|요|나요|한가요|은가요|가요|니|지|한지|은지|한거야)?',
-        r'(?:불이?나면|화재가?(?:나면|발생하면|발생했을때)|화재시)(?:재산피해|물적피해|피해)(?:가|는|이)?(?:클까|커|큰가요|크나요|높나요|심한가요|많나요|어느정도|얼마나커)(?:요)?',
-        r'(?:(?:이건물|선택한건물|해당건물|이공장)(?:과|와))?(?:과거)?(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:(?:비슷한|유사한?|닮은|같은특성의|같은조건의)(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:화재(?:사례)?|사례|사건)(?:의|에서|은|는|이|가|를|을)?(?:기록되었던)?(?:발화요인|발화원인|원인)?|(?:인명피해|대형재산피해|재산피해)?사례(?:에서기록되었던)?(?:발화요인|발화원인)?|발화요인|발화원인)(?:별)?(?:빈도)?(?:상위3개)?(?:은|는|이|가|를|을)?<END>',
-        r'(?:(?:이건물|선택한건물|해당건물)(?:과|와))?(?:과거)?(?:(?:비슷한|유사한?)화재(?:는|가|의|에서)?)?(?:(?:주로|보통|대체로|흔히)어떤(?:발화요인|원인)으로|어떤(?:발화요인|원인)으로(?:주로|보통|대체로|흔히)?)(?:불이났|화재가발생했|발생했)(?:어|어요|나요|습니까|는지)?',
-        r'(?:사망(?:자)?(?:또는|혹은|이거나|거나)부상(?:자)?|부상(?:자)?(?:또는|혹은|이거나|거나)사망(?:자)?)(?:유사사례|순위|백분위|점수)(?:은|는|이|가|를|을)?<END>',
-        r'순위와안전점검항목',
-        r'사례와현장점검',
-        r'피해통계와유사사례',
-        r'이건물의특성과점검항목',
-        r'선택한건물의피해점수와비슷한사건유형을같이보고싶어요',
-        r'<ATTR>의인명피해점수와담당자점검질문을알려주세요',
-        r'건물특성과피해순위를확인할게요'
+        ['(?:(?:과거화재기록에서)?(?:이건물|선택한건물|해당건물|같은건물|건물|정보가없는경우|층수가잘못된건물|등록되지않은용도|빈특성|(?:지상)?[0-9]+층(?:짜리)?(?:<ATTR>)?(?:건물)?|(?:<ATTR>)(?:<ATTR>)?(?:건물)?)(?:의|이|가|은|는)?)?(?:대형)?(?:재산피해|물적피해|인명피해|사상피해|사상자피해|피해)?(?:순위|점수|백분위|상대적?위치|어느정도위치|건물정보|건물특징|특성|피해정도)근거(?:은|는|이|가|를|을)?<END>',['profile', 'patterns']],
+        ['(?:(?:과거화재기록에서)?(?:이건물|선택한건물|해당건물|같은건물|건물|정보가없는경우|층수가잘못된건물|등록되지않은용도|빈특성|(?:지상)?[0-9]+층(?:짜리)?(?:<ATTR>)?(?:건물)?|(?:<ATTR>)(?:<ATTR>)?(?:건물)?)(?:의|이|가|은|는)?)?(?:대형)?(?:재산피해|물적피해|인명피해|사상피해|사상자피해|피해)?(?:순위|점수|백분위|상대적?위치|어느정도위치|건물정보|건물특징|특성|피해정도)(?:은|는|이|가|를|을)?<END>',['profile']],
+        ['<ATTR>(?:이|가|은|는)?과거화재기록에서어느정도위치인지알고싶어요',['profile']],
+        ['(?:이건물|선택한건물|해당건물)(?:의)?(?:대형)?(?:재산피해|인명피해|피해)?점수<NUMBER>가무슨뜻인가요',['profile']],
+        ['(?:이건물|선택한건물|해당건물)(?:을|를)?설명해(?:줘|주세요)',[]],
+        ['(?:대형)?(?:재산피해|인명피해|피해)?(?:통계|비율|패턴|조건조합|비교군|근거)(?:은|는|이|가|를|을)?<END>',['patterns']],
+        ['(?:같은건물)?(?:대형)?(?:재산피해|인명피해|피해)?(?:조건조합의(?:재검정)?통계|비교군)(?:은|는|이|가|를|을)?<END>',['patterns']],
+        ['두조건(?:조합의원자료비율을숫자로보여줘|과각각의비율비교)',['patterns']],
+        ['이건물에서함께나타난두항목과하나씩나타난때의수치를나란히보여줘',['patterns']],
+        ['(?:(?:대형)?(?:재산|인명)?피해(?:가)?왜(?:커|큰|크|높|심)|왜(?:대형)?(?:재산|인명)?피해(?:가)?(?:커|큰|크|높|심))(?:어|아|요|나요|한가요|은가요|가요|니|지|한지|은지|한거야)?',['patterns']],
+        ['(?:불이?나면|화재가?(?:나면|발생하면|발생했을때)|화재시)(?:재산피해|물적피해|피해)(?:가|는|이)?(?:클까|커|큰가요|크나요|높나요|심한가요|많나요|어느정도|얼마나커)(?:요)?',['profile']],
+        ['(?:(?:이건물|선택한건물|해당건물|이공장)(?:과|와))?(?:과거)?(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:(?:비슷한|유사한?|닮은|같은특성의|같은조건의|동일한특성의|동일한조건의)(?:(?:인명피해|대형재산피해|재산피해)(?:가|이)?(?:있는|발생한|입은)?)?(?:화재(?:사례)?|사례|사건)(?:의|에서|은|는|이|가|를|을)?(?:기록되었던)?(?:발화요인|발화원인|원인)?|(?:인명피해|대형재산피해|재산피해)?사례(?:에서기록되었던)?(?:발화요인|발화원인)?|발화요인|발화원인)(?:별)?(?:빈도)?(?:상위3개)?(?:은|는|이|가|를|을)?<END>',['similar']],
+        ['(?:(?:이건물|선택한건물|해당건물)(?:과|와))?(?:과거)?(?:(?:비슷한|유사한?)화재(?:는|가|의|에서)?)?(?:(?:주로|보통|대체로|흔히)어떤(?:발화요인|원인)으로|어떤(?:발화요인|원인)으로(?:주로|보통|대체로|흔히)?)(?:불이났|화재가발생했|발생했)(?:어|어요|나요|습니까|는지)?',['similar']],
+        ['(?:사망(?:자)?(?:또는|혹은|이거나|거나)부상(?:자)?|부상(?:자)?(?:또는|혹은|이거나|거나)사망(?:자)?)(?:유사사례)(?:은|는|이|가|를|을)?<END>',['similar']],
+        ['(?:사망(?:자)?(?:또는|혹은|이거나|거나)부상(?:자)?|부상(?:자)?(?:또는|혹은|이거나|거나)사망(?:자)?)(?:순위|백분위|점수)(?:은|는|이|가|를|을)?<END>',['profile']],
+        ['순위와안전점검항목',['profile', 'check']],
+        ['사례와현장점검',['similar', 'check']],
+        ['피해통계와유사사례',['patterns', 'similar']],
+        ['이건물의특성과점검항목',['profile', 'check']],
+        ['선택한건물의피해점수와비슷한사건유형을같이보고싶어요',['profile', 'similar']],
+        ['<ATTR>의인명피해점수와담당자점검질문을알려주세요',['profile', 'check']],
+        ['건물특성과피해순위를확인할게요',['profile']],
     ],
     'overview_end':r'(?:몇등(?:인가요|이야|인가)?|몇점(?:인가요|이야)?|알려(?:줘|주세요)|보여(?:줘|주세요)|찾아(?:줘|주세요)|보고싶(?:어|어요|습니다)|궁금(?:해|해요|합니다)|정리해(?:줘|주세요)|확인하고싶(?:어|어요)|무엇인가요|있어|있나요|인가요|이야|어때|어떤가요)?',
     'rank_meaning_number':r'점수([0-9]+(?:\.[0-9]+)?)가무슨뜻인가요',
@@ -220,16 +225,19 @@ def question_evidence(attrs,t,tool,q):
     return result
 
 
-def whole_overview(compact,attrs,t):
+def overview_tools(compact,attrs,t):
     labels=sorted({term for group in ROUTING['attribute_aliases'] for label,aliases in group.items() for term in [label,*aliases]},key=lambda a:(-len(a),a))
     attr='(?:'+'|'.join(map(re.escape,labels))+')'
-    if attrs is not None and re.match(r'정보가없는경우|층수가잘못된건물|등록되지않은용도|빈특성',compact) and profile(attrs):return False
+    if attrs is not None and re.match(r'정보가없는경우|층수가잘못된건물|등록되지않은용도|빈특성',compact) and profile(attrs):return None
     number=re.search(ROUTING['rank_meaning_number'],compact)
     if number and attrs is not None:
         value=lookup(attrs,t)
-        if value.get('rank')!=float(number[1]):return False
+        if value.get('rank')!=float(number[1]):return None
     body=compact.rstrip('?？.!！')
-    return any(re.fullmatch(p.replace('<ATTR>',attr).replace('<END>',ROUTING['overview_end']).replace('<NUMBER>',r'[0-9]+(?:\.[0-9]+)?'),body) for p in ROUTING['overview_queries'])
+    for p,tools in ROUTING['overview_queries']:
+        if re.fullmatch(p.replace('<ATTR>',attr).replace('<END>',ROUTING['overview_end']).replace('<NUMBER>',r'[0-9]+(?:\.[0-9]+)?'),body):
+            return list(tools)
+    return None
 
 
 def route(q,t,attrs=None):
@@ -249,11 +257,13 @@ def route(q,t,attrs=None):
     if cause_query:
         if 'patterns' in names and not hit('explicit_patterns'):names.remove('patterns')
         if 'similar' not in names:names.append('similar')
-    if aggregate_count and 'similar' not in names:names.append('similar')
+    if aggregate_count and not cause_query:names=['similar']
     if hit('profile_rate') and not cause_query:
         if 'patterns' in names and not hit('explicit_patterns'):names.remove('patterns')
         if 'profile' not in names:names.insert(0,'profile')
     if hit('conditional_severity') and 'profile' not in names:names.insert(0,'profile')
+    overview=overview_tools(compact,attrs,t) if not (aggregate_count or cause_query or hit('profile_rate')) else None
+    if overview is not None:names=overview
     check_only=names==['check'] and not (hit('cas_specific') and hit('cas_specific_measure'))
     # Mask only an explicit prevention-purpose phrase, not an independent
     # occurrence/safety question elsewhere in a multi-part request.
@@ -278,7 +288,7 @@ def route(q,t,attrs=None):
     if conflicts_with_selection(compact,attrs):return guard('mismatch')
     # Complete template match, not a substring hit, for numerical slices.
     # Check-only requests retain the existing prevention/safety behavior.
-    quantitative=not check_only and (any(n in names for n in ('profile','patterns','similar')) or hit('ambiguous') or ((hit('cas') or hit('prop')) and hit('cause_measure')))
+    quantitative=not check_only and (any(n in names for n in ('profile','patterns','similar')) or overview is not None or hit('ambiguous') or ((hit('cas') or hit('prop')) and hit('cause_measure')))
     if quantitative:
         if hit('unsupported_filter'):return guard('unsupported_filter')
         if hit('slice_clause') and not (cause_query or hit('profile_rate')):return guard('unsupported_filter')
@@ -287,7 +297,7 @@ def route(q,t,attrs=None):
             aliases='(?:'+'|'.join(re.escape(a) for a in sorted((a for terms in ROUTING['cause_aliases'].values() for a in terms),key=lambda a:(-len(a),a)))+')'
             if not re.search(ROUTING['slice_cause_query'].replace('<CAUSE>',aliases),compact):return guard('unsupported_filter')
         if hit('profile_rate') and not cause_query and not hit('slice_rate_query'):return guard('unsupported_filter')
-        if not (aggregate_count or cause_query or hit('profile_rate')) and not whole_overview(compact,attrs,t):return guard('unsupported_filter')
+        if not (aggregate_count or cause_query or hit('profile_rate')) and overview is None:return guard('unsupported_filter')
     if names:return dict(guard='',message='',required=names,fallback=names)
     # An open-ended, clearly map-related question allows Solar to select a
     # supported tool semantically; plain offline fallback gives an overview.

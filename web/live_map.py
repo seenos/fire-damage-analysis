@@ -109,22 +109,42 @@ def floors(x):
     except (TypeError,ValueError,OverflowError):return 0
 
 def text(x):return str(x or '').strip()
+def _use_class(raw):
+    use=text(raw)
+    narrower={'15000':'숙박시설','11000':'노유자시설','14200':'일반업무','10000':'교육시설','10004':'교육시설'}
+    return narrower.get(use) or USE_NAMES.get(use,USE_CODES.get(use,''))
+
+def _wall_class(raw):
+    wall=text(raw)
+    return WALL_NAMES.get(wall,WALL_CODES.get(wall,'') if wall.isdigit() else '')
+
+def _category_present(raw):
+    return isinstance(raw,bool) or text(raw) not in ('','0','미상','미확인','해당없음')
+
+def _hub_class(p,name,code,normalize):
+    # A code-only response is evidence, not a missing name. If both fields
+    # are supplied, do not silently prefer a supported class over an explicit
+    # incompatible or unsupported value (e.g. steel codes 31 and 32).
+    values=[normalize(p.get(k)) for k in (name,code) if _category_present(p.get(k))]
+    return values[0] if values and all(v==values[0] for v in values) else ''
+
 def attrs(p,hub=False):
-    use=text(p.get('mainPurpsCdNm') if hub else p.get('usability'))
-    wall=text(p.get('strctCdNm') if hub else p.get('strct_cd'))
-    # Map only compatible categories or confirmed narrower codes.
-    # 14000 also includes public offices; 08000 includes transport classes not trained here.
-    # Do not equate either with 일반업무 or another existing model.
-    mapped={'15000':'숙박시설','11000':'노유자시설','14200':'일반업무','10000':'교육시설','10004':'교육시설'}.get(use)
-    if not mapped:
-        mapped=USE_NAMES.get(use,USE_CODES.get(use,''))
-    return [mapped,WALL_NAMES.get(wall,WALL_CODES.get(wall,'') if wall.isdigit() else ''),floors(p.get('grndFlrCnt') if hub else p.get('grnd_flr'))]
+    if hub:
+        use=_hub_class(p,'mainPurpsCdNm','mainPurpsCd',_use_class)
+        wall=_hub_class(p,'strctCdNm','strctCd',_wall_class)
+    else:
+        use=_use_class(p.get('usability'));wall=_wall_class(p.get('strct_cd'))
+    return [use,wall,floors(p.get('grndFlrCnt') if hub else p.get('grnd_flr'))]
 
 def unsupported_attributes(p,normalized,hub=False):
-    # An explicitly recorded but unmodelled category is not missing.
-    # Neither GIS nor HUB can overwrite it with a different supported class.
-    keys=('mainPurpsCdNm','strctCdNm') if hub else ('usability','strct_cd')
-    return [i for i,k in enumerate(keys) if text(p.get(k)) not in ('','0','미상','미확인','해당없음') and not normalized[i]]
+    # Missing and explicitly invalid/unmodelled attributes are different.
+    # An exact building ID never authorizes overwriting a conflicting source.
+    keys=(('mainPurpsCdNm','mainPurpsCd'),('strctCdNm','strctCd')) if hub else (('usability',),('strct_cd',))
+    out=[i for i,group in enumerate(keys) if not normalized[i] and any(_category_present(p.get(k)) for k in group)]
+    raw=p.get('grndFlrCnt') if hub else p.get('grnd_flr')
+    if not normalized[2] and raw is not None and (not isinstance(raw,str) or raw.strip() not in ('','미상','미확인','해당없음')):
+        out.append(2)
+    return out
 
 
 def pnu(p):
@@ -187,20 +207,15 @@ def candidate_parcel(feature):
     d=0.00002
     bbox=','.join(f'{v:.9f}' for v in (lon-d,lat-d,lon+d,lat+d))
     params=vw_params()|dict(service='data',request='GetFeature',data='LP_PA_CBND_BUBUN',geomFilter='BOX('+bbox+')',size='100',page='1')
-    payload=fetch_json(VW+'data',params)
-    try:r=response(payload)
-    except UpstreamError:raise UpstreamError('연속지적도 조회 거부 · VWorld 이용 권한 확인') from None
-    if r['status']=='NOT_FOUND':return '','해당 내부 좌표의 지적도 필지 없음'
-    try:
-        total=int(r.get('page',{}).get('total',1));batch=r['result']['featureCollection']['features']
-        if total!=1 or not isinstance(batch,list) or len(batch)>100:raise ValueError()
-    except (KeyError,TypeError,ValueError):raise UpstreamError('지적도 필지 자료 불완전 또는 형식 오류.') from None
+    try:batch=_vworld_features(params,1,100)
+    except UpstreamError as exc:raise UpstreamError('연속지적도 조회 보류 · '+str(exc)) from None
+    if not batch:return '','해당 내부 좌표의 지적도 필지 없음'
     # Reject missing PNU, boundary-only intersections and multiple containing features.
     containing=[]
     for f in batch:
         if not isinstance(f,dict):continue
         g=f.get('geometry') or {};prop=f.get('properties') or {}
-        if isinstance(g,dict) and isinstance(prop,dict) and point_in_polygon(g,point):containing.append(pnu(prop))
+        if isinstance(g,dict) and isinstance(prop,dict) and valid_geometry(g) and point_in_polygon(g,point):containing.append(pnu(prop))
     if len(containing)!=1 or not containing[0]:return '','지적도 필지 단일 확인 불가'
     return containing[0],'건물 내부 좌표의 연속지적도 필지 참고'
 
@@ -253,8 +268,9 @@ def valid_geometry(geometry):
                     pts.append(coord(*v[:2]))
                 if pts[0]!=pts[-1]:return False
                 raw=pts[:-1]
-                if len(set(raw))<3 or any(a==b for a,b in zip(pts,pts[1:])):return False
-                # Remove harmless middle vertices only for topology checks.
+                if len(set(raw))<3:return False
+                # Consecutive repeats and harmless middle vertices do not change
+                # the footprint. Remove them before topology/identity comparison.
                 r=list(_remove_collinear_vertices(raw))
                 if len(r)<3 or len(set(r))!=len(r):return False
                 if any(orient(r[i-1],a,r[(i+1)%len(r)])==0 for i,a in enumerate(r)):return False
@@ -296,17 +312,18 @@ def polygons(geometry,lon,lat):
     polys=[cs] if gtype=='Polygon' else cs if gtype=='MultiPolygon' else []
     out=[]; scale=111320*math.cos(math.radians(lat))
     for poly in polys:
-        if not isinstance(poly,list):continue
+        if not isinstance(poly,list):return []
         for ring in poly:
-            if not isinstance(ring,list) or len(ring)<4 or len(ring)>20000:continue
+            if not isinstance(ring,list) or len(ring)<4 or len(ring)>20000:return []
             try:
                 points=[]
                 for pair in ring:
                     x,y=float(pair[0]),float(pair[1]); dx,dy=(x-lon)*scale,(lat-y)*110968
                     if not all(math.isfinite(v) for v in (dx,dy)) or abs(dx)>3000 or abs(dy)>3000:raise ValueError()
                     points.append([round(dx,2),round(dy,2)])
-                if len(set(map(tuple,points)))>=3:out.append(points)
-            except (TypeError,ValueError,IndexError,OverflowError):continue
+                if len(set(map(tuple,points)))<3:return []
+                out.append(points)
+            except (TypeError,ValueError,IndexError,OverflowError):return []
     return out
 
 def _min_rotation(seq):
@@ -368,29 +385,86 @@ def geometry_key(geometry):
         value=('raw',geometry)
     return hashlib.sha256(json.dumps(value,ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:24]
 
+def _count(value):
+    # Page/record counts are integral nonnegative numbers, not booleans,
+    # decimals or missing metadata. VWorld and HUB use int or digit strings.
+    if type(value) is int and value>=0:return value
+    if isinstance(value,str) and re.fullmatch(r'[0-9]+',value):return int(value)
+    raise ValueError('invalid count')
+
+def _vworld_features(params,max_pages,size):
+    features=[];expected_pages=None;expected_records=None
+    for page in range(1,max_pages+1):
+        r=response(fetch_json(VW+'data',params|{'page':str(page)}))
+        if r['status']=='NOT_FOUND':
+            if page==1:
+                # First-page NOT_FOUND is a normal empty query, except when
+                # its own metadata advertises records/pages still to retrieve.
+                try:
+                    if _count(r.get('page',{}).get('total',0))>1 or _count(r.get('record',{}).get('total',0))>0:raise ValueError()
+                except (TypeError,ValueError,AttributeError):raise UpstreamError('VWorld 조회 자료 불완전.') from None
+                return []
+            raise UpstreamError('VWorld 조회 자료 불완전 · 다음 페이지 누락.')
+        try:
+            meta=r['page'];total=_count(meta['total']);batch=r['result']['featureCollection']['features']
+            current=_count(meta.get('current',page))
+            record_meta=r.get('record',{})
+            count=_count(record_meta['total']) if 'total' in record_meta else None
+        except (KeyError,TypeError,ValueError,AttributeError):raise UpstreamError('VWorld 조회 자료 형식 오류.') from None
+        if total>max_pages:raise UpstreamError('조회 영역에 자료가 너무 많습니다. 더 좁은 위치를 선택하세요.')
+        if expected_pages is None:expected_pages=total;expected_records=count
+        if total!=expected_pages or count!=expected_records or current!=page or not isinstance(batch,list) or len(batch)>size:
+            raise UpstreamError('VWorld 조회 자료 불완전 또는 형식 오류.')
+        if not batch and (page>1 or total>1 or count):
+            raise UpstreamError('VWorld 조회 자료 불완전 · 빈 페이지.')
+        if batch and (total<page or count==0):
+            raise UpstreamError('VWorld 조회 자료 불완전 · 페이지 정보 불일치.')
+        features.extend(batch)
+        if page>=total:
+            if expected_records is not None and expected_records!=len(features):
+                raise UpstreamError('VWorld 조회 자료 불완전 · 전체 자료 수 불일치.')
+            return features
+    raise UpstreamError('VWorld 조회 자료 불완전.')
+
+def geometry_intersects_box(geometry,bounds):
+    # The API's BOX predicate is intersection, not containment of a centroid.
+    # Retain valid footprints crossing the boundary but never trust wholly
+    # displaced features. If no edge crosses, a filled part can cover the box.
+    xmin,ymin,xmax,ymax=bounds
+    def inside(p):return xmin<=p[0]<=xmax and ymin<=p[1]<=ymax
+    def segment(a,b):
+        # Liang–Barsky line clipping, inclusive for a touching boundary.
+        lo,hi=0.,1.
+        dx,dy=b[0]-a[0],b[1]-a[1]
+        for p,q in ((-dx,a[0]-xmin),(dx,xmax-a[0]),(-dy,a[1]-ymin),(dy,ymax-a[1])):
+            if p==0:
+                if q<0:return False
+            elif p<0:lo=max(lo,q/p)
+            else:hi=min(hi,q/p)
+            if lo>hi:return False
+        return True
+    polys=[geometry['coordinates']] if geometry['type']=='Polygon' else geometry['coordinates']
+    for poly in polys:
+        for ring in poly:
+            if any(inside(p) for p in ring) or any(segment(a,b) for a,b in zip(ring,ring[1:])):return True
+    return point_in_polygon(geometry,((xmin+xmax)/2,(ymin+ymax)/2))
+
 def layer(lon,lat,kind='gis'):
     if kind not in ('gis','spbd'):raise ValueError('지원하지 않는 지도 레이어')
     lon,lat=coord(lon,lat); dx=250/(111320*math.cos(math.radians(lat)));dy=250/110968
     bbox=','.join(f'{v:.7f}' for v in (lon-dx,lat-dy,lon+dx,lat+dy))
-    features=[];base=vw_params()|dict(service='data',request='GetFeature',data='LT_C_BLDGINFO' if kind=='gis' else 'LT_C_SPBD',geomFilter='BOX('+bbox+')',size='1000')
-    for page in range(1,5):
-        r=response(fetch_json(VW+'data',base|{'page':str(page)}))
-        if r['status']=='NOT_FOUND':break
-        try: total=int(r.get('page',{}).get('total',1)); batch=r['result']['featureCollection']['features']
-        except (KeyError,TypeError,ValueError):raise UpstreamError('VWorld 건물 자료 형식 오류.') from None
-        if total>4:raise UpstreamError('조회 영역에 건물이 너무 많습니다. 더 좁은 위치를 선택하세요.')
-        if not isinstance(batch,list):raise UpstreamError('VWorld 건물 자료 형식 오류.')
-        features.extend(batch)
-        if page>=total:break
+    bounds=tuple(map(float,bbox.split(',')))
+    base=vw_params()|dict(service='data',request='GetFeature',data='LT_C_BLDGINFO' if kind=='gis' else 'LT_C_SPBD',geomFilter='BOX('+bbox+')',size='1000')
+    features=_vworld_features(base,4,1000)
     out=[];seen={};pk_shapes=collections.defaultdict(set);parcel_shapes=collections.defaultdict(set)
     invalid_pks=set();invalid_parcels=set()
     for f in features:
         if not isinstance(f,dict):continue
         g=f.get('geometry') or {};p=f.get('properties') or {}
-        if not isinstance(g,dict) or not isinstance(p,dict):continue
+        if not isinstance(p,dict):continue
         raw_pk=text(p.get('mgmBldrgstPk') or p.get('mgm_bldrgst_pk')) if kind=='gis' else ''
         raw_parcel=pnu(p) if kind=='gis' else ''
-        rings=polygons(g,lon,lat) if valid_geometry(g) else []
+        rings=polygons(g,lon,lat) if isinstance(g,dict) and valid_geometry(g) and geometry_intersects_box(g,bounds) else []
         if not rings:
             if raw_pk:invalid_pks.add(raw_pk)
             if raw_parcel:invalid_parcels.add(raw_parcel)
@@ -410,7 +484,7 @@ def layer(lon,lat,kind='gis'):
             base=attrs(p);parcel=pnu(p);pk=text(p.get('mgmBldrgstPk') or p.get('mgm_bldrgst_pk'))
             note='VWorld GIS 속성 · 미확인·미지원 값은 산정 보류'
             unsupported=unsupported_attributes(p,base)
-            if unsupported:note+=' · 원자료 '+ '·'.join(['용도','구조'][i] for i in unsupported)+' 값 있음(지원 분류와 대응 불가)'
+            if unsupported:note+=' · 원자료 '+ '·'.join(['용도','구조','층수'][i] for i in unsupported)+' 값 있음(지원 분류와 대응 불가)'
         if stable in seen:
             row=out[seen[stable]]
             if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk or row.get('gis_unsupported',[])!=unsupported:
@@ -446,11 +520,13 @@ def hub_records(parcel):
     container=body.get('items') or {}; raw=container.get('item',[]) if isinstance(container,dict) else []
     if isinstance(raw,dict):raw=[raw]
     if not isinstance(raw,list):raise UpstreamError('건축HUB 자료 형식 오류.')
-    try: total=int(body.get('totalCount',0))
-    except (ValueError,TypeError):raise UpstreamError('건축HUB 자료 형식 오류.') from None
+    try: total=_count(body['totalCount'])
+    except (KeyError,ValueError,TypeError):raise UpstreamError('건축HUB 자료 형식 오류.') from None
     if total!=len(raw):raise UpstreamError('건축HUB 결과가 너무 많아 단일 건물 확인을 보류합니다.')
-    # API may return more than requested; enforce exact parcel ourselves.
-    return [r for r in raw if record_parcel(r)==parcel]
+    if any(not isinstance(r,dict) for r in raw):raise UpstreamError('건축HUB 자료 형식 오류.')
+    # Keep every advertised row, including a different or malformed parcel,
+    # so filtering cannot make a duplicate management PK appear unique.
+    return raw
 
 def preserve_hub_conflicts(feature,result):
     # Conflict is sticky for this loaded map. An inconclusive or contradictory
@@ -467,10 +543,10 @@ def reconcile(feature,records,reference_parcel='',source=''):
     # exact and unique in both layers; otherwise both sides must be unambiguous.
     original=feature.get('gis_attrs',feature['attrs']);pk=feature.get('hub_pk') if pnu(feature) and not reference_parcel else ''
     parcel=reference_parcel or pnu(feature)
+    matches=[r for r in records if isinstance(r,dict) and pk and text(r.get('mgmBldrgstPk'))==pk]
     records=[r for r in records if parcel and record_parcel(r)==parcel]
-    matches=[r for r in records if pk and text(r.get('mgmBldrgstPk'))==pk]
     if pk:
-        matched=matches[0] if len(matches)==1 and feature.get('unique_pk',False) else None
+        matched=matches[0] if len(matches)==1 and record_parcel(matches[0])==parcel and feature.get('unique_pk',False) else None
     else:
         # The visible subset may omit another building on the same parcel; do not
         # promote even one parcel candidate into building-level score evidence.
@@ -501,4 +577,4 @@ def hub_for_feature(feature):
     if not parcel:return preserve_hub_conflicts(feature,dict(attrs=feature.get('gis_attrs',feature['attrs']),note=source+' · 건축HUB 조회 보류',api_request_ok=False,record_count=0))
     records=hub_records(parcel)
     result=reconcile(feature,records,reference_parcel=parcel if not pnu(feature) else '',source=source)
-    return dict(result,api_request_ok=True,record_count=len(records))
+    return dict(result,api_request_ok=True,record_count=sum(record_parcel(r)==parcel for r in records))

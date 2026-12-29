@@ -53,6 +53,30 @@ class Integration(unittest.TestCase):
         row=geom();row['properties']['strct_cd']=''
         with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([row])):
             self.assertEqual(live_map.reconcile(live_map.layer(127,36.6)[0],[R])['attrs'],A)
+        # Code-only evidence, internally inconsistent HUB fields and invalid
+        # floor values are explicit values, not missing data.
+        for update,expected,index in [
+            ({'strctCdNm':'','strctCd':'32'},['공장시설','',2],1),
+            ({'strctCdNm':None,'strctCd':32},['공장시설','',2],1),
+            ({'strctCdNm':'일반철골구조','strctCd':'32'},['공장시설','',2],1),
+            ({'strctCdNm':'경량철골구조','strctCd':'31'},['공장시설','',2],1),
+            *[({'grndFlrCnt':v},['공장시설','철골조',0],2) for v in (200,1.5,'1.5',True,False,0,'NaN','-1')],
+            ({'mainPurpsCdNm':'','mainPurpsCd':'03000'},['','철골조',2],0),
+        ]:
+            with self.subTest(hub=update),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([geom()])):
+                row=live_map.layer(127,36.6)[0]
+                result=live_map.reconcile(row,[dict(R,**update)])
+                self.assertEqual(result['attrs'],expected)
+                self.assertIn(index,result['hub_conflicts'])
+                self.assertIn('reason',agent.lookup(result['attrs'],'prop'))
+                self.assertIn('reason',agent.lookup(live_map.reconcile(dict(row,hub_conflicts=result['hub_conflicts']),[R])['attrs'],'prop'))
+        for update in ({'strctCdNm':'','strctCd':'31'},{'strctCdNm':'일반철골구조','strctCd':'31'},{'grndFlrCnt':None},{'grndFlrCnt':'  '}):
+            with self.subTest(hub=update),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([geom()])):
+                self.assertEqual(live_map.reconcile(live_map.layer(127,36.6)[0],[dict(R,**update)])['attrs'],A)
+        for value,want in [(None,A),('',A),(200,['공장시설','철골조',0]),(True,['공장시설','철골조',0])]:
+            f=geom();f['properties']['grnd_flr']=value
+            with self.subTest(gis=value),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
+                self.assertEqual(live_map.reconcile(live_map.layer(127,36.6)[0],[R])['attrs'],want)
 
 
     def test_env_precedence_and_no_execution(self):
@@ -78,6 +102,34 @@ class Integration(unittest.TestCase):
         self.assertEqual(len(rows),2);self.assertEqual(rows[0]['attrs'],A);self.assertEqual(rows[1]['attrs'],['','',0]);self.assertFalse(rows[0]['single_parcel_feature']);self.assertFalse(rows[0]['unique_pk'])
         for row in rows:
             self.assertEqual(live_map.reconcile(row,[R])['attrs'],row['attrs'])
+        def page_payload(features,page,total=2,status='OK',records=None):
+            payload=vw_payload(features,status);payload['response']['page']={'total':total,'current':page}
+            if records is not None:payload['response']['record']={'total':records}
+            return payload
+        for second in [page_payload([],2,status='NOT_FOUND'),page_payload([],2),page_payload([g2],2,total=1),page_payload([g2],1)]:
+            with self.subTest(second=second['response']['status']),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',side_effect=[page_payload([g],1),second]) as fetch:
+                self.assertRaisesRegex(live_map.UpstreamError,'불완전',live_map.layer,127,36.6)
+                self.assertEqual(fetch.call_count,2)
+            with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',side_effect=[page_payload([g],1),second]):
+                self.assertEqual(request('/live/map',{'lon':127,'lat':36.6})[0],502)
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',side_effect=[page_payload([g],1,records=3),page_payload([g2],2,records=3)]):
+            self.assertRaisesRegex(live_map.UpstreamError,'전체 자료 수',live_map.layer,127,36.6)
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',side_effect=[page_payload([g],1,records=2),page_payload([g2],2,records=2)]):
+            rows=live_map.layer(127,36.6)
+            self.assertEqual(len(rows),2);self.assertFalse(rows[0]['unique_pk']);self.assertFalse(rows[1]['unique_pk'])
+            self.assertIsNone(agent.profile(live_map.reconcile(rows[1],[R])['attrs']))
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value={'response':{'status':'NOT_FOUND'}}):
+            self.assertEqual(live_map.layer(127,36.6),[])
+        # Exclude wholly displaced shapes but preserve boundary-crossing
+        # footprints instead of requiring an arbitrary center/vertex inside.
+        import math
+        dx=250/(111320*math.cos(math.radians(36.6)))
+        far=geom(127.02,pk='other')
+        crossing=geom(127+dx-.00001,pk='edge')
+        outside=geom(127+dx+.00001,pk='outside')
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([g,far,crossing,outside])):
+            rows=live_map.layer(127,36.6)
+            self.assertEqual([r['hub_pk'] for r in rows],['pk1','edge'])
         import copy
         rotated=copy.deepcopy(g);ring=rotated['geometry']['coordinates'][0][:-1]
         ring=ring[2:]+ring[:2];rotated['geometry']['coordinates']=[ring+[ring[0]]]
@@ -96,6 +148,21 @@ class Integration(unittest.TestCase):
         with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([g,densified])):
             result=live_map.layer(127,36.6)
         self.assertEqual(len(result),1);self.assertEqual(result[0]['attrs'],['','',0])
+        # Consecutive repeats are the same surface, regardless of which row
+        # reports the conflicting floor count or where a repeat is inserted.
+        import itertools
+        for first_floors,second_floors in ((2,3),(3,2),(2,2)):
+            normal=copy.deepcopy(g);normal['properties']['grnd_flr']=first_floors
+            repeated=copy.deepcopy(g);repeated['properties']['grnd_flr']=second_floors
+            ring=repeated['geometry']['coordinates'][0];ring.insert(2,ring[2][:]);ring.append(ring[-1][:])
+            self.assertTrue(live_map.valid_geometry(repeated['geometry']))
+            self.assertEqual(live_map.geometry_key(normal['geometry']),live_map.geometry_key(repeated['geometry']))
+            for order in itertools.permutations((normal,repeated)):
+                with self.subTest(floors=(first_floors,second_floors)),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload(list(order))):
+                    rows=live_map.layer(127,36.6);self.assertEqual(len(rows),1)
+                    want=A if first_floors==second_floors else ['', '', 0]
+                    self.assertEqual(rows[0]['attrs'],want)
+                    if want!=A:self.assertIsNone(agent.profile(rows[0]['attrs']))
         # Exact diagonal collinearity normalized, but tiny genuine corner retained.
         outer=[[127.0,36.0],[127.02,36.02],[127.02,36.0],[127.0,36.0]]
         tri={'type':'Polygon','coordinates':[outer]}
@@ -158,8 +225,25 @@ class Integration(unittest.TestCase):
             stale={'attrs':A,'note':'old response'}
             self.assertEqual(live_map.preserve_hub_conflicts(current,stale)['attrs'],['공장시설','철골조',0])
     def test_hub_api_parcel_filter(self):
-        with patch.dict(os.environ,{'DATA_GO_KR_API_KEY':'dummy%2Bkey'},clear=True),patch('web.live_map.fetch_json',return_value={'response':{'header':{'resultCode':'00'},'body':{'totalCount':2,'items':{'item':[R,dict(R,bun='9999')]}}}}) as mock:
-            self.assertEqual(live_map.hub_records(PNU),[R]);self.assertEqual(mock.call_args.args[1]['serviceKey'],'dummy+key')
+        base={'attrs':['','',0],'pnu':PNU,'hub_pk':'pk1','unique_pk':True}
+        for other,want in [(dict(R,bun='9999'),base['attrs']),(dict(R,ji=None),base['attrs']),(dict(R),base['attrs']),(dict(R,bun='9999',mgmBldrgstPk='other'),A)]:
+            with self.subTest(other=other),patch.dict(os.environ,{'DATA_GO_KR_API_KEY':'dummy%2Bkey'},clear=True),patch('web.live_map.fetch_json',return_value={'response':{'header':{'resultCode':'00'},'body':{'totalCount':2,'items':{'item':[R,other]}}}}) as mock:
+                self.assertEqual(live_map.hub_records(PNU),[R,other]);self.assertEqual(mock.call_args.args[1]['serviceKey'],'dummy+key')
+                result=live_map.hub_for_feature(base)
+                self.assertEqual(result['attrs'],want);self.assertEqual(result.get('exact_id',False),want==A)
+                self.assertEqual(result['record_count'],2 if other==R else 1)
+                # A complete existing GIS-only score is not a successful HUB match.
+                existing=dict(base,attrs=A)
+                self.assertEqual(live_map.hub_for_feature(existing)['attrs'],A)
+        # Exercise HTTP entry point, with actual hub_records rather than a
+        # monkeypatched, prefiltered record list.
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy','DATA_GO_KR_API_KEY':'dummy'},clear=True):
+            with patch('web.live_map.fetch_json',return_value=vw_payload([geom(attrs=False)])):
+                code,body=request('/live/map',{'lon':127,'lat':36.6});self.assertEqual(code,200);token=json.loads(body)['token']
+            payload={'response':{'header':{'resultCode':'00'},'body':{'totalCount':2,'items':{'item':[R,dict(R,bun='9999')]}}}}
+            with patch('web.live_map.fetch_json',return_value=payload):
+                code,body=request('/live/hub',{'token':token,'id':0})
+                self.assertEqual(code,200);self.assertIn('reason',json.loads(body)['values']['prop'])
     def test_hub_missing_and_wrong_parcel(self):
         row={'attrs':['','',0],'pnu':PNU,'hub_pk':'pk1','unique_pk':True}
         for bad in [dict(R,ji=None),dict(R,ji=''),dict(R,bun='9999')]:
@@ -176,6 +260,16 @@ class Integration(unittest.TestCase):
         with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([feature,feature])):
             self.assertEqual(live_map.candidate_parcel(row)[0],'')
         self.assertFalse(live_map.point_in_polygon(shape(),(127.0,36.6)))
+        a,b,c,d,_=shape()['coordinates'][0]
+        bow={'type':'Polygon','coordinates':[[a,c,b,d,a]]}
+        # A point strictly in one lobe of this self-crossing polygon can
+        # satisfy the ray-cast alone, even though the polygon is invalid.
+        point=(127.000027,36.600015)
+        self.assertTrue(live_map.point_in_polygon(bow,point))
+        self.assertFalse(live_map.valid_geometry(bow))
+        malformed={'geometry':bow,'properties':{'pnu':PNU}}
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([malformed])):
+            self.assertEqual(live_map.candidate_parcel(dict(row,interior_point=point))[0],'')
     def test_interior_point_excludes_hole(self):
         g=shape()
         g['coordinates'].append([[127.00001,36.60001],[127.00002,36.60001],[127.00002,36.60002],[127.00001,36.60002],[127.00001,36.60001]])
@@ -190,7 +284,7 @@ class Integration(unittest.TestCase):
             [a,b,c,d], # open
             [a,c,b,d,a], # bow tie
             [a,b,c,[127.000015,36.59999],d,a], # nonzero-area crossing
-            [a,b,c,c,d,a], # repeated point
+            [a,b,c,b,d,a], # nonconsecutive repeated point/backtrack
         ]
         for ring in invalid:
             malformed=geom();malformed['geometry']['coordinates']=[ring]
