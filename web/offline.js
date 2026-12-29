@@ -23,8 +23,9 @@ async function api(path,data){
   }
   const aggregateCount=hit('aggregate_count');
   if(hit('individual_stats'))return guard('individual_stats');
-  if(aggregateCount&&hit('unsupported_filter'))return guard('unsupported_filter');
-  if(hit('individual_history')||hit('individual_count')||(hit('history_count')&&!aggregateCount)||(hit('history')&&!hit('aggregate_history')&&!aggregateCount))return guard('history');
+  if(aggregateCount&&(hit('unsupported_filter')||hit('basement_pattern')))return guard('unsupported_filter');
+  const individualCount=hit('individual_count')&&!(aggregateCount&&hit('slice_count_query'));
+  if(hit('individual_history')||individualCount||(hit('history_count')&&!aggregateCount)||(hit('history')&&!hit('aggregate_history')&&!aggregateCount))return guard('history');
   const hasCheck=new RegExp(R.intents.check).test(compact);
   const intentText=hasCheck?compact.replace(new RegExp(R.check_rank_context),''):compact;
   let tools=Object.entries(R.intents).filter(([k,r])=>new RegExp(r).test(intentText)).map(([k])=>k);
@@ -58,7 +59,8 @@ async function api(path,data){
   if(new RegExp(R.occurrence).test(scopeText))return guard('occurrence');
   if(new RegExp(R.causal).test(scopeText)||hit('individual_cas_probability')||(!checkOnly&&hit('rank_safety_implication')))return guard('causal');
   if(!checkOnly){
-    if(hit('unsupported_filter')&&tools.some(n=>['profile','patterns','similar'].includes(n)))return guard('unsupported_filter');
+    if(hit('cause_subcategory')&&(hit('cause_measure')||tools.includes('similar')))return guard('cause_subcategory');
+    if((hit('unsupported_filter')||hit('basement_pattern'))&&tools.some(n=>['profile','patterns','similar'].includes(n)))return guard('unsupported_filter');
     if(hit('cas_subtype')&&tools.some(n=>['profile','patterns','similar'].includes(n)))return guard('cas_subtype');
     if(hit('prop')&&hit('cas'))return guard('target_both');
     if((data.target==='prop'&&hit('cas'))||(data.target==='cas'&&hit('prop')))return guard('target_other');
@@ -78,20 +80,21 @@ async function api(path,data){
     }
     return false;
   });
-  if(mismatch||Array.from(compact.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
+  if(mismatch||Array.from(compact.replace(new RegExp(R.basement_pattern,'g'),'').matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
   const quantitative=!checkOnly&&(tools.some(n=>['profile','patterns','similar'].includes(n))||overview!==null||hit('ambiguous')||((hit('cas')||hit('prop'))&&hit('cause_measure')));
   if(quantitative){
-    if(hit('unsupported_filter'))return guard('unsupported_filter');
+    if((hit('unsupported_filter')||hit('basement_pattern')))return guard('unsupported_filter');
+    if(data.target==='prop'&&hit('prop_any_damage'))return guard('prop_any_damage');
     if(hit('slice_clause')&&!causeQuery&&!hit('profile_rate'))return guard('unsupported_filter');
-    if(aggregateCount&&!causeQuery&&!hit('slice_count_query'))return guard('unsupported_filter');
+    if(aggregateCount&&!causeQuery&&!hit('slice_count_query'))return guard('unsupported_format');
     if(causeQuery){
       const escaped=aliases.map(([a])=>a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
       const pattern=R.slice_cause_query.split('<CAUSE>').join('(?:'+escaped.join('|')+')');
-      if(!(new RegExp(pattern)).test(compact))return guard('unsupported_filter');
+      if(!(new RegExp(pattern)).test(compact))return guard('unsupported_format');
     }
-    if(hit('profile_rate')&&!causeQuery&&!hit('slice_rate_query'))return guard('unsupported_filter');
+    if(hit('profile_rate')&&!causeQuery&&!hit('slice_rate_query'))return guard('unsupported_format');
     if(!aggregateCount&&!causeQuery&&!hit('profile_rate')){
-      if(overview===null)return guard('unsupported_filter');
+      if(overview===null)return guard('unsupported_format');
     }
 
   }
@@ -99,6 +102,17 @@ async function api(path,data){
   if(item.reason)return {mode:'보류',tools:[],lines:[item.reason]};
   const evidence=k=>{
     const lines=item.answers[k];
+    if(k==='check'&&hit('basement_pattern'))return [R.messages.basement_check,...lines];
+    const direction=k==='profile'&&compact.match(new RegExp(R.rank_why));
+    if(direction){
+      const rank=item.rank;
+      let text='현재 상대 순위는 '+rank.toFixed(1)+'백분위입니다.';
+      if(rank>=60||rank<40){
+        text+=' 50백분위보다 '+(rank>50?'높습니다':'낮습니다')+'.';
+        if((direction[1]==='높'&&rank<50)||(direction[1]==='낮'&&rank>50))text+=' 질문의 '+(direction[1]==='높'?'높다':'낮다')+'는 전제와 다릅니다.';
+      }else text+=' 40 이상 60 미만의 중간 백분위 구간이므로 높거나 낮다고 단정할 수 없습니다.';
+      return [text+' '+R.messages.rank_why_note,...lines];
+    }
     if(k==='profile'&&hit('profile_rate')){
       const label=data.target==='prop'?'대형 재산피해':'인명피해';
       const scope=item.supplement?' 별도 확장 모형의 관측 통계입니다.':'';

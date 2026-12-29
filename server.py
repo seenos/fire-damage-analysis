@@ -108,6 +108,7 @@ class Handler(BaseHTTPRequestHandler):
                     if token not in LIVE_CACHE:raise ValueError()
                     # Merge against current state under lock, not the pre-request snapshot.
                     result=live_map.preserve_hub_conflicts(LIVE_CACHE[token][i],result)
+                    if 'hub_seen' in result:LIVE_CACHE[token][i]['hub_seen']=result['hub_seen']
                     LIVE_CACHE[token][i].update(attrs=result['attrs'],data_note=result['note'],hub_candidate=result.get('candidate_attrs'),hub_conflicts=result.get('hub_conflicts',[]))
                     updated=dict(LIVE_CACHE[token][i])
                 return self.send(public_live(updated))

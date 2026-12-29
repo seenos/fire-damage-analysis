@@ -6,7 +6,7 @@ from unittest.mock import Mock
 from web.agent import answer,evidence,plan,profile
 from web.evaluate_agent import evaluate,TESTS,A
 from tests.test_service import request
-import json
+import json,os,subprocess,sys
 
 class AgentAudit(unittest.TestCase):
     def test_context_matrix(self):
@@ -51,6 +51,35 @@ class AgentAudit(unittest.TestCase):
             with self.subTest(q=row['question']):
                 self.assertTrue(row['passed'],row)
         self.assertEqual(report['fallback_count'],0)
+
+    def test_cli_utf8_on_cp949_redirect(self):
+        from web.agent import ROOT
+        env=dict(os.environ,PYTHONUTF8="0",PYTHONIOENCODING="cp949",PYTHONDONTWRITEBYTECODE="1")
+        for q,expected in (("유사 사례","1,487건"),("순위 근거","94.0백분위")):
+            with self.subTest(q=q):
+                result=subprocess.run([sys.executable,"-B",str(ROOT/"ask.py"),q],cwd=ROOT,env=env,capture_output=True,check=True)
+                out=result.stdout.decode("utf-8")
+                self.assertIn("로컬 규칙",out)
+                self.assertIn(expected,out)
+                self.assertIn("–",out)
+                self.assertEqual(result.stderr,b"")
+
+    def test_cli_invalid_question_length_has_controlled_error(self):
+        from web.agent import ROOT
+        for encoding in ("utf-8","cp949"):
+            env=dict(os.environ,PYTHONUTF8="0",PYTHONIOENCODING=encoding,PYTHONDONTWRITEBYTECODE="1")
+            for q in (""," 	 ","순위"+"가"*249,"   "+"순위"+"가"*249+"   "):
+                with self.subTest(encoding=encoding,length=len(q.strip())):
+                    result=subprocess.run([sys.executable,"-B",str(ROOT/"ask.py"),q],cwd=ROOT,env=env,capture_output=True)
+                    self.assertEqual(result.returncode,2)
+                    self.assertEqual(result.stdout,b"")
+                    error=result.stderr.decode("utf-8")
+                    self.assertIn("질문을 확인하세요",error)
+                    self.assertIn("1~250자",error)
+                    self.assertNotIn("Traceback",error)
+            valid=subprocess.run([sys.executable,"-B",str(ROOT/"ask.py"),"  "+"순위"+"가"*248+"  "],cwd=ROOT,env=env,capture_output=True,check=True)
+            self.assertTrue(valid.stdout.decode("utf-8").strip())
+            self.assertEqual(valid.stderr,b"")
 
     def test_small_cause_sample_boundary(self):
         for attrs,denom,expected in ((['창고시설','철근콘크리트조',4],29,True),(['공장시설','벽돌조',2],30,False)):
