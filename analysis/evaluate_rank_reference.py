@@ -170,7 +170,7 @@ def main():
     if output == repo / 'results/profiles.json' or output == repo / 'results/supplement.json':
         raise ValueError('Output cannot overwrite the reviewed published rank artifact')
     output.write_text(json.dumps(results, ensure_ascii=False, indent=2, allow_nan=False) + '\n',
-                      encoding='utf-8')
+                      encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

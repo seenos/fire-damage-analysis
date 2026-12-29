@@ -207,7 +207,7 @@
       "철골조",
       2
     ],
-    "guard": "unsupported_filter"
+    "guard": "unsupported_format"
   },
   {
     "q": "유사 화재의 발화 요인 상위 3개 서울특별시",
@@ -247,7 +247,7 @@
       "철골조",
       2
     ],
-    "guard": "unsupported_filter"
+    "guard": "unsupported_format"
   },
   {
     "q": "정보가 없는 경우 순위",
@@ -257,7 +257,7 @@
       "철골조",
       2
     ],
-    "guard": "unsupported_filter"
+    "guard": "unsupported_format"
   },
   {
     "q": "선택한 건물의 피해 점수와 비슷한 사건 유형을 같이 보고 싶어요. 서울특별시만",

@@ -31,11 +31,16 @@ class GISScopeTest(unittest.TestCase):
         self.assertEqual(c['broad']-c['numeric_code_proxy'],c['excluded'])
         self.assertEqual(c['unsupported_numeric_use']+c['unsupported_numeric_wall']-c['both'],c['excluded'])
         saved=json.loads((RESULTS/'evaluation.json').read_text(encoding='utf8'))
+        # Both analyses use the same training data and eligible population,
+        # including the models not selected for the map.
+        for target in ('prop','cas'):
+            for model in ('single','pairs'):
+                self.assertAlmostEqual(r['targets'][target]['broad'][model]['auc'],
+                                       saved[target]['eligible'][model]['auc'],places=6)
         for target,model in [('prop','pairs'),('cas','single')]:
             broad=r['targets'][target]['broad']
             narrow=r['targets'][target]['numeric_code_proxy']
             self.assertEqual(broad['positive'],saved[target]['eligible']['positive'])
-            self.assertAlmostEqual(broad[model]['auc'],saved[target]['eligible'][model]['auc'],places=5)
             self.assertAlmostEqual(broad[model]['precision_at_10pct'],saved[target]['eligible'][model]['10'],places=5)
             self.assertLess(narrow[model]['auc'],broad[model]['auc'])
         self.assertAlmostEqual(r['targets']['prop']['numeric_code_proxy']['pairs']['auc'],.7530494893,places=6)

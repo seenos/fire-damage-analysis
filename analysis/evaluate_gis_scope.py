@@ -81,6 +81,6 @@ def main():
     analyze.DATA=args.data
     rows,cut=analyze.load() # raw source SHA256 checked in load()
     out=calculate(rows,cut)
-    args.output.write_text(json.dumps(out,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf8')
+    args.output.write_text(json.dumps(out,ensure_ascii=False,indent=2,allow_nan=False)+'\n',encoding='utf8',newline='\n')
     print(json.dumps(out,ensure_ascii=False,indent=2))
 if __name__=='__main__':main()

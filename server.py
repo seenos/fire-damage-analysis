@@ -89,7 +89,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length=int(self.headers['Content-Length'])
             if not 0<length<=4096:raise ValueError()
-            data=json.loads(self.rfile.read(length))
+            data=json.loads(self.rfile.read(length),parse_float=live_map.preserve_float_literal)
             if self.path in ['/live/search','/live/map','/live/weather']:
                 if self.path=='/live/search':return self.send({'items':live_map.search(data['q'])})
                 lon,lat=live_map.coord(data['lon'],data['lat'])
@@ -108,6 +108,7 @@ class Handler(BaseHTTPRequestHandler):
                     if token not in LIVE_CACHE:raise ValueError()
                     # Merge against current state under lock, not the pre-request snapshot.
                     result=live_map.preserve_hub_conflicts(LIVE_CACHE[token][i],result)
+                    if 'hub_seen' in result:LIVE_CACHE[token][i]['hub_seen']=result['hub_seen']
                     LIVE_CACHE[token][i].update(attrs=result['attrs'],data_note=result['note'],hub_candidate=result.get('candidate_attrs'),hub_conflicts=result.get('hub_conflicts',[]))
                     updated=dict(LIVE_CACHE[token][i])
                 return self.send(public_live(updated))

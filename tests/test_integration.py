@@ -23,6 +23,10 @@ def vw_payload(features,status='OK'):
 
 class Integration(unittest.TestCase):
     def test_nonempty_unsupported_not_missing(self):
+        for bad in ('0_2','2.0000000000000001','2e0','２','2.01','1_0'):
+            with self.subTest(floor=bad):self.assertEqual(live_map.floors(bad),0)
+        for good in (' 02 ','2.00',2,2.0):
+            self.assertEqual(live_map.floors(good),2)
         f=geom()
         f['properties'].update(usability='14000',strct_cd='32')
         with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
@@ -31,6 +35,19 @@ class Integration(unittest.TestCase):
         for bad in (True,False,0,200,1.5,'true'):
             self.assertEqual(live_map.floors(bad),0)
         self.assertEqual(live_map.floors('2'),2)
+        # Use raw JSON, not a Python float that has already lost the digits.
+        for literal in ('2.0000000000000001','1.99999999999999999','2.000000000000001'):
+            value=json.loads(literal,parse_float=live_map.preserve_float_literal)
+            self.assertEqual(live_map.floors(value),0)
+        for literal in ('2','2.0','2.00'):
+            self.assertEqual(live_map.floors(json.loads(literal,parse_float=live_map.preserve_float_literal)),2)
+        # Verify decoding at the upstream HTTP entry point, not only the helper.
+        import io
+        for literal,expected in [('2.0000000000000001',0),('1.99999999999999999',0),('2.0',2)]:
+            raw=io.BytesIO(('{"grnd_flr":'+literal+'}').encode())
+            with patch('urllib.request.urlopen',return_value=raw):
+                decoded=live_map.fetch_json(live_map.VW+'data',{})
+                self.assertEqual(live_map.floors(decoded['grnd_flr']),expected)
         for code in ('17','170','170000','17999','17001','17000extra','１７０００',170000):
             with self.subTest(code=code):
                 self.assertEqual(live_map.attrs({'usability':code,'strct_cd':'31','grnd_flr':2}),['','철골조',2])
@@ -106,6 +123,11 @@ class Integration(unittest.TestCase):
             payload=vw_payload(features,status);payload['response']['page']={'total':total,'current':page}
             if records is not None:payload['response']['record']={'total':records}
             return payload
+        missing=page_payload([g2],2)
+        del missing['response']['page']['current']
+        for second in (missing,page_payload([g],2),page_payload([None],2),page_payload([{}],2)):
+            with self.subTest(page=second),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',side_effect=[page_payload([g],1),second]):
+                self.assertRaises(live_map.UpstreamError,live_map.layer,127,36.6)
         for second in [page_payload([],2,status='NOT_FOUND'),page_payload([],2),page_payload([g2],2,total=1),page_payload([g2],1)]:
             with self.subTest(second=second['response']['status']),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',side_effect=[page_payload([g],1),second]) as fetch:
                 self.assertRaisesRegex(live_map.UpstreamError,'불완전',live_map.layer,127,36.6)
@@ -181,6 +203,21 @@ class Integration(unittest.TestCase):
         mp={'type':'MultiPolygon','coordinates':[g['geometry']['coordinates'],g2['geometry']['coordinates']]}
         self.assertEqual(live_map.geometry_key(mp),live_map.geometry_key(dict(mp,coordinates=list(reversed(mp['coordinates'])))))
     def test_exact_hub_and_conflict(self):
+        for key in (0,'0','000','미확인','미상',True,False,'-','null','N/A','NaN','undefined','Infinity'):
+            with self.subTest(key=key),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([geom(pk=key,attrs=False)])):
+                row=live_map.layer(127,36.6)[0]
+                self.assertFalse(row['unique_pk'])
+                self.assertIsNone(agent.profile(live_map.reconcile(row,[dict(R,mgmBldrgstPk=key)])['attrs']))
+        ambiguous=geom(pk='pk2',attrs=False)
+        ambiguous['properties']['mgm_bldrgst_pk']='pk1'
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([ambiguous,geom(127.00012,attrs=False)])):
+            rows=live_map.layer(127,36.6)
+            self.assertFalse(any(r['unique_pk'] for r in rows))
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([geom(attrs=False)])):
+            row=live_map.layer(127,36.6)[0]
+        self.assertEqual(live_map.reconcile(row,[dict(R,mgm_bldrgst_pk='pk1')])['attrs'],A)
+        for records in ([dict(R,mgm_bldrgst_pk='pk2')],[R,dict(R,mgmBldrgstPk='pk2',mgm_bldrgst_pk='pk1')]):
+            self.assertIsNone(agent.profile(live_map.reconcile(row,records)['attrs']))
         base={'attrs':['','',0],'pnu':PNU,'hub_pk':'pk1','unique_pk':True,'single_parcel_feature':True}
         self.assertEqual(live_map.reconcile(base,[R])['attrs'],A)
         self.assertEqual(live_map.reconcile(base,[R,R])['attrs'],base['attrs'])
@@ -205,6 +242,37 @@ class Integration(unittest.TestCase):
                     self.assertFalse(row['single_parcel_feature'])
                     self.assertIn('reason',agent.lookup(live_map.reconcile(row,[R])['attrs'],'prop'))
 
+        # Keep raw management-key evidence distinct, even when both rows
+        # normalize to an empty join identifier. Equivalent valid aliases work.
+        for keypairs,want in [((('pk1','pk2'),('pk3','pk4')),['','',0]),((('pk1','pk2'),('','')),['','',0]),((('pk1','pk2'),('pk3','pk3')),['','',0]),((('pk1','pk1'),('pk3','pk3')),['','',0]),((('pk1',''),('','pk1')),A),((('pk1','pk1'),('pk1','')),A),((('',''),('','')),A)]:
+            items=[]
+            for x,y in keypairs:
+                f=geom(pk=x);f['properties']['mgm_bldrgst_pk']=y;items.append(f)
+            for order in itertools.permutations(items):
+                with self.subTest(keys=keypairs),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload(list(order))):
+                    rows=live_map.layer(127,36.6)
+                    self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],want)
+        # An internally inconsistent management ID is already ambiguous in a
+        # single row. Repeating the exact row must not change the score or ID.
+        f=geom();f['properties']['mgm_bldrgst_pk']='pk2'
+        for count in (1,2,3):
+            with self.subTest(count=count),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f]*count)):
+                rows=live_map.layer(127,36.6);self.assertEqual(len(rows),1)
+                self.assertEqual(rows[0]['attrs'],['','',0])
+                self.assertFalse(rows[0]['unique_pk']);self.assertIsNone(rows[0]['interior_point'])
+                self.assertFalse(rows[0]['pnu']);self.assertEqual(rows[0]['hub_pk'],'')
+                self.assertIn('reason',agent.lookup(rows[0]['attrs'],'prop'))
+        normal=geom();normal['properties']['mgm_bldrgst_pk']='pk1'
+        for count in (1,2,3):
+            with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([normal]*count)):
+                rows=live_map.layer(127,36.6);self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],A)
+                self.assertTrue(rows[0]['unique_pk'])
+        # A malformed geometry row cannot prove uniqueness for another row.
+        for bad_geometry in (None,42,[],False,{}, {'type':'Polygon','coordinates':[]}, {'type':'MultiPolygon','coordinates':[]}, {'type':'Polygon','coordinates':None}):
+            bad=dict(geom(127.00012,attrs=False),geometry=bad_geometry)
+            with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([geom(attrs=False),bad])):
+                self.assertEqual(request('/live/map',{'lon':127,'lat':36.6})[0],502)
+
         base={'attrs':['공동주택','철골조',2],'pnu':PNU,'gis_attrs':['공동주택','철골조',2],'hub_pk':'pk1','unique_pk':True}
         first=live_map.reconcile(base,[R]);self.assertEqual(first['attrs'],['','철골조',2]);self.assertEqual(live_map.reconcile(dict(base,attrs=first['attrs']),[R])['attrs'],first['attrs'])
         # The HTTP cache must remember a conflict across inconclusive retries.
@@ -224,6 +292,44 @@ class Integration(unittest.TestCase):
             # Simulate a stale, non-conflicting response arriving after conflict.
             stale={'attrs':A,'note':'old response'}
             self.assertEqual(live_map.preserve_hub_conflicts(current,stale)['attrs'],['공장시설','철골조',0])
+        # Unknown categories with an explicit invalid value are not missing.
+        for invalid in ([],{},False):
+            f=geom();f['properties']['strct_cd']=invalid
+            with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
+                row=live_map.layer(127,36.6)[0]
+                self.assertIn(1,row['gis_unsupported'])
+                self.assertIsNone(agent.profile(live_map.reconcile(row,[R])['attrs']))
+            f=geom()
+            with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
+                row=live_map.layer(127,36.6)[0]
+                self.assertIsNone(agent.profile(live_map.reconcile(row,[dict(R,strctCdNm='',strctCd=invalid)])['attrs']))
+        # Supported -> unsupported -> supported and the inverse must hold,
+        # while a genuine missing value is not a new conflict.
+        for middle in (dict(R,strctCdNm='',strctCd='32'),dict(R,strctCdNm='경량철골구조'),dict(R,strctCdNm='',strctCd=[])):
+            for sequence in ([R,middle,R],[middle,R,R]):
+                with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy','DATA_GO_KR_API_KEY':'dummy'},clear=True),patch('web.live_map.fetch_json',return_value=vw_payload([geom(attrs=False)])):
+                    code,body=request('/live/map',{'lon':127,'lat':36.6});self.assertEqual(code,200);token=json.loads(body)['token']
+                    for step,record in enumerate(sequence):
+                        with patch('web.live_map.hub_records',return_value=[record]):
+                            code,body=request('/live/hub',{'token':token,'id':0});self.assertEqual(code,200)
+                            if step or record is middle:self.assertIn('reason',json.loads(body)['values']['prop'])
+                    self.assertIn(1,server.live_row(token,0)['hub_conflicts'])
+
+        # Even without initial GIS attributes, a contradictory title record or
+        # differing exact-ID results must remain on hold for this map.
+        with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy','DATA_GO_KR_API_KEY':'dummy'},clear=True):
+            for sequence,index in [([[dict(R,strctCd='32')],[R]],1),([[R],[],[dict(R,grndFlrCnt=3)],[R]],2)]:
+                with patch('web.live_map.fetch_json',return_value=vw_payload([geom(attrs=False)])):
+                    code,body=request('/live/map',{'lon':127,'lat':36.6})
+                    self.assertEqual(code,200);token=json.loads(body)['token']
+                for step,records in enumerate(sequence):
+                    with patch('web.live_map.hub_records',return_value=records):
+                        code,body=request('/live/hub',{'token':token,'id':0})
+                    self.assertEqual(code,200)
+                    row=json.loads(body)
+                    if step==0 and index==2:self.assertEqual(row['attrs'],A)
+                    else:self.assertIn('reason',row['values']['prop'])
+                self.assertIn(index,server.live_row(token,0)['hub_conflicts'])
     def test_hub_api_parcel_filter(self):
         base={'attrs':['','',0],'pnu':PNU,'hub_pk':'pk1','unique_pk':True}
         for other,want in [(dict(R,bun='9999'),base['attrs']),(dict(R,ji=None),base['attrs']),(dict(R),base['attrs']),(dict(R,bun='9999',mgmBldrgstPk='other'),A)]:

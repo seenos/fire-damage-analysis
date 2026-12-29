@@ -5,7 +5,7 @@ are bounded to a chosen map or explicitly selected building, with no disk cache.
 """
 import time, urllib.error
 import collections, hashlib, json, math, os, re, urllib.parse, urllib.request
-from decimal import Decimal, localcontext
+from decimal import Decimal, InvalidOperation, localcontext
 from web.config import configured
 
 VW='https://api.vworld.kr/req/'
@@ -17,6 +17,16 @@ USE_CODES={'01000':'단독주택','02000':'공동주택','07000':'판매시설',
 WALL_NAMES={'블록구조':'블록조','블록조':'블록조','블럭조':'블록조','블럭구조':'블록조','철골철근콘크리트구조':'철골철근콘크리트조','철골철근콘크리트조':'철골철근콘크리트조','철근콘크리트구조':'철근콘크리트조','철근콘크리트조':'철근콘크리트조','일반철골구조':'철골조','철골조':'철골조','일반철골조':'철골조','일반목구조':'목조','목조':'목조','벽돌구조':'벽돌조','벽돌조':'벽돌조','샌드위치패널조':'샌드위치패널조'}
 WALL_CODES={'12':'블록조','42':'철골철근콘크리트조','11':'벽돌조','21':'철근콘크리트조','31':'철골조','51':'목조'}
 class UpstreamError(RuntimeError): pass
+
+def preserve_float_literal(raw):
+    # JSON numbers can round a non-integral literal to an integer (e.g. 2.0000000000000001).
+    # Preserve the original token in that case so exact integer consumers cannot accept it.
+    value=float(raw)
+    if math.isfinite(value) and value.is_integer():
+        try:
+            if Decimal(raw)!=Decimal(int(value)):return raw
+        except InvalidOperation:return raw
+    return value
 
 def fetch_json(url,params):
     # Never include URL, query or remote exception body in client-visible errors.
@@ -31,7 +41,7 @@ def fetch_json(url,params):
                 raw=r.read(8_000_001)
             if len(raw)>8_000_000:
                 raise UpstreamError(stage+' 응답 크기 제한 초과')
-            body=json.loads(raw)
+            body=json.loads(raw,parse_float=preserve_float_literal)
             if not isinstance(body,dict):raise ValueError()
             return body
         except urllib.error.HTTPError as exc:
@@ -65,7 +75,8 @@ def response(payload):
     return r
 
 def coord(lon,lat):
-    lon,lat=float(lon),float(lat)
+    try:lon,lat=float(lon),float(lat)
+    except OverflowError:raise ValueError('국내 서비스 범위의 좌표를 입력하세요.') from None
     if not math.isfinite(lon) or not math.isfinite(lat) or not (124<=lon<=132 and 32<=lat<=39):raise ValueError('국내 서비스 범위의 좌표를 입력하세요.')
     return lon,lat
 
@@ -102,13 +113,30 @@ def search(query):
     return found
 
 def floors(x):
-    if isinstance(x,bool):return 0
-    try:
-        n=float(x)
-        return int(n) if math.isfinite(n) and n.is_integer() and 1<=n<=199 else 0
-    except (TypeError,ValueError,OverflowError):return 0
+    if isinstance(x,str):
+        # Check the original precision before converting. Allow "02" and "2.0".
+        match=re.fullmatch(r'0*([1-9][0-9]{0,2})(?:\.0+)?',x.strip())
+        if not match:return 0
+        x=int(match[1])
+    if type(x) not in (int,float) or not 1<=x<=199:return 0
+    return int(x) if x==int(x) else 0
 
 def text(x):return str(x or '').strip()
+
+def _management_key(raw):
+    if type(raw) is int:return str(raw) if raw>0 else ''
+    if not isinstance(raw,str):return ''
+    key=raw.strip()
+    if key.casefold() in ('','미상','미확인','해당없음','없음','null','none','n/a','unknown','true','false','nan','undefined','inf','infinity'):return ''
+    if not re.fullmatch(r'[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*',key) or not key.strip('0-_'):return ''
+    return key
+
+def _management_keys(record):
+    # Keep both spellings for collision detection. A conflicting record may
+    # disqualify another footprint, but cannot identify a building by itself.
+    return {_management_key(record[k]) for k in ('mgmBldrgstPk','mgm_bldrgst_pk')
+            if record.get(k) is not None and str(record[k]).strip()}
+
 def _use_class(raw):
     use=text(raw)
     narrower={'15000':'숙박시설','11000':'노유자시설','14200':'일반업무','10000':'교육시설','10004':'교육시설'}
@@ -119,19 +147,20 @@ def _wall_class(raw):
     return WALL_NAMES.get(wall,WALL_CODES.get(wall,'') if wall.isdigit() else '')
 
 def _category_present(raw):
-    return isinstance(raw,bool) or text(raw) not in ('','0','미상','미확인','해당없음')
+    return (raw is not None and type(raw) not in (str,int,float)) or text(raw) not in ('','0','미상','미확인','해당없음')
 
-def _hub_class(p,name,code,normalize):
+_HUB_FIELDS=(('mainPurpsCdNm','mainPurpsCd',_use_class),('strctCdNm','strctCd',_wall_class))
+
+def _hub_classes(p,name,code,normalize):
     # A code-only response is evidence, not a missing name. If both fields
     # are supplied, do not silently prefer a supported class over an explicit
     # incompatible or unsupported value (e.g. steel codes 31 and 32).
-    values=[normalize(p.get(k)) for k in (name,code) if _category_present(p.get(k))]
-    return values[0] if values and all(v==values[0] for v in values) else ''
+    return {normalize(p.get(k)) for k in (name,code) if _category_present(p.get(k))}
 
 def attrs(p,hub=False):
     if hub:
-        use=_hub_class(p,'mainPurpsCdNm','mainPurpsCd',_use_class)
-        wall=_hub_class(p,'strctCdNm','strctCd',_wall_class)
+        groups=[_hub_classes(p,*field) for field in _HUB_FIELDS]
+        use,wall=(next(iter(group)) if len(group)==1 else '' for group in groups)
     else:
         use=_use_class(p.get('usability'));wall=_wall_class(p.get('strct_cd'))
     return [use,wall,floors(p.get('grndFlrCnt') if hub else p.get('grnd_flr'))]
@@ -139,7 +168,7 @@ def attrs(p,hub=False):
 def unsupported_attributes(p,normalized,hub=False):
     # Missing and explicitly invalid/unmodelled attributes are different.
     # An exact building ID never authorizes overwriting a conflicting source.
-    keys=(('mainPurpsCdNm','mainPurpsCd'),('strctCdNm','strctCd')) if hub else (('usability',),('strct_cd',))
+    keys=[field[:2] for field in _HUB_FIELDS] if hub else (('usability',),('strct_cd',))
     out=[i for i,group in enumerate(keys) if not normalized[i] and any(_category_present(p.get(k)) for k in group)]
     raw=p.get('grndFlrCnt') if hub else p.get('grnd_flr')
     if not normalized[2] and raw is not None and (not isinstance(raw,str) or raw.strip() not in ('','미상','미확인','해당없음')):
@@ -219,7 +248,7 @@ def candidate_parcel(feature):
     if len(containing)!=1 or not containing[0]:return '','지적도 필지 단일 확인 불가'
     return containing[0],'건물 내부 좌표의 연속지적도 필지 참고'
 
-def valid_geometry(geometry):
+def valid_geometry(geometry,coordinate=coord):
     # Validate source coordinates before flattening/rounding for display.
     # A bounded sweep rejects malformed rings, self intersections, holes outside
     # their shell and overlapping parts. Very complex unverified shapes are
@@ -265,7 +294,7 @@ def valid_geometry(geometry):
                 pts=[]
                 for v in ring:
                     if not isinstance(v,list) or len(v)<2 or any(type(c) not in (int,float) for c in v[:2]):return False
-                    pts.append(coord(*v[:2]))
+                    pts.append(coordinate(*v[:2]))
                 if pts[0]!=pts[-1]:return False
                 raw=pts[:-1]
                 if len(set(raw))<3:return False
@@ -394,6 +423,7 @@ def _count(value):
 
 def _vworld_features(params,max_pages,size):
     features=[];expected_pages=None;expected_records=None
+    seen_pages=set()
     for page in range(1,max_pages+1):
         r=response(fetch_json(VW+'data',params|{'page':str(page)}))
         if r['status']=='NOT_FOUND':
@@ -407,7 +437,7 @@ def _vworld_features(params,max_pages,size):
             raise UpstreamError('VWorld 조회 자료 불완전 · 다음 페이지 누락.')
         try:
             meta=r['page'];total=_count(meta['total']);batch=r['result']['featureCollection']['features']
-            current=_count(meta.get('current',page))
+            current=_count(meta.get('current',1 if total<=1 else None))
             record_meta=r.get('record',{})
             count=_count(record_meta['total']) if 'total' in record_meta else None
         except (KeyError,TypeError,ValueError,AttributeError):raise UpstreamError('VWorld 조회 자료 형식 오류.') from None
@@ -419,6 +449,13 @@ def _vworld_features(params,max_pages,size):
             raise UpstreamError('VWorld 조회 자료 불완전 · 빈 페이지.')
         if batch and (total<page or count==0):
             raise UpstreamError('VWorld 조회 자료 불완전 · 페이지 정보 불일치.')
+        if any(not isinstance(f,dict) or not isinstance(f.get('properties'),dict) or not isinstance(f.get('geometry'),dict) or f['geometry'].get('type') not in ('Polygon','MultiPolygon') or not isinstance(f['geometry'].get('coordinates'),list) or not f['geometry']['coordinates'] for f in batch):
+            raise UpstreamError('VWorld 조회 자료 불완전 · 잘못된 도형 행.')
+        if total>1:
+            # Identical page contents cannot establish complete coverage.
+            signature=tuple(sorted(hashlib.sha256(json.dumps(f,sort_keys=True).encode()).digest() for f in batch))
+            if signature in seen_pages:raise UpstreamError('VWorld 조회 자료 불완전 · 반복된 페이지.')
+            seen_pages.add(signature)
         features.extend(batch)
         if page>=total:
             if expected_records is not None and expected_records!=len(features):
@@ -459,10 +496,10 @@ def layer(lon,lat,kind='gis'):
     out=[];seen={};pk_shapes=collections.defaultdict(set);parcel_shapes=collections.defaultdict(set)
     invalid_pks=set();invalid_parcels=set()
     for f in features:
-        if not isinstance(f,dict):continue
-        g=f.get('geometry') or {};p=f.get('properties') or {}
-        if not isinstance(p,dict):continue
-        raw_pk=text(p.get('mgmBldrgstPk') or p.get('mgm_bldrgst_pk')) if kind=='gis' else ''
+        g=f['geometry'];p=f['properties']
+        keys=_management_keys(p) if kind=='gis' else set()
+        if len(keys)>1:invalid_pks.update(keys)
+        raw_pk=next(iter(keys)) if len(keys)==1 else ''
         raw_parcel=pnu(p) if kind=='gis' else ''
         rings=polygons(g,lon,lat) if isinstance(g,dict) and valid_geometry(g) and geometry_intersects_box(g,bounds) else []
         if not rings:
@@ -481,17 +518,22 @@ def layer(lon,lat,kind='gis'):
             base=['','',floors(p.get('gro_flo_co'))];pk=''
             note='도로명주소 건물 도형 · 표제부 필지 참고용, 점수 산정 보류'
         else:
-            base=attrs(p);parcel=pnu(p);pk=text(p.get('mgmBldrgstPk') or p.get('mgm_bldrgst_pk'))
+            base=attrs(p);parcel=raw_parcel;pk=raw_pk
             note='VWorld GIS 속성 · 미확인·미지원 값은 산정 보류'
             unsupported=unsupported_attributes(p,base)
             if unsupported:note+=' · 원자료 '+ '·'.join(['용도','구조','층수'][i] for i in unsupported)+' 값 있음(지원 분류와 대응 불가)'
+            # The record is ambiguous even when it occurs only once. Normalize
+            # the conflict before deduplication, and never authorize HUB enrichment.
+            if len(keys)>1:
+                base=['','',0];parcel='';pk=''
+                note='건물 관리번호 충돌 · 산정 보류'
         if stable in seen:
             row=out[seen[stable]]
-            if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk or row.get('gis_unsupported',[])!=unsupported:
+            if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk or row.get('gis_unsupported',[])!=unsupported or row['gis_keys']!=sorted(keys):
                 row.update(attrs=['','',0],gis_attrs=['','',0],pnu='',hub_pk='',interior_point=None,data_note='중복 건물 도형의 속성이 충돌하여 산정 보류')
             continue
         seen[stable]=len(out)
-        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,gis_unsupported=unsupported,interior_point=interior_point(g),data_note=note))
+        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,gis_keys=sorted(keys),gis_unsupported=unsupported,interior_point=None if len(keys)>1 else interior_point(g),data_note=note))
     for f in out:
         # Count original identities by distinct geometry before conflict cleanup.
         # A discarded / malformed row cannot make another row appear unique.
@@ -531,22 +573,34 @@ def hub_records(parcel):
 def preserve_hub_conflicts(feature,result):
     # Conflict is sticky for this loaded map. An inconclusive or contradictory
     # retry cannot restore a score; reload the map to start fresh evidence.
-    blocked=sorted(set(feature.get('hub_conflicts',()))|set(result.get('hub_conflicts',())))
+    blocked=set(feature.get('hub_conflicts',()))|set(result.get('hub_conflicts',()))
+    if result.get('exact_id'):
+        # Store only the normalized fields, for conflict checks within this map.
+        # Missing values never recover a previous score.
+        seen=list(feature.get('hub_seen',('', '', 0)))
+        for i,value in enumerate(result['hub_values']):
+            # Explicit unsupported records are observations too; unlike a
+            # genuine missing field, they cannot erase a prior contradiction.
+            if i in result.get('hub_unsupported',()):value='!unsupported!'
+            if seen[i] and value and seen[i]!=value:blocked.add(i)
+            if value and not seen[i]:seen[i]=value
+        result=dict(result,hub_seen=seen)
     if not blocked:return result
-    result=dict(result,attrs=list(result['attrs']),hub_conflicts=blocked)
+    result=dict(result,attrs=list(result['attrs']),hub_conflicts=sorted(blocked))
     for i in blocked:result['attrs'][i]=0 if i==2 else ''
-    result['note']='GIS와 건축HUB 값의 충돌 기록 유지 · 해당 속성 산정 보류 (지도 재조회 필요)'
+    result['note']='건물 속성 충돌 기록 유지 · 해당 속성 산정 보류 (지도 재조회 필요)'
     return result
 
 def reconcile(feature,records,reference_parcel='',source=''):
     # No proximity or largest-area fallback. A management PK is accepted only if
     # exact and unique in both layers; otherwise both sides must be unambiguous.
-    original=feature.get('gis_attrs',feature['attrs']);pk=feature.get('hub_pk') if pnu(feature) and not reference_parcel else ''
+    original=feature.get('gis_attrs',feature['attrs']);pk=_management_key(feature.get('hub_pk')) if pnu(feature) and not reference_parcel else ''
     parcel=reference_parcel or pnu(feature)
-    matches=[r for r in records if isinstance(r,dict) and pk and text(r.get('mgmBldrgstPk'))==pk]
+    matches=[r for r in records if isinstance(r,dict) and pk and pk in _management_keys(r)]
     records=[r for r in records if parcel and record_parcel(r)==parcel]
     if pk:
-        matched=matches[0] if len(matches)==1 and record_parcel(matches[0])==parcel and feature.get('unique_pk',False) else None
+        matched=matches[0] if (len(matches)==1 and _management_keys(matches[0])=={pk}
+                and record_parcel(matches[0])==parcel and feature.get('unique_pk',False)) else None
     else:
         # The visible subset may omit another building on the same parcel; do not
         # promote even one parcel candidate into building-level score evidence.
@@ -554,13 +608,15 @@ def reconcile(feature,records,reference_parcel='',source=''):
             return preserve_hub_conflicts(feature,dict(attrs=original,candidate_attrs=attrs(records[0],hub=True),note=(source+' · ' if source else '')+'동일 필지 표제부 후보 · 건물 ID 불일치/미확인, 점수에는 미반영'))
         matched=None
     if matched is None:return preserve_hub_conflicts(feature,dict(attrs=original,note=(source+' · ' if source else '')+f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용'))
-    vals=attrs(matched,hub=True); old=original; result=[]; conflicts=[]
+    vals=attrs(matched,hub=True); old=original; result=[]
+    conflicts={i for i,field in enumerate(_HUB_FIELDS) if len(_hub_classes(matched,*field))>1}
     gis_unsupported=set(feature.get('gis_unsupported',()))
     hub_unsupported=set(unsupported_attributes(matched,vals,hub=True))
     for i,(a,b) in enumerate(zip(old,vals)):
-        if (a and b and a!=b) or (i in gis_unsupported and b) or (i in hub_unsupported and a):result.append('' if isinstance(a,str) else 0);conflicts.append(i)
-        else:result.append(a or b)
-    return preserve_hub_conflicts(feature,dict(attrs=result,exact_id=True,hub_conflicts=conflicts,note='건축HUB 표제부 연결 · 확인된 값만 사용'))
+        if (a and b and a!=b) or (i in gis_unsupported and b) or (i in hub_unsupported and a):
+            conflicts.add(i)
+        result.append(a or b)
+    return preserve_hub_conflicts(feature,dict(attrs=result,exact_id=True,hub_values=vals,hub_unsupported=sorted(hub_unsupported),hub_conflicts=sorted(conflicts),note='건축HUB 표제부 연결 · 확인된 값만 사용'))
 
 def weather(lon,lat):
     lon,lat=coord(lon,lat)

@@ -6,11 +6,24 @@ from web.agent import answer, ROUTING
 from server import live_put
 from tests.test_service import request
 
-CASES=[c for name in ('agent_scope_final.json','agent_subtype_review28.json','agent_filter_review28.json','agent_contract_review29.json','agent_routing_review29b.json') for c in json.loads((ROOT/'benchmarks'/name).read_text(encoding='utf8'))]
+CASES=[c for name in ('agent_scope_final.json','agent_subtype_review28.json','agent_filter_review28.json','agent_contract_review29.json','agent_routing_review29b.json','agent_property_scope_review29.json','agent_phrasing_review29.json','agent_premise_review29.json') for c in json.loads((ROOT/'benchmarks'/name).read_text(encoding='utf8'))]
 A=['공동주택','철근콘크리트조',25]
 
 class FinalAgentScope(unittest.TestCase):
     def test_independent_oracle_and_live_selection_http(self):
+        # The damage qualifier may precede or follow the similarity cue.
+        for target,damage,count in [('cas','인명피해','337건'),('prop','대형 재산피해','1,487건')]:
+            for cue in ('비슷한','유사한','닮은','같은 조건의','같은 특성의','동일한 조건의','동일한 특성의'):
+                for subject in ('이 건물과','해당 건물과','선택한 건물과'):
+                    for phrase in (f'{damage}가 있는 {cue}',f'{cue} {damage}가 있는'):
+                        for ending in ('는 몇 건인가요?', '의 건수를 알려줘'):
+                            q=f'{subject} {phrase} 화재{ending}'
+                            with self.subTest(q=q,target=target):
+                                code,body=request('/ask',dict(source='demo',id=0,target=target,question=q))
+                                self.assertEqual(code,200)
+                                result=json.loads(body)
+                                self.assertEqual(result['tools'],['similar'])
+                                self.assertIn('전체 '+count,result['lines'][0])
         for c in CASES:
             with self.subTest(q=c['q'],target=c['t']):
                 attrs=c.get('attrs',A)
@@ -42,6 +55,14 @@ class FinalAgentScope(unittest.TestCase):
         self.assertEqual(invalid['fallback_reason'],'tool_mismatch')
         self.assertEqual(invalid['lines'],got['lines'])
 
+        attrs=['공장시설','철골조',2]
+        q='비슷한 사례 보여줄래?'
+        expected=answer(attrs,'prop',q)
+        reversed_order=Mock(side_effect=[{'tools':['similar']},{'ids':['similar.2','similar.0','similar.1']}])
+        ranked=answer(attrs,'prop',q,reversed_order)
+        self.assertEqual(ranked['mode'],'Solar · 근거 선택')
+        self.assertEqual(ranked['lines'],expected['lines'])
+
         # A supported similarity overview may not be redirected to a different
         # analysis by Solar, regardless of synonymous wording.
         attrs=['공장시설','철골조',2]
@@ -56,6 +77,33 @@ class FinalAgentScope(unittest.TestCase):
                 wrong=Mock(return_value={'tools':['profile','patterns']})
                 fallback=answer(attrs,'prop',q,wrong)
                 self.assertEqual(fallback['fallback_reason'],'tool_mismatch')
+                self.assertEqual(fallback['lines'],expected['lines'])
+
+    def test_rank_premise_and_basement_context_precede_solar_evidence(self):
+        rows=json.loads((ROOT/'benchmarks/agent_premise_review29.json').read_text(encoding='utf8'))
+        for row in rows:
+            if 'guard' in row:continue
+            with self.subTest(q=row['q'],t=row['t'],attrs=row['attrs']):
+                q,t,attrs=row['q'],row['t'],row['attrs']
+                expected=answer(attrs,t,q)
+                if row['tools']==['check']:
+                    if '지하' in q or 'B1' in q or 'b1' in q:self.assertEqual(expected['lines'][0],ROUTING['messages']['basement_check'])
+                    else:self.assertNotIn(ROUTING['messages']['basement_check'],expected['lines'])
+                else:
+                    self.assertIn('현재 상대 순위는',expected['lines'][0])
+                    self.assertIn(ROUTING['messages']['rank_why_note'],expected['lines'][0])
+                    if any('전제와 다릅니다' in text for text in row['need']):
+                        self.assertIn('전제와 다릅니다',expected['lines'][0])
+                def reversed_order(messages):
+                    payload=json.loads(messages[-1]['content'])
+                    if 'evidence' in payload:return {'ids':list(reversed(payload['evidence']))}
+                    return {'tools':list(reversed(row['tools']))}
+                got=answer(attrs,t,q,reversed_order)
+                self.assertEqual(got['mode'],'Solar · 근거 선택')
+                if row['tools']!=['check'] or expected['lines'][0]==ROUTING['messages']['basement_check']:
+                    self.assertEqual(got['lines'][0],expected['lines'][0])
+                self.assertCountEqual(got['lines'],expected['lines'])
+                fallback=answer(attrs,t,q,Mock(side_effect=TimeoutError('mock')))
                 self.assertEqual(fallback['lines'],expected['lines'])
 
     def test_rate_with_missing_profile_holds(self):

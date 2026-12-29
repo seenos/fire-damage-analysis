@@ -1,5 +1,5 @@
 {
-  "source_commit": "a45da95 + third peer-review corrections",
+  "source_commit": "00aaaa66b40bae9415e630d7653879f119100922",
   "data_sha256": "f17bc5dd9e1930ccd3c5507360ea3803770030a5ae27702b766b7250d11ffa56",
   "reviewed_files_sha256": {
     "analysis/analyze.py": "8afc373220b06eec7a93ecd0ad5940b9e19ce7309b7e80d9b011417bdd8780a9",
@@ -174,7 +174,7 @@
               "four_encoded_supported_30": 31.1
             },
             "unrounded_ranks": {
-              "all_train": 26.84999949735104,
+              "all_train": 26.848994199431004,
               "all_four_encoded": 31.077662153818352,
               "four_encoded_supported_30": 31.13840804293597
             },
@@ -222,7 +222,7 @@
               "four_encoded_supported_30": 13.8
             },
             "unrounded_ranks": {
-              "all_train": 10.165069918470339,
+              "all_train": 10.16305932263026,
               "all_four_encoded": 13.805852145234402,
               "four_encoded_supported_30": 13.835512888351351
             },

@@ -1,5 +1,5 @@
 """Offline release gate: tests + real loopback HTTP smoke. No external API calls."""
-import http.client,json,os,subprocess,sys,threading
+import http.client,json,os,shutil,subprocess,sys,threading
 from pathlib import Path
 from unittest.mock import patch
 from http.server import ThreadingHTTPServer
@@ -33,6 +33,9 @@ def main():
                 assert call('/live/search',{'q':'조치원역'})[0]==502
                 assert call('/live/map')[0]==404
             finally:httpd.shutdown();t.join()
-    print('PASS: offline release checks and real HTTP demo; live external APIs are separate (verify_live.py).')
+    if not shutil.which('node'):
+        print('PARTIAL: Python and HTTP checks passed; 2 Node.js dispatcher tests skipped (Node.js not installed).')
+    else:
+        print('PASS: offline release checks and real HTTP demo; live external APIs are separate (verify_live.py).')
 
 if __name__=='__main__':main()
