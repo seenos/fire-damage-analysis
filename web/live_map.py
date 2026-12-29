@@ -339,9 +339,10 @@ def valid_geometry(geometry,coordinate=coord):
 def polygons(geometry,lon,lat):
     gtype=geometry.get('type'); cs=geometry.get('coordinates',[])
     polys=[cs] if gtype=='Polygon' else cs if gtype=='MultiPolygon' else []
-    out=[]; scale=111320*math.cos(math.radians(lat))
+    projected=[]; scale=111320*math.cos(math.radians(lat))
     for poly in polys:
         if not isinstance(poly,list):return []
+        rings=[]
         for ring in poly:
             if not isinstance(ring,list) or len(ring)<4 or len(ring)>20000:return []
             try:
@@ -351,9 +352,12 @@ def polygons(geometry,lon,lat):
                     if not all(math.isfinite(v) for v in (dx,dy)) or abs(dx)>3000 or abs(dy)>3000:raise ValueError()
                     points.append([round(dx,2),round(dy,2)])
                 if len(set(map(tuple,points)))<3:return []
-                out.append(points)
+                rings.append(points)
             except (TypeError,ValueError,IndexError,OverflowError):return []
-    return out
+        projected.append(rings)
+    # A valid source shape may collapse or intersect after rounding to cm.
+    if not valid_geometry({'type':'MultiPolygon','coordinates':projected},coordinate=lambda x,y:(x,y)):return []
+    return [ring for poly in projected for ring in poly]
 
 def _min_rotation(seq):
     # Linear-time lexicographically minimal cyclic rotation (Booth).
@@ -571,8 +575,8 @@ def hub_records(parcel):
     return raw
 
 def preserve_hub_conflicts(feature,result):
-    # Conflict is sticky for this loaded map. An inconclusive or contradictory
-    # retry cannot restore a score; reload the map to start fresh evidence.
+    # Conflict is sticky for this loaded map. An empty/inconclusive retry
+    # can retain already verified attributes, never restore a blocked score.
     blocked=set(feature.get('hub_conflicts',()))|set(result.get('hub_conflicts',()))
     if result.get('exact_id'):
         # Store only the normalized fields, for conflict checks within this map.
@@ -585,6 +589,9 @@ def preserve_hub_conflicts(feature,result):
             if seen[i] and value and seen[i]!=value:blocked.add(i)
             if value and not seen[i]:seen[i]=value
         result=dict(result,hub_seen=seen)
+    if result.get('retry_missing') and feature.get('hub_seen') and feature.get('unique_pk'):
+        note=result['note'].split(' · 이전 1:1 확인값 유지(이번 조회 미확인)')[0]
+        result=dict(result,attrs=list(feature['attrs']),note=note+' · 이전 1:1 확인값 유지(이번 조회 미확인)')
     if not blocked:return result
     result=dict(result,attrs=list(result['attrs']),hub_conflicts=sorted(blocked))
     for i in blocked:result['attrs'][i]=0 if i==2 else ''
@@ -596,6 +603,7 @@ def reconcile(feature,records,reference_parcel='',source=''):
     # exact and unique in both layers; otherwise both sides must be unambiguous.
     original=feature.get('gis_attrs',feature['attrs']);pk=_management_key(feature.get('hub_pk')) if pnu(feature) and not reference_parcel else ''
     parcel=reference_parcel or pnu(feature)
+    empty_response=not records
     matches=[r for r in records if isinstance(r,dict) and pk and pk in _management_keys(r)]
     records=[r for r in records if parcel and record_parcel(r)==parcel]
     if pk:
@@ -607,7 +615,7 @@ def reconcile(feature,records,reference_parcel='',source=''):
         if len(records)==1 and (feature.get('single_parcel_feature') or reference_parcel):
             return preserve_hub_conflicts(feature,dict(attrs=original,candidate_attrs=attrs(records[0],hub=True),note=(source+' · ' if source else '')+'동일 필지 표제부 후보 · 건물 ID 불일치/미확인, 점수에는 미반영'))
         matched=None
-    if matched is None:return preserve_hub_conflicts(feature,dict(attrs=original,note=(source+' · ' if source else '')+f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용'))
+    if matched is None:return preserve_hub_conflicts(feature,dict(attrs=original,retry_missing=bool(pk and empty_response),note=(source+' · ' if source else '')+f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용'))
     vals=attrs(matched,hub=True); old=original; result=[]
     conflicts={i for i,field in enumerate(_HUB_FIELDS) if len(_hub_classes(matched,*field))>1}
     gis_unsupported=set(feature.get('gis_unsupported',()))

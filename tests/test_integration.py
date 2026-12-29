@@ -202,6 +202,29 @@ class Integration(unittest.TestCase):
         self.assertNotEqual(live_map.geometry_key(g_with_hole),live_map.geometry_key(g['geometry']))
         mp={'type':'MultiPolygon','coordinates':[g['geometry']['coordinates'],g2['geometry']['coordinates']]}
         self.assertEqual(live_map.geometry_key(mp),live_map.geometry_key(dict(mp,coordinates=list(reversed(mp['coordinates'])))))
+    def test_rounded_topology(self):
+        # Nonzero source area, but projection rounded to centimetres collapses.
+        g=geom()
+        g['geometry']={'type':'Polygon','coordinates':[[[127.0,36.6],[127.0001,36.6000000001],[127.0002,36.6],[127.0,36.6]]]}
+        self.assertTrue(live_map.valid_geometry(g['geometry']))
+        self.assertEqual(live_map.polygons(g['geometry'],127,36.6),[])
+        valid=geom(127.00012,attrs=False)
+        with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([g,valid])):
+            rows=live_map.layer(127,36.6)
+            self.assertEqual(len(rows),1)
+            self.assertFalse(rows[0]['unique_pk'])
+            self.assertFalse(rows[0]['single_parcel_feature'])
+            self.assertIn('reason',agent.lookup(live_map.reconcile(rows[0],[R])['attrs'],'prop'))
+        # A hole that collapses at display precision cannot become a filled
+        # polygon, and ordinary valid holes and disjoint components survive.
+        shell=shape()['coordinates'][0]
+        tiny=[[127.00001,36.60001],[127.00002,36.6000100001],[127.000024,36.60001],[127.00001,36.60001]]
+        with_hole={'type':'Polygon','coordinates':[shell,tiny]}
+        self.assertTrue(live_map.valid_geometry(with_hole))
+        self.assertEqual(live_map.polygons(with_hole,127,36.6),[])
+        self.assertTrue(live_map.polygons(shape(),127,36.6))
+        multi={'type':'MultiPolygon','coordinates':[shape()['coordinates'],shape(127.00012)['coordinates']]}
+        self.assertEqual(len(live_map.polygons(multi,127,36.6)),2)
     def test_exact_hub_and_conflict(self):
         for key in (0,'0','000','미확인','미상',True,False,'-','null','N/A','NaN','undefined','Infinity'):
             with self.subTest(key=key),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([geom(pk=key,attrs=False)])):
@@ -327,9 +350,26 @@ class Integration(unittest.TestCase):
                         code,body=request('/live/hub',{'token':token,'id':0})
                     self.assertEqual(code,200)
                     row=json.loads(body)
-                    if step==0 and index==2:self.assertEqual(row['attrs'],A)
+                    if index==2 and step in (0,1):
+                        self.assertEqual(row['attrs'],A)
+                        if step==1:self.assertIn('이전 1:1 확인값 유지(이번 조회 미확인)',row['data_note'])
                     else:self.assertIn('reason',row['values']['prop'])
                 self.assertIn(index,server.live_row(token,0)['hub_conflicts'])
+        # No prior exact match: empty replies cannot create evidence. A stale
+        # empty reply finishing after an exact one must preserve confirmed data.
+        base=dict(attrs=['','',0],gis_attrs=['','',0],pnu=PNU,hub_pk='pk1',unique_pk=True)
+        empty=live_map.reconcile(base,[])
+        self.assertEqual(empty['attrs'],['','',0])
+        exact=live_map.reconcile(base,[R])
+        current=dict(base,attrs=exact['attrs'],hub_seen=exact['hub_seen'])
+        self.assertEqual(live_map.preserve_hub_conflicts(current,empty)['attrs'],A)
+        for records in ([R,R],[dict(R,bun='0002')],[dict(R,mgmBldrgstPk='other')],[dict(R,bun='0002',mgmBldrgstPk='other')]):
+            # Actual identity ambiguity or a different same-parcel record is
+            # not an empty response and must not inherit HUB evidence.
+            self.assertEqual(live_map.reconcile(current,records)['attrs'],base['attrs'])
+        blocked=live_map.reconcile(current,[dict(R,grndFlrCnt=3)])
+        self.assertEqual(blocked['attrs'],['공장시설','철골조',0])
+        self.assertEqual(live_map.preserve_hub_conflicts(dict(current,attrs=blocked['attrs'],hub_conflicts=blocked['hub_conflicts']),empty)['attrs'],blocked['attrs'])
     def test_hub_api_parcel_filter(self):
         base={'attrs':['','',0],'pnu':PNU,'hub_pk':'pk1','unique_pk':True}
         for other,want in [(dict(R,bun='9999'),base['attrs']),(dict(R,ji=None),base['attrs']),(dict(R),base['attrs']),(dict(R,bun='9999',mgmBldrgstPk='other'),A)]:

@@ -8,10 +8,18 @@ function getValues([u,w,h]){
 async function api(path,data){
   if(path==='/info') return {local:!!snapshot.local,solar:false,live:false,evaluation:snapshot.evaluation,gisScope:snapshot.gisScope};
   if(path.startsWith('/map/'))return snapshot[path.split('/')[2]].map(f=>({...f,values:getValues(f.attrs)}));
-  if(path==='/custom')return getValues(data.attrs);
-  const attrs=data.attrs||snapshot[data.source][data.id].attrs;
-  const item=getValues(attrs)[data.target],q=data.question;
-  const R=snapshot.routing,compact=q.replace(/\s/g,'').toLowerCase();
+  const validAttrs=a=>Array.isArray(a)&&a.length===3&&typeof a[0]==='string'&&typeof a[1]==='string';
+  const invalid=()=>{throw Error('입력값을 확인해 주세요.')};
+  if(path==='/custom'){if(!validAttrs(data?.attrs))invalid();return getValues(data.attrs);}
+  if(path!=='/ask'||!data||!['prop','cas'].includes(data.target)||typeof data.question!=='string')invalid();
+  // Match Python str.strip/split (including control separators, not BOM).
+  const whitespace=/[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/g;
+  const q=data.question,trimmed=q.replace(/^[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/g,'');
+  if(!trimmed||[...trimmed].length>250)invalid();
+  const attrs=data.source==='custom'||data.source===undefined?data.attrs:Number.isInteger(data.id)?snapshot[data.source]?.[data.id]?.attrs:null;
+  if(!validAttrs(attrs))invalid();
+  const item=getValues(attrs)[data.target];
+  const R=snapshot.routing,compact=q.replace(whitespace,'').toLowerCase();
   const hit=k=>new RegExp(R[k]).test(compact);
   const guard=(k,mode='범위 안내')=>({mode,tools:[],lines:[R.messages[k]]});
   let causeText=compact;
@@ -42,7 +50,7 @@ async function api(path,data){
   if(hit('conditional_severity')&&!tools.includes('profile'))tools.unshift('profile');
   function overviewTools(){
       const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      const attr='(?:'+R.attribute_aliases.flatMap(g=>Object.entries(g).flatMap(([k,v])=>[k,...v])).map(escape).join('|')+')';
+      const attr='(?:'+R.attribute_aliases.flatMap(g=>Object.entries(g).flatMap(([k,v])=>[k,...v])).sort((a,b)=>b.length-a.length||(a<b?-1:a>b?1:0)).map(escape).join('|')+')';
       if(/^(?:정보가없는경우|층수가잘못된건물|등록되지않은용도|빈특성)/.test(compact)&&!item.reason)return null;
       const number=compact.match(new RegExp(R.rank_meaning_number));
       if(number&&item.rank!==Number(number[1]))return null;
@@ -58,6 +66,10 @@ async function api(path,data){
   if(hit('conditional_probability'))return guard('conditional_probability');
   if(new RegExp(R.occurrence).test(scopeText))return guard('occurrence');
   if(new RegExp(R.causal).test(scopeText)||hit('individual_cas_probability')||(!checkOnly&&hit('rank_safety_implication')))return guard('causal');
+  if(checkOnly){
+    if(hit('check_target_both')||(hit('check_target_prop')&&hit('check_target_cas')))return guard('target_both');
+    if((data.target==='prop'&&hit('check_target_cas'))||(data.target==='cas'&&hit('check_target_prop')))return guard('target_other');
+  }
   if(!checkOnly){
     if(hit('cause_subcategory')&&(hit('cause_measure')||tools.includes('similar')))return guard('cause_subcategory');
     if((hit('unsupported_filter')||hit('basement_pattern'))&&tools.some(n=>['profile','patterns','similar'].includes(n)))return guard('unsupported_filter');

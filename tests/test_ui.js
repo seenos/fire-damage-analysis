@@ -55,6 +55,12 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  // Run the same fixed question matrix through the embedded offline dispatcher.
  const matrix=JSON.parse(fs.readFileSync(path.join(root,'results','agent-results.json'),'utf8'));
  for(const row of matrix.rows){
+  // Direct Agent evaluation permits missing attributes, but the HTTP
+  // transport and offline request API reject malformed custom arrays.
+  if(!Array.isArray(row.attrs)||row.attrs.length!==3){
+    await assert.rejects(vm.runInContext('api("/ask",'+JSON.stringify({source:'custom',attrs:row.attrs,target:row.target,question:row.question})+')',a.context),/입력값/);
+    continue;
+  }
   const out=await vm.runInContext('api("/ask",'+JSON.stringify({source:'custom',attrs:row.attrs,target:row.target,question:row.question})+')',a.context);
   assert.equal(JSON.stringify([...out.tools].sort()),JSON.stringify([...row.expected].sort()),row.question);
   assert.equal(out.mode,row.expected_mode==='로컬 규칙'?'오프라인 규칙':row.expected_mode,row.question);
@@ -92,6 +98,15 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  assert(!a.$('answer').children.some(x=>x.textContent.includes('표본 주의')));
  a.$('q').value='주로 어떤 원인으로 불이 났어요? 이 건물 신고 날짜는?';await a.$('chat').onsubmit(event);
  assert(a.$('answer').children.some(x=>x.textContent.includes('개별 건물')));
+ // Offline API must reject the same malformed questions/attributes as HTTP.
+ const askOffline=data=>vm.runInContext('api("/ask",'+JSON.stringify(data)+')',a.context);
+ for(const q of ['', '  \t  ', '\u001c', '가'.repeat(251), '😀'.repeat(251), null, 12]){
+   await assert.rejects(askOffline({source:'custom',attrs:['공장시설','철골조',2],target:'prop',question:q}),/입력값/);
+ }
+ for(const target of ['invalid',null])await assert.rejects(askOffline({source:'custom',attrs:['공장시설','철골조',2],target,question:'순위'}),/입력값/);
+ for(const attrs of [null,[],[{},'철골조',2]])await assert.rejects(askOffline({source:'custom',attrs,target:'prop',question:'순위'}),/입력값/);
+ assert.equal((await askOffline({source:'custom',attrs:['공장시설','철골조',true],target:'prop',question:'1층 건물 순위'})).mode,'범위 안내');
+ assert.equal((await askOffline({source:'custom',attrs:['공장시설','철골조',2],target:'prop',question:'\u001c순위\u001f'})).tools.join('+'),'profile');
  const added=await vm.runInContext('api("/custom",{attrs:["숙박시설","철근콘크리트조",4]})',a.context);
  assert(added.prop.supplement&&added.prop.n>=30);
  const extraAnswer=await vm.runInContext('api("/ask",{attrs:["공동주택","철골철근콘크리트조",8],target:"prop",question:"철골철근콘크리트조 점수"})',a.context);
@@ -225,6 +240,13 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  const first=submit();delayed.$('height').value='4';const second=submit();
  releases.pop()();await second;releases.pop()();await first;
  assert(delayed.$('attr').textContent.includes('4층'));
+ // The visible custom form receives errors rather than the hidden analysis panel.
+ assert(page.includes('id="custom-error"'));
+ const badCustom=setup(fs.readFileSync(path.join(root,'web','app.js'),'utf8'),(p,o)=>p==='/custom'?Promise.resolve({ok:false,json:async()=>({error:'테스트 입력 오류'})}):get(p,o));
+ await wait();await wait();badCustom.$('nav-custom').click();await badCustom.$('custom').onsubmit(event);
+ assert.equal(badCustom.$('edit').hidden,false);assert.equal(badCustom.$('building-panel').hidden,true);
+ assert.equal(badCustom.$('custom-error').textContent,'테스트 입력 오류');
+ badCustom.$('custom').oninput();assert.equal(badCustom.$('custom-error').textContent,'');
  const b=setup(fs.readFileSync(path.join(root,'web','app.js'),'utf8'),get);await wait();await wait();assert(!b.$('live-tools').hidden);assert(b.$('sample-tools').hidden);assert(b.$('building-panel').hidden);
  b.$('live-q').value='공개 장소';await b.$('live-search').onsubmit(event);assert.equal(b.$('live-results').children.length,1);await b.$('live-results').children[0].onclick();assert.equal(b.$('rank').textContent,'산정 보류');assert.equal(b.$('demo-streets').visibility,'hidden');assert.equal(b.$('selection-position').textContent,'1 / 1');assert.equal(b.$('live-results').children.length,0);assert(b.$('weather').textContent.includes('10.4m/s'));assert(b.$('weather').textContent.includes('피해 순위에 반영하지 않음'));
  assert(b.$('coverage-detail').children[1].textContent.includes('용도·구조·층수 미확인·미지원 · 1동'));
