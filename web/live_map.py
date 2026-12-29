@@ -44,7 +44,13 @@ def fetch_json(url,params):
                 raw=r.read(8_000_001)
             if len(raw)>8_000_000:
                 raise UpstreamError(stage+' 응답 크기 제한 초과')
-            body=json.loads(raw,parse_float=preserve_float_literal)
+            # Decode geographic coordinates exactly before simplifying them.
+            # For every non-geometry field retain the existing JSON types and
+            # floor-literal protection; do not change other API contracts.
+            if url==VW+'data':
+                body=_restore_vworld_numbers(json.loads(raw,parse_float=Decimal))
+            else:
+                body=json.loads(raw,parse_float=preserve_float_literal)
             if not isinstance(body,dict):raise ValueError()
             return body
         except urllib.error.HTTPError as exc:
@@ -414,9 +420,14 @@ def geometry_key(geometry,precision=None):
     polys=[cs] if typ=='Polygon' else cs if typ=='MultiPolygon' else []
     def ring_key(r):
         pts=tuple((float(p[0]),float(p[1])) for p in r)
-        if precision is not None:pts=tuple(tuple(round(v,precision) for v in p) for p in pts)
         if len(pts)<4 or len(pts)>20000 or pts[0]!=pts[-1] or not all(math.isfinite(v) for p in pts for v in p):raise ValueError()
+        # Remove exact redundant vertices before rounding: independent
+        # coordinate rounding can otherwise turn a diagonal midpoint into
+        # a tiny artificial corner and split one building into two.
         pts=_remove_collinear_vertices(pts[:-1])
+        if precision is not None:
+            pts=tuple(tuple(round(v,precision) for v in p) for p in pts)
+            pts=_remove_collinear_vertices(pts)
         if len(set(pts))<3:raise ValueError()
         return min(_min_rotation(pts),_min_rotation(pts[::-1]))
     try:
@@ -439,6 +450,14 @@ def _count(value):
     if isinstance(value,str) and re.fullmatch(r'[0-9]+',value):return int(value)
     raise ValueError('invalid count')
 
+def _restore_vworld_numbers(value):
+    if isinstance(value,Decimal):return preserve_float_literal(str(value))
+    if isinstance(value,list):return [_restore_vworld_numbers(v) for v in value]
+    if isinstance(value,dict):
+        return {k:(_normalize_vworld_geometry(v) if k=='geometry' and isinstance(v,dict) and v.get('type') in ('Polygon','MultiPolygon')
+                   else _restore_vworld_numbers(v)) for k,v in value.items()}
+    return value
+
 def _normalize_vworld_geometry(g):
     # Reject structurally incomplete responses before any row can establish
     # unique identity. Topologically invalid but well-shaped rings continue
@@ -457,15 +476,31 @@ def _normalize_vworld_geometry(g):
             points=[]
             for point in ring:
                 if not isinstance(point,list) or len(point)<2:raise ValueError('incomplete position')
-                # Only JSON numeric tokens may be converted, never arbitrary
-                # JSON strings. Floor fields retain their exact-literal guard.
-                xy=[float(v) if isinstance(v,RoundedNumericLiteral) else v for v in point[:2]]
-                if any(type(v) not in (int,float) or not math.isfinite(v) for v in xy):
-                    raise ValueError('invalid position')
-                points.append(xy+point[2:])
-            rings.append(points)
+                # Only real JSON numbers (or the internal numeric marker)
+                # are accepted. Exact decimal tokens remain exact through
+                # the redundant-vertex check; floor values are unaffected.
+                xy=[]
+                for v in point[:2]:
+                    if not isinstance(v,RoundedNumericLiteral) and type(v) not in (int,float,Decimal):
+                        raise ValueError('invalid position')
+                    d=Decimal(str(v))
+                    if not d.is_finite() or not math.isfinite(float(d)):
+                        raise ValueError('invalid position')
+                    # Bound arithmetic for malformed/extreme precision input.
+                    # 36 significant digits cover far more than geographic
+                    # coordinate precision and the 80-digit determinant.
+                    if len(d.as_tuple().digits)>36 or abs(d.as_tuple().exponent)>36:
+                        raise ValueError('coordinate precision limit')
+                    xy.append(d)
+                points.append(tuple(xy))
+            # Do not repair malformed topology. Only simplify a closed ring
+            # of manageable size, leaving degenerate results for validation.
+            if 4<=len(points)<=20000 and points[0]==points[-1]:
+                reduced=_remove_collinear_vertices(points[:-1])
+                if len(set(reduced))>=3:points=[*reduced,reduced[0]]
+            rings.append([[float(x),float(y)] for x,y in points])
         result.append(rings)
-    return dict(g,coordinates=result[0] if g['type']=='Polygon' else result)
+    return dict({k:_restore_vworld_numbers(v) for k,v in g.items() if k!='coordinates'},coordinates=result[0] if g['type']=='Polygon' else result)
 
 def _vworld_features(params,max_pages,size):
     features=[];expected_pages=None;expected_records=None
@@ -550,13 +585,15 @@ def layer(lon,lat,kind='gis'):
         if len(keys)>1:invalid_pks.update(keys)
         raw_pk=next(iter(keys)) if len(keys)==1 else ''
         raw_parcel=pnu(p) if kind=='gis' else ''
-        rings=polygons(g,lon,lat) if isinstance(g,dict) and valid_geometry(g) and geometry_intersects_box(g,bounds) else []
-        if not rings:
+        if not (isinstance(g,dict) and valid_geometry(g) and geometry_intersects_box(g,bounds)):
             if raw_pk:invalid_pks.add(raw_pk)
             if raw_parcel:invalid_parcels.add(raw_parcel)
             continue
-        # Geometry duplicates with conflicting attributes must not be silently scored.
+        # Group valid source footprints even if a particular row cannot be
+        # displayed after centimetre rounding. Display validity is not evidence
+        # of identity or attribute consistency.
         stable=geometry_key(g,precision=12)
+        rings=polygons(g,lon,lat)
         if raw_pk:pk_shapes[raw_pk].add(stable)
         if raw_parcel:parcel_shapes[raw_parcel].add(stable)
         unsupported=[]
@@ -578,11 +615,15 @@ def layer(lon,lat,kind='gis'):
                 note='건물 관리번호 충돌 · 산정 보류'
         if stable in seen:
             row=out[seen[stable]]
+            if not row['rings'] and rings:row['rings']=rings
             if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk or row.get('gis_unsupported',[])!=unsupported or row['gis_keys']!=sorted(keys):
                 row.update(attrs=['','',0],gis_attrs=['','',0],pnu='',hub_pk='',interior_point=None,data_note='중복 건물 도형의 속성이 충돌하여 산정 보류')
             continue
         seen[stable]=len(out)
         out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,gis_keys=sorted(keys),gis_unsupported=unsupported,interior_point=None if len(keys)>1 else interior_point(g),data_note=note))
+    # Only after all source rows have contributed to conflict and identity
+    # checks may a non-displayable building be omitted.
+    out=[f for f in out if f['rings']]
     for f in out:
         # Count original identities by distinct geometry before conflict cleanup.
         # A discarded / malformed row cannot make another row appear unique.

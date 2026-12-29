@@ -124,14 +124,14 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
    }else assert.equal(result.tools.join('+'),expected,question);
  }
  const values=attrs=>snapshot.catalog[[attrs[0],attrs[1],attrs[2]<=2?1:attrs[2]<=5?3:6].join('|')]||{prop:{reason:'산정 보류'},cas:{reason:'산정 보류'}};
- const called=[];const get=(path,opts)=>{called.push([path,opts?.method]);let body=opts?.body?JSON.parse(opts.body):{};let out;
+ let hubFail=false;const called=[];const get=(path,opts)=>{called.push([path,opts?.method]);let body=opts?.body?JSON.parse(opts.body):{};let out;
   if(path==='/info')out={live:true,solar:true,local:false,evaluation:snapshot.evaluation,gisScope:snapshot.gisScope};
   else if(path==='/map/demo')out=snapshot.demo.map(x=>({...x,values:values(x.attrs)}));
   else if(path==='/custom')out=values(body.attrs);
   else if(path==='/live/search')out={items:[{title:'공개 장소',lon:127,lat:36.6}]};
   else if(path==='/live/map')out={token:'fixture',rows:[{...snapshot.demo[0],attrs:['','',0],values:values(['','',0]),hub_available:true,data_note:'GIS 결측'}]};
   else if(path==='/live/weather')out={observed_at:'2026-12-25T11:00',temperature_c:-3.2,humidity:25,wind_ms:10.4};
-  else if(path==='/live/hub'){assert.equal(body.token,'fixture');out={...snapshot.demo[0],values:values(snapshot.demo[0].attrs),hub_available:true,data_note:'정확한 ID 연결'};}
+  else if(path==='/live/hub'){assert.equal(body.token,'fixture');if(hubFail)return Promise.resolve({ok:false,json:async()=>({error:'표제부 조회 실패'})});out={...snapshot.demo[0],values:values(snapshot.demo[0].attrs),hub_available:true,hub_enriched:true,data_note:'정확한 ID 연결'};}
   else if(path==='/ask'){assert.equal(body.source,'live');assert.equal(body.token,'fixture');assert.equal(body.target,'cas');out={mode:'로컬 규칙',tools:['profile'],lines:['인명피해 51.8백분위']};}
   else throw Error(path);return Promise.resolve({ok:true,json:async()=>out});
  };
@@ -256,6 +256,14 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  assert.equal(called.filter(x=>x[0]==='/live/hub').length,1);
  assert.equal(b.$('hub').disabled,false);assert.equal(b.$('data-note').textContent,'정확한 ID 연결');assert.equal(b.$('coverage-detail').children[0].textContent,'1동 중 0동 보류');
  assert.equal(b.$('rank').textContent,'대형 재산피해 94.0백분위');assert(b.$('scope-note').textContent.includes('3,549만 2천 원 이상'));b.$('cas').click();assert.equal(b.$('metrics').children[3].children[0].textContent,'AUC 0.5810');b.$('q').value='순위';await b.$('chat').onsubmit(event);assert(b.$('answer').children.some(x=>x.textContent.includes('51.8')));assert(called.filter(x=>x[0].startsWith('/live/')).every(x=>x[1]==='POST'));
+ hubFail=true;await b.$('hub').onclick();
+ assert(b.$('data-note').textContent.includes('이전 건축HUB 확인값 유지'));
+ assert(b.$('data-note').textContent.includes('재조회 실패'));
+ assert(!b.$('hub').disabled);
+ b.$('prop').click();assert(b.$('rank').textContent.includes('94.0'));assert(b.$('data-note').textContent.includes('재조회 실패'));
+ b.$('cas').click();assert(b.$('data-note').textContent.includes('이전 건축HUB 확인값 유지'));
+ b.$('nav-map').click();b.$('nav-analysis').click();assert(b.$('data-note').textContent.includes('재조회 실패'));
+ hubFail=false;await b.$('hub').onclick();assert.equal(b.$('data-note').textContent,'정확한 ID 연결');
  await checkCauseWarning(b,['창고시설','철근콘크리트조',4],29,true);
  await checkCauseWarning(b,['공장시설','벽돌조',2],30,false);
  console.log('PASS: offline and live-map DOM contract, weather display, selected-mode evidence, no offline fetch.');

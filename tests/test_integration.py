@@ -49,6 +49,113 @@ class Integration(unittest.TestCase):
         with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f])):
             self.assertRaises(live_map.UpstreamError,live_map.layer,127,36.6)
 
+    def test_diagonal_midpoints_before_geographic_rounding(self):
+        import copy,itertools
+        from decimal import Decimal as D
+        # Decimal arithmetic constructs exact midpoints, not arbitrary nearby
+        # vertices. Vary the position across a 12-decimal rounding interval.
+        # Test both conflict and repeated identical records through layer().
+        for i in range(1,101):
+            a=[D('127')+D(i)*D('0.0000000000001'), D('36.6')]
+            b=[a[0]+D('.0000310000002'),a[1]+D('.0000190000004')]
+            c=[b[0],a[1]]
+            m=[(x+y)/2 for x,y in zip(a,b)]
+            def polygon(vertices):
+                return {'type':'Polygon','coordinates':[[list(map(float,p)) for p in vertices]]}
+            g=geom();g['geometry']=polygon([a,b,c,a])
+            h=copy.deepcopy(g);h['geometry']=polygon([a,m,b,c,a])
+            self.assertTrue(live_map.valid_geometry(g['geometry']))
+            self.assertTrue(live_map.valid_geometry(h['geometry']))
+            # Preserve a real nearby corner outside the existing precision
+            # policy, even if the projected display rounds it away.
+            bent=[m[0],m[1]+D('.000000001')]
+            distinct=polygon([a,bent,b,c,a])
+            self.assertNotEqual(live_map.geometry_key(g['geometry'],12),live_map.geometry_key(distinct,12))
+            for floor,reverse in itertools.product((2,3),(False,True)):
+                h['properties']['grnd_flr']=floor
+                rotated=copy.deepcopy(h)
+                if reverse:
+                    rotated['geometry']['coordinates'][0].reverse()
+                for order in ((g,rotated),(rotated,g)):
+                    with self.subTest(i=i,floor=floor,reverse=reverse),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload(list(order))):
+                        rows=live_map.layer(127,36.6)
+                    self.assertEqual(len(rows),1)
+                    self.assertEqual(rows[0]['attrs'],A if floor==2 else ['', '', 0])
+                    if floor==3:self.assertIn('reason',agent.lookup(rows[0]['attrs'],'prop'))
+
+    def test_exact_raw_json_midpoints_at_sub_float_precision(self):
+        import io,itertools
+        from decimal import Decimal as D
+        # Actual JSON numeric literals, not Python floats pre-converted by the
+        # test fixture. Four precision levels, 100 offsets each.
+        for places,i in itertools.product(range(12,16),range(1,101)):
+            delta=D(i).scaleb(-places)
+            a=(D('127'),D('36.6'))
+            b=(a[0]+D('.00010')+delta,a[1]+D('.00009')+2*delta)
+            c=(b[0],a[1]);mid=tuple((x+y)/2 for x,y in zip(a,b))
+            def polygon(vertices):
+                return {'type':'Polygon','coordinates':[[[str(x),str(y)] for x,y in vertices]]}
+            first=geom();first['geometry']=polygon([a,b,c,a])
+            second=geom();second['geometry']=polygon([a,mid,b,c,a])
+            for floor,reverse in itertools.product((2,3),(False,True)):
+                second['properties']['grnd_flr']=floor
+                pair=[first,second] if not reverse else [second,first]
+                payload=json.dumps(vw_payload(pair))
+                for point in (a,b,c,mid):
+                    for value in point:payload=payload.replace('"'+str(value)+'"',str(value))
+                with self.subTest(places=places,i=i,floor=floor,reverse=reverse),patch.object(live_map,'vw_params',return_value={}),patch('urllib.request.urlopen',return_value=io.BytesIO(payload.encode())):
+                    rows=live_map.layer(127,36.6)
+                self.assertEqual(len(rows),1)
+                self.assertEqual(rows[0]['attrs'],A if floor==2 else ['', '', 0])
+                if floor==3:self.assertIn('reason',agent.lookup(rows[0]['attrs'],'prop'))
+
+    def test_source_conflicts_precede_display_projection(self):
+        import copy,itertools
+        shell=[[126.9999999,36.59999996],[127.0000999,36.60009996],[127.0000999,36.59999996],[126.9999999,36.59999996]]
+        hole=[[127.00004994,36.60004996],[127.00006994,36.60006996],[127.00006994,36.60004996],[127.00004994,36.60004996]]
+        first=geom();first['geometry']={'type':'Polygon','coordinates':[shell,hole]}
+        second=copy.deepcopy(first);second['geometry']['coordinates'][0].insert(1,[127.0000499,36.60004996])
+        self.assertTrue(live_map.valid_geometry(first['geometry']))
+        self.assertTrue(live_map.valid_geometry(second['geometry']))
+        self.assertTrue(live_map.polygons(first['geometry'],127,36.6))
+        self.assertFalse(live_map.polygons(second['geometry'],127,36.6))
+        shown=0
+        for dx,dy,floor,reverse in itertools.product(range(-2,3),range(-2,3),(2,3),(False,True)):
+            second['properties']['grnd_flr']=floor
+            order=[second,first] if reverse else [first,second]
+            with self.subTest(dx=dx,dy=dy,floor=floor,reverse=reverse),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload(order)):
+                rows=live_map.layer(127+dx*1e-8,36.6+dy*1e-8)
+            self.assertLessEqual(len(rows),1)
+            if rows:
+                shown+=1
+                self.assertEqual(rows[0]['attrs'],A if floor==2 else ['', '', 0])
+        self.assertGreater(shown,0)
+        # Isolate the ordering guarantee: even when projection rejects just
+        # one source row, both still participate in original identity checks.
+        second['properties']['grnd_flr']=3
+        for reverse in (False,True):
+            ordered=[second,first] if reverse else [first,second]
+            display=live_map.polygons(first['geometry'],127,36.6)
+            with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload(ordered)),patch.object(live_map,'polygons',side_effect=[[],display] if reverse else [display,[]]):
+                rows=live_map.layer(127,36.6)
+                self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],['','',0])
+                self.assertFalse(rows[0]['unique_pk'])
+
+    def test_live_hub_active_provenance_on_failed_retry(self):
+        for original in (True,False):
+            with patch.dict(os.environ,{'VWORLD_API_KEY':'dummy','DATA_GO_KR_API_KEY':'dummy'},clear=True),patch.object(live_map,'fetch_json',return_value=vw_payload([geom(attrs=original)])):
+                code,body=request('/live/map',{'lon':127,'lat':36.6});self.assertEqual(code,200)
+                token=json.loads(body)['token'];self.assertFalse(json.loads(body)['rows'][0]['hub_enriched'])
+                with patch.object(live_map,'hub_records',return_value=[R]):
+                    code,body=request('/live/hub',{'token':token,'id':0})
+                self.assertEqual(code,200);self.assertEqual(json.loads(body)['hub_enriched'],not original)
+                prior=server.live_row(token,0)
+                with patch.object(live_map,'hub_records',side_effect=live_map.UpstreamError('fixture failure')):
+                    code,body=request('/live/hub',{'token':token,'id':0})
+                self.assertEqual(code,502)
+                self.assertEqual(server.live_row(token,0),prior)
+                self.assertEqual(server.public_live(prior)['hub_enriched'],not original)
+
     def test_nested_incomplete_vworld_geometry_cannot_authorize_hub(self):
         import copy
         good=geom(attrs=False)

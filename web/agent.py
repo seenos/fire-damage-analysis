@@ -166,6 +166,7 @@ ROUTING={
     'prevention_goal':r'(?:화재(?:발생)?(?:위험|확률|가능성)|발화가능성|안전도)(?:을|를)?(?:줄이려면|줄이기위해|낮추려면|낮추기위해|높이려면|높이기위해)',
     'check_rank_context':r'^(?:(?:이|해당|선택한)?건물(?:의|은|이)?)?(?:(?:(?:대형)?(?:재산피해|물적피해|인명피해|사상피해|피해))?(?:순위|점수|백분위)(?:가|는|이)?(?:높|낮)(?:은데|으니|아서|은편인데|다면|으면|아도)|(?:높은|낮은)(?:순위|점수|백분위)(?:라면|이면|인데))[,，]?',
     'cas_severity':r'(?:대형|대규모|중대한|심각한|중증)(?:인명피해|사상피해|사상자피해)',
+    'cas_generic_severity':r'(?:대형|대규모|중대한|심각한|중증)피해',
     'cas_subtype':r'중상|경상(?![남북]도)|질식|화상',
     'cas_specific':r'사망|부상|다치|다친|다칠|다쳐|다쳤|죽(?:을|는|은|거|었|겠|나|어|니|지)|목숨|희생|숨(?:질|지|진|져)|fatalit|injur|death',
     'cas_combined':r'(?:사망(?:자)?(?:또는|혹은|이거나|거나)부상(?:자)?|부상(?:자)?(?:또는|혹은|이거나|거나)사망(?:자)?)',
@@ -333,6 +334,8 @@ def route(q,t,attrs=None):
         if hit('cas_subtype') and any(n in names for n in ('profile','patterns','similar')):return guard('cas_subtype')
         if hit('prop') and hit('cas'):return guard('target_both')
         if (t=='prop' and hit('cas')) or (t=='cas' and hit('prop')):return guard('target_other')
+        # In casualty mode generic severe damage is not the integrated casualty target.
+        if t=='cas' and hit('cas_generic_severity'):return guard('cas_severity')
         if t=='cas' and hit('cas_specific') and (hit('cas_specific_measure') or any(n in names for n in ('profile','patterns','similar'))):
             rest=re.sub(ROUTING['cas_combined'],'',compact)
             if not hit('cas_combined') or hit('cas_separate') or re.search(ROUTING['cas_specific'],rest):return guard('cas_subtype')
