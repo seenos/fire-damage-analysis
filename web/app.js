@@ -234,7 +234,7 @@ $('source').onchange=()=>{showPanel('map');$('sample-results').replaceChildren()
 for(const t of ['prop','cas'])$(t).onclick=()=>{
   customVersion++;target=t;for(const id of ['prop','cas'])$(id).setAttribute('aria-pressed',String(t===id));draw()
 };
-$('custom').oninput=()=>{customVersion++};
+$('custom').oninput=()=>{customVersion++;$('custom-error').textContent=''};
 $('custom').onsubmit=async e=>{
   e.preventDefault();
   const rawHeight=$('height').value.trim();
@@ -242,6 +242,7 @@ $('custom').onsubmit=async e=>{
   const height=/^0*[1-9][0-9]{0,2}(?:\.0+)?$/.test(rawHeight)&&Number(rawHeight)<200?Number(rawHeight):0;
   const attrs=[$('use').value,$('wall').value,height];
   const ticket=++customVersion;
+  $('custom-error').textContent='';
   liveEpoch++;
   $('live-status').textContent='';
   $('live-results').replaceChildren();
@@ -249,7 +250,7 @@ $('custom').onsubmit=async e=>{
     const values=await api('/custom',{attrs});
     if(ticket!==customVersion)return;
     custom={attrs,values};showPanel('analysis');render();
-  }catch(err){if(ticket===customVersion)$('answer').textContent=err.message}
+  }catch(err){if(ticket===customVersion)$('custom-error').textContent=err.message}
 };
 $('chips').onclick=e=>{if(e.target.tagName==='BUTTON'){$('q').value=e.target.textContent;$('chat').requestSubmit()}};
 $('q').oninput=()=>{version++;$('answer').replaceChildren()};

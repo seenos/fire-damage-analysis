@@ -81,6 +81,15 @@ class AgentAudit(unittest.TestCase):
             self.assertTrue(valid.stdout.decode("utf-8").strip())
             self.assertEqual(valid.stderr,b"")
 
+    def test_cli_placeholder_solar_key(self):
+        from web.agent import ROOT
+        for key in ('your_api_key_here','changeme','   '):
+            with self.subTest(key=key):
+                env=dict(os.environ,UPSTAGE_API_KEY=key,PYTHONUTF8='0',PYTHONIOENCODING='cp949')
+                result=subprocess.run([sys.executable,'-B',str(ROOT/'ask.py'),'--solar','순위'],cwd=ROOT,env=env,capture_output=True)
+                self.assertEqual(result.returncode,2)
+                self.assertIn('UPSTAGE_API_KEY is required',result.stderr.decode('utf-8'))
+                self.assertEqual(result.stdout,b'')
     def test_small_cause_sample_boundary(self):
         for attrs,denom,expected in ((['창고시설','철근콘크리트조',4],29,True),(['공장시설','벽돌조',2],30,False)):
             rows=evidence(attrs,'prop','similar')

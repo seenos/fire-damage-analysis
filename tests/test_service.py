@@ -161,6 +161,13 @@ class Service(unittest.TestCase):
         self.assertIn('94.0',json.loads(request('/ask',payload)[1])['lines'][0])
         self.assertEqual(request('/custom',dict(attrs=A))[0],200)
         self.assertEqual(request('/ask',dict(payload,id=-1))[0],400)
+        for q in ('','  	  ','가'*251,'😀'*251,None,12):
+            code,body=request('/ask',dict(payload,question=q))
+            self.assertEqual(code,400)
+            self.assertIn('입력값',json.loads(body)['error'])
+        self.assertEqual(request('/ask',dict(payload,target='invalid'))[0],400)
+        invalid_floor=dict(source='custom',attrs=['공장시설','철골조',True],target='prop',question='1층 건물 순위')
+        self.assertEqual(json.loads(request('/ask',invalid_floor)[1])['mode'],'범위 안내')
         # Run actual loopback HTTP to ensure extreme JSON integers return a
         # controlled response rather than a disconnected request thread.
         import http.client,threading

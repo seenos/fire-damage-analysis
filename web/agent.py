@@ -152,6 +152,11 @@ ROUTING={
     },
     'aggregate_history':r'(주로|보통|대체로|흔히|가장많이|과거|유사|비슷한|사례|통계).{0,35}(원인|요인)|(원인|요인).{0,35}(주로|보통|대체로|흔히|가장많이|과거|유사|비슷한|사례|통계)',
     'history':r'불(이)?났|화재(가)?발생했|화재(가)?났|화재(가|이)?있었',
+    # Check-only mode may use generic prevention words; guard an explicitly
+    # named damage target attached to an inspection request instead.
+    'check_target_prop':r'(?:대형)?(?:재산피해|물적피해|재산손실)(?:의|관련)?(?:현장)?(?:점검|체크|확인)',
+    'check_target_cas':r'인명피해(?:의|관련)?(?:현장)?(?:점검|체크|확인)',
+    'check_target_both':r'(?:(?:대형)?(?:재산피해|물적피해|재산손실)(?:와|과|및|,|·|랑|/|도)인명피해|인명피해(?:와|과|및|,|·|랑|/|도)(?:대형)?(?:재산피해|물적피해|재산손실))(?:의|관련)?(?:현장)?(?:점검|체크|확인)',
     'prop':r'재산피해|재산손실|물적피해|propertydamage',
     'cas':r'인명|사상|사망|부상|다치|다친|다칠|다쳐|다쳤|죽(을|는|은|거|었|겠|나|어|니|지)|목숨|희생|중상|경상(?![남북]도)|질식|화상|숨(질|지|진|져)|생명|casualt|fatalit|injur|death',
     'individual_cas_probability':r'(사망|부상|다칠|다치게될|다쳐|죽을|인명피해|사상|희생|중상|경상(?![남북]도)|질식|화상|숨질|생명).{0,8}(확률|가능성)|(?:확률|가능성).{0,8}(사망|부상|다칠|죽을|인명피해|사상|희생|중상|경상(?![남북]도)|질식|화상|숨질|생명)|죽(나요|는지|는거야|나[?]|어요[?]|어[?])|다쳐(요(?!서)|[?])',
@@ -204,7 +209,7 @@ def conflicts_with_selection(compact,attrs):
                     if selected!=label:return True
                     remaining=remaining.replace(term,' ')
     ground_text=re.sub(ROUTING['basement_pattern'],'',compact)
-    return any(int(n)!=attrs[2] for n in re.findall(ROUTING['floor_pattern'],ground_text))
+    return any(type(attrs[2])!=int or int(n)!=attrs[2] for n in re.findall(ROUTING['floor_pattern'],ground_text))
 
 def requested_causes(compact):
     # Longest alias consumes its substring first (방화의심 is not 방화).
@@ -312,6 +317,9 @@ def route(q,t,attrs=None):
     if re.search(ROUTING['causal'],scope_text) or hit('individual_cas_probability') or (not check_only and hit('rank_safety_implication')):return guard('causal')
     # Check-only requests contain no numerical evidence. A casualty keyword in
     # a preventive inspection topic does not request the casualty score.
+    if check_only:
+        if hit('check_target_both') or (hit('check_target_prop') and hit('check_target_cas')):return guard('target_both')
+        if (t=='prop' and hit('check_target_cas')) or (t=='cas' and hit('check_target_prop')):return guard('target_other')
     if not check_only:
         if hit('cause_subcategory') and (hit('cause_measure') or 'similar' in names):return guard('cause_subcategory')
         if (hit('unsupported_filter') or hit('basement_pattern')) and any(n in names for n in ('profile','patterns','similar')):return guard('unsupported_filter')
