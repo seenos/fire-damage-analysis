@@ -71,12 +71,15 @@ def evidence(attrs,t,tool):
 # not a general semantic classifier.
 ROUTING={
     'attribute_aliases':[
-        {'숙박시설':[],'노유자시설':[],'공장시설':['공장'],'창고시설':['창고'],'단독주택':[],'공동주택':['아파트'],
-         '교육시설':['교육연구시설'],'판매시설':[],'일반업무':['일반업무시설','업무시설'],'음식점':['식당']},
+        {'숙박시설':[],'노유자시설':[],'공장시설':['공장'],'창고시설':['창고'],'단독주택':['다중주택','다가구주택'],'공동주택':['아파트','연립주택','다세대주택'],
+         '교육시설':['교육연구시설'],'판매시설':['소매시장'],'일반업무':['일반업무시설','업무시설'],'음식점':['일반음식점','식당']},
         {'블록조':['블록구조','블럭조','블럭구조'],'철골철근콘크리트조':['철골철근콘크리트구조'],'철골조':['일반철골조','일반철골구조','철골구조'],'철근콘크리트조':['철근콘크리트구조'],'벽돌조':['벽돌구조'],
-         '목조':['목구조'],'샌드위치패널조':['샌드위치패널']}],
-    'floor_pattern':r'(?<![0-9.])([0-9]+)(?:개)?층',
-    'decimal_floor':r'(?:[0-9]+)?\.[0-9]+(?:개)?층',
+         '목조':['일반목구조','목구조'],'샌드위치패널조':['샌드위치패널']}],
+    'floor_pattern':r'(?<![0-9])([0-9]+)(?:개)?층',
+    'decimal_floor':r'[0-9]+\.[0-9]+(?:개)?층',
+    # A leading-dot decimal must be recognized from original text, not
+    # whitespace-stripped text where a sentence period may precede an integer.
+    'leading_decimal_floor':r'(?:^|[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]|지상|지하)\.[0-9]+[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*(?:개[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*)?층',
     # Consume only a complete, explicitly basement-qualified floor expression.
     # Bare lists/ranges before the first 층 are one expression; after 층
     # a new number must be explicitly qualified again, otherwise do not hide it.
@@ -199,8 +202,8 @@ ROUTING={
     }
 }
 
-def conflicts_with_selection(compact,attrs):
-    if re.search(ROUTING['decimal_floor'],compact):return True
+def conflicts_with_selection(compact,attrs,raw=None):
+    if re.search(ROUTING['decimal_floor'],compact) or re.search(ROUTING['leading_decimal_floor'],compact if raw is None else raw):return True
     if not isinstance(attrs,(list,tuple)) or len(attrs)!=3:return False
     for selected,groups in zip(attrs,ROUTING['attribute_aliases']):
         remaining=compact
@@ -332,7 +335,7 @@ def route(q,t,attrs=None):
             if not hit('cas_combined') or hit('cas_separate') or re.search(ROUTING['cas_specific'],rest):return guard('cas_subtype')
     if hit('counterfactual'):return guard('counterfactual')
     if hit('unknown_domain'):return guard('unknown','질문 확인')
-    if conflicts_with_selection(compact,attrs):return guard('mismatch')
+    if conflicts_with_selection(compact,attrs,q):return guard('mismatch')
     if check_only and hit('basement_pattern'):
         remaining=re.sub(ROUTING['basement_pattern'],'',compact)
         remaining=re.sub(ROUTING['explicit_ground_pattern'],'',remaining)
@@ -365,7 +368,7 @@ def local(q,t='prop'):
 def solar(messages):
     key=key_value('UPSTAGE_API_KEY')
     if not configured('UPSTAGE_API_KEY'):raise ValueError('No key')
-    data=dict(model=os.getenv('SOLAR_MODEL','solar-mini-4-5'),temperature=0,messages=messages,max_tokens=512,response_format={'type':'json_object'})
+    data=dict(model=key_value('SOLAR_MODEL') or 'solar-mini-4-5',temperature=0,messages=messages,max_tokens=512,response_format={'type':'json_object'})
     req=urllib.request.Request('https://api.upstage.ai/v1/chat/completions',data=json.dumps(data).encode(),
             headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'})
     with urllib.request.urlopen(req,timeout=25) as response:

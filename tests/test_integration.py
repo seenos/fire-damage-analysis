@@ -113,15 +113,22 @@ class Integration(unittest.TestCase):
     def test_trimmed_request_keys(self):
         with patch.dict(os.environ,{'UPSTAGE_API_KEY':' dummy-solar \n','VWORLD_API_KEY':' dummy-vw \n'},clear=True):
             self.assertEqual(live_map.vw_params()['key'],'dummy-vw')
+            for val,want in [('   ','http://localhost:8765'),(' https://example.test \n','https://example.test')]:
+                with patch.dict(os.environ,{'VWORLD_DOMAIN':val}):
+                    self.assertEqual(live_map.vw_params()['domain'],want)
             with patch('urllib.request.urlopen',side_effect=TimeoutError('mock')) as fetch:
                 with self.assertRaises(TimeoutError):agent.solar([])
                 self.assertEqual(fetch.call_args.args[0].headers['Authorization'],'Bearer dummy-solar')
+                for val,want in [('  ','solar-mini-4-5'),(' custom-model \n','custom-model')]:
+                    with patch.dict(os.environ,{'SOLAR_MODEL':val}):
+                        with self.assertRaises(TimeoutError):agent.solar([])
+                        self.assertEqual(json.loads(fetch.call_args.args[0].data)['model'],want)
         for key in ('DATA_GO_KR_API_KEY','BLDG_HUB_API_KEY'):
             with patch.dict(os.environ,{key:' dummy%2Bkey \n'},clear=True),patch('web.live_map.fetch_json',return_value={'response':{'header':{'resultCode':'00'},'body':{'totalCount':0,'items':{}}}}) as fetch:
                 self.assertEqual(live_map.hub_records(PNU),[])
                 self.assertEqual(fetch.call_args.args[1]['serviceKey'],'dummy+key')
     def test_hub_verified_subclasses(self):
-        for code,name,label in [('01001','단독주택','단독주택'),('02001','아파트','공동주택'),('07100','소매시장','판매시설'),('17100','공장','공장시설'),('18001','창고','창고시설')]:
+        for code,name,label in [('01001','단독주택','단독주택'),('02001','아파트','공동주택'),('07100','소매시장','판매시설'),('17100','공장','공장시설'),('18001','창고','창고시설'),('01002','다중주택','단독주택'),('01003','다가구주택','단독주택'),('02002','연립주택','공동주택'),('02003','다세대주택','공동주택'),('04001','일반음식점','음식점')]:
             with self.subTest(code=code):
                 want=[label,'철골조',2]
                 base=dict(attrs=want,gis_attrs=want,pnu=PNU,hub_pk='pk1',unique_pk=True)
@@ -133,6 +140,30 @@ class Integration(unittest.TestCase):
                 # No impact on the numeric GIS evaluation scope.
                 self.assertEqual(live_map.attrs(dict(usability=code,strct_cd='31',grnd_flr=2))[0],'')
                 self.assertEqual(live_map.reconcile(base,[dict(R,mainPurpsCdNm=label,mainPurpsCd=code[:2]+'999')])['attrs'][0],'')
+    def test_hub_retry_note_requires_active_enrichment(self):
+        base=dict(attrs=['공장시설','',2],gis_attrs=['공장시설','',2],pnu=PNU,hub_pk='pk1',unique_pk=True,rings=[],data_note='GIS 결측')
+        token=server.live_put([base])
+        for records,want,retained in [([R],A,False),([],A,True),([dict(R,mgmBldrgstPk='other')],base['gis_attrs'],False),([],base['gis_attrs'],False),([R],A,False),([],A,True),([R,R],base['gis_attrs'],False),([],base['gis_attrs'],False)]:
+            with self.subTest(records=len(records),retained=retained),patch('web.live_map.hub_records',return_value=records):
+                status,body=request('/live/hub',dict(token=token,id=0))
+                self.assertEqual(status,200);r=json.loads(body)
+                self.assertEqual(r['attrs'],want)
+                self.assertEqual('이전 1:1 확인값 유지' in r['data_note'],retained)
+                if want==base['gis_attrs']:self.assertIn('GIS 확인값만 사용',r['data_note'])
+                self.assertEqual('reason' in r['values']['prop'],want==base['gis_attrs'])
+        # Empty response prepared before a conflicting/other-ID result arrives:
+        # merge against actual current state, do not revive stale enrichment.
+        exact=live_map.reconcile(base,[R]);active=dict(base,attrs=exact['attrs'],hub_seen=exact['hub_seen'])
+        stale=live_map.reconcile(active,[]);self.assertEqual(stale['attrs'],A)
+        dropped=dict(active,attrs=base['gis_attrs'])
+        after=live_map.preserve_hub_conflicts(dropped,stale)
+        self.assertEqual(after['attrs'],base['gis_attrs']);self.assertNotIn('이전 1:1 확인값 유지',after['note'])
+        # Real structure classes differ; never equate code 32 with sandwich
+        # panel or code 22 with reinforced concrete. Zero remains unmodelled.
+        for name,code,wall in [('샌드위치패널조','32','샌드위치패널조'),('철근콘크리트구조','22','철근콘크리트조')]:
+            attrs=['공장시설',wall,2];row=dict(base,attrs=attrs,gis_attrs=attrs)
+            r=live_map.reconcile(row,[dict(R,strctCdNm=name,strctCd=code)])
+            self.assertEqual(r['attrs'][1],'');self.assertIn(1,r['hub_conflicts'])
     def test_scope(self):
         self.assertEqual(agent.answer(A,'prop','이 건물에서 화재가 생길 가능성이 몇 퍼센트야?')['mode'],'범위 안내')
     def test_layer_dedup_and_missing(self):

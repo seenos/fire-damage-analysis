@@ -26,7 +26,7 @@
 > **분석 범위**  
 > 화재가 발생하지 않은 건물과 관찰 기간 정보는 없다. 이 보고서는 이미 발생한 화재의 피해 규모를 분석하며 화재 발생 확률을 추정하지 않는다.
 
-근거 자료: [데이터 정의](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/dataset.md)
+근거 자료: [데이터 정의](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/dataset.md)
 
 ## 02 어떤 조건에서 피해가 컸는가?
 
@@ -59,7 +59,7 @@
 
 분모: 2024~2025년 두 분류 모두 지원 범주인 화재. 산업시설에 공장·창고가 포함되므로 네 조합은 겹치며 합산하거나 독립적인 네 증거로 볼 수 없다. 인명피해는 학습 1쌍, 평가 재현 0쌍.
 
-근거 자료: [검정 설계](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/research.md) · [조합별 원집계](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/results/results.json)
+근거 자료: [검정 설계](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/research.md) · [조합별 원집계](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/results/results.json)
 
 ## 03 조건을 바꿔도 유지되는가?
 
@@ -96,7 +96,7 @@
 > **순열 검증 0 / 1,000**  
 > 연도·시도 내 두 피해 결과를 함께 섞은 음성 대조에서 최종 4쌍 이상 통과한 경우는 없었다(보정 Monte Carlo 꼬리 추정값 약 0.001). 층 내 특성과 피해의 무연관을 가정한 귀무모형이며 상호작용·인과효과 검정은 아니다.
 
-근거 자료: [연도별 검증](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/temporal-stability.md) · [층화 비교](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/robustness.md) · [순열 검증](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/permutation.md) · [비교 및 금액 기준 재계산](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/results/interpretation-audit.json)
+근거 자료: [연도별 검증](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/temporal-stability.md) · [층화 비교](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/robustness.md) · [순열 검증](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/permutation.md) · [비교 및 금액 기준 재계산](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/results/interpretation-audit.json)
 
 ## 04 조합을 넣으면 더 잘 구별하는가?
 
@@ -127,7 +127,7 @@ AUC는 피해가 큰 사건에 높은 점수를 주는 정도를 전체 순위�
 
 네 조합의 연도별 관찰 방향 유지는 연도별 개별 유의성을 뜻하지 않는다.
 
-근거 자료: [모형 비교](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/model-selection.md) · [성능 원자료](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/results/evaluation.json) · [GIS 범위 평가](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/gis-scope-evaluation.md) · [GIS 집계 결과](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/results/gis-scope-evaluation.json)
+근거 자료: [모형 비교](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/model-selection.md) · [성능 원자료](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/results/evaluation.json) · [GIS 범위 평가](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/gis-scope-evaluation.md) · [GIS 집계 결과](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/results/gis-scope-evaluation.json)
 
 ## 05 지도 점수는 무엇을 의미하는가?
 
@@ -160,7 +160,7 @@ AUC는 피해가 큰 사건에 높은 점수를 주는 정도를 전체 순위�
 
 소방청 화재 장소와 GIS 건축물 주용도는 분류 체계가 다르다. 음식점 화재(15,351건, 10.35%)도 등록 용도가 근린생활시설이면 보류될 수 있으며 분류 일치율은 검증하지 않았다. 연간 사례 30건 미만은 표본 주의.
 
-근거 자료: [백분위 민감도](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/service.md) · [지도 검증](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/verification.md) · [확장 모형](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/results/supplement.json)
+근거 자료: [백분위 민감도](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/service.md) · [지도 검증](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/verification.md) · [확장 모형](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/results/supplement.json)
 
 ## 06 근거가 있는 답변만 제공한다
 
@@ -192,7 +192,7 @@ Upstage Solar는 도구와 근거 ID를 선택하며 수치는 로컬 코드가 
 
 Solar 우위는 확인되지 않았으며 최신 실제 외부 호출은 하지 않았다.
 
-근거 자료: [수정 유사 사례](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/agent.md) · [집계 원자료](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/results/matches.json) · [Solar 평가 기록 및 최신 재검증](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/solar-peer-benchmark.md)
+근거 자료: [수정 유사 사례](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/agent.md) · [집계 원자료](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/results/matches.json) · [Solar 평가 기록 및 최신 재검증](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/solar-peer-benchmark.md)
 
 ## 07 결과의 활용 범위와 재현 방법
 
@@ -206,14 +206,14 @@ Solar 우위는 확인되지 않았으며 최신 실제 외부 호출은 하지 
 | 구분 | 유의 사항 |
 | --- | --- |
 | 데이터와 해석 | 반복 화재와 미관측 차이, 평가 연도 재사용. 예방 효과를 판단하려면 비화재 건물·노출 기간 및 새로운 기간 검증 필요. |
-| 지도와 질문 | 모의 지도에서 조회 누락·속성 충돌·무효 도형·손상 DBF/SHP를 검사. 확인된 표제부 세부 코드와 점검·입력 검증을 보완했으며 실제 API 재조회는 하지 않음. |
+| 지도와 질문 | 모의 지도에서 조회 누락·속성 충돌·무효 도형·손상 DBF/SHP를 검사. 표제부 재조회 안내와 질문 층수·입력을 보완했으며 실제 API 재조회는 하지 않음. |
 | 검증 범위 | 민감도·연도별 검증 재생성과 선택 분석 주요 지표 일치. Linux CP949 모의 검증 통과. 최신 Windows 실기기·실제 브라우저·외부 API 미검증. |
 
 ### 제출본 실행 및 검증
 
-- **134/134** 자동 테스트 · 127개 + 7개
+- **135/135** 자동 테스트 · 128개 + 7개
 - **44/44** 고정 Agent 질문 · 로컬 질문 검증
-- **563행** 경계 테스트 · 425문장 · 549조합
+- **603행** 경계 테스트 · 445문장 · 589조합
 
 Python 3.11 또는 3.12 환경에서 의존성을 설치한 뒤 아래 명령을 실행한다.
 
@@ -229,6 +229,6 @@ python server.py --open
 python verify_all.py
 ```
 
-Node 검사도 통과했다(미설치 환경에서는 PARTIAL 표시). 경계 테스트 조합은 문장·목표·건물 속성을 구분한다. 이 보고서는 제출 ZIP의 고정 커밋 afd218d을 기준으로 하며 이후 코드 검토본의 결과와 혼합하지 않았다.
+Node 검사도 통과했다(미설치 환경에서는 PARTIAL 표시). 경계 테스트 조합은 문장·목표·건물 속성을 구분한다. 이 보고서는 제출 ZIP의 고정 커밋 bb252d5을 기준으로 하며 이후 코드 검토본의 결과와 혼합하지 않았다.
 
-근거 자료: [개선본](https://github.com/seenos/fire-damage-analysis/tree/afd218d977d8e8613a0f76416807a9a2e5c60e55) · [재현 절차](https://github.com/seenos/fire-damage-analysis/blob/afd218d977d8e8613a0f76416807a9a2e5c60e55/docs/reproduction.md) · [최초 팀 제출본](https://github.com/minkipper/apriori-solar-fire-mining/tree/fd54d2215133e922f3a9c29fac060acfb4765203/final)
+근거 자료: [개선본](https://github.com/seenos/fire-damage-analysis/tree/bb252d5f7e99158664d6648438b747eb8cea239c) · [재현 절차](https://github.com/seenos/fire-damage-analysis/blob/bb252d5f7e99158664d6648438b747eb8cea239c/docs/reproduction.md) · [최초 팀 제출본](https://github.com/minkipper/apriori-solar-fire-mining/tree/fd54d2215133e922f3a9c29fac060acfb4765203/final)
