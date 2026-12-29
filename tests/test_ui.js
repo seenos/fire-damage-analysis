@@ -103,20 +103,21 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
  for(const q of ['', '  \t  ', '\u001c', '가'.repeat(251), '😀'.repeat(251), null, 12]){
    await assert.rejects(askOffline({source:'custom',attrs:['공장시설','철골조',2],target:'prop',question:q}),/입력값/);
  }
+ for(const source of [undefined,null,'catalog','routing','__proto__','invalid','live'])await assert.rejects(askOffline({source,attrs:['공장시설','철골조',2],target:'prop',question:'순위'}),/입력값/);
  for(const target of ['invalid',null])await assert.rejects(askOffline({source:'custom',attrs:['공장시설','철골조',2],target,question:'순위'}),/입력값/);
  for(const attrs of [null,[],[{},'철골조',2]])await assert.rejects(askOffline({source:'custom',attrs,target:'prop',question:'순위'}),/입력값/);
  assert.equal((await askOffline({source:'custom',attrs:['공장시설','철골조',true],target:'prop',question:'1층 건물 순위'})).mode,'범위 안내');
  assert.equal((await askOffline({source:'custom',attrs:['공장시설','철골조',2],target:'prop',question:'\u001c순위\u001f'})).tools.join('+'),'profile');
  const added=await vm.runInContext('api("/custom",{attrs:["숙박시설","철근콘크리트조",4]})',a.context);
  assert(added.prop.supplement&&added.prop.n>=30);
- const extraAnswer=await vm.runInContext('api("/ask",{attrs:["공동주택","철골철근콘크리트조",8],target:"prop",question:"철골철근콘크리트조 점수"})',a.context);
+ const extraAnswer=await vm.runInContext('api("/ask",{source:"custom",attrs:["공동주택","철골철근콘크리트조",8],target:"prop",question:"철골철근콘크리트조 점수"})',a.context);
  assert(extraAnswer.lines[0].includes('확장 모형')&&extraAnswer.lines[0].includes('지상 8층'));
  const small=snapshot.catalog['숙박시설|벽돌조|1'].prop;
  assert(small.validation.includes('30건 미만')&&small.answers.profile[0].includes(small.validation));
  const contexts=JSON.parse(fs.readFileSync(path.join(root,'benchmarks','context_questions.json'),'utf8'));
  const followup=JSON.parse(fs.readFileSync(path.join(root,'benchmarks','context_followup.json'),'utf8'));
  for(const [question,expected] of [...contexts,...followup.map(x=>[x.question,x.expected])]){
-   const result=await vm.runInContext('api("/ask",'+JSON.stringify({attrs:['공장시설','철골조',2],target:'prop',question})+')',a.context);
+   const result=await vm.runInContext('api("/ask",'+JSON.stringify({source:'custom',attrs:['공장시설','철골조',2],target:'prop',question})+')',a.context);
    if(expected in snapshot.routing.messages){
      assert.equal(result.mode,'범위 안내',question);
      assert.equal(result.lines[0],snapshot.routing.messages[expected],question);

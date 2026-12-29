@@ -9,4 +9,4 @@ if(start<0||end<0)throw Error('offline dispatcher not found');
 const ctx=vm.createContext({$:()=>({})});
 vm.runInContext(prefix+script.slice(start,end),ctx);
 const cases=['agent_scope_final.json','agent_subtype_review28.json','agent_filter_review28.json','agent_contract_review29.json','agent_routing_review29b.json','agent_property_scope_review29.json','agent_phrasing_review29.json','agent_premise_review29.json'].flatMap(name=>JSON.parse(fs.readFileSync(path.join(root,'benchmarks',name),'utf8')));
-(async()=>{const result=[];for(const row of cases)result.push(await vm.runInContext('api("/ask",'+JSON.stringify({attrs:row.attrs||['공동주택','철근콘크리트조',25],target:row.t,question:row.q})+')',ctx));console.log(JSON.stringify(result))})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const result=[];for(const row of cases)result.push(await vm.runInContext('api("/ask",'+JSON.stringify({source:'custom',attrs:row.attrs||['공동주택','철근콘크리트조',25],target:row.t,question:row.q})+')',ctx));console.log(JSON.stringify(result))})().catch(e=>{console.error(e);process.exitCode=1});

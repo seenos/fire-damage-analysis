@@ -18,6 +18,9 @@ def load_env(path=None):
         if len(value)>=2 and value[0]==value[-1] and value[0] in ('\"',"'"): value=value[1:-1]
         if value and not os.environ.get(key): os.environ[key]=value
 
+def key_value(name):
+    return os.environ.get(name,'').strip()
+
 def configured(name):
-    value=os.environ.get(name,'').strip()
+    value=key_value(name)
     return bool(value and value.lower() not in {'your_key_here','your_api_key_here','changeme'} and not value.lower().startswith(('your_', '발급받은', '여기에')))

@@ -166,6 +166,9 @@ class Service(unittest.TestCase):
             self.assertEqual(code,400)
             self.assertIn('입력값',json.loads(body)['error'])
         self.assertEqual(request('/ask',dict(payload,target='invalid'))[0],400)
+        for source in (None,'catalog','routing','__proto__','invalid'):
+            self.assertEqual(request('/ask',dict(payload,source=source))[0],400)
+        self.assertEqual(request('/ask',{k:v for k,v in payload.items() if k!='source'})[0],400)
         invalid_floor=dict(source='custom',attrs=['공장시설','철골조',True],target='prop',question='1층 건물 순위')
         self.assertEqual(json.loads(request('/ask',invalid_floor)[1])['mode'],'범위 안내')
         # Run actual loopback HTTP to ensure extreme JSON integers return a
