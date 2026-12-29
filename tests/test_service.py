@@ -83,6 +83,42 @@ class Service(unittest.TestCase):
                 self.assertEqual(sum(r['attrs']==['','',0] for r in rows),1)
                 self.assertEqual(sorted(len(r['rings']) for r in rows),[1,1,3])
                 self.assertTrue(all('reason' in lookup(r['attrs'],'prop') for r in rows if not all(r['attrs'])))
+            # A physically truncated DBF row must fail before any output write,
+            # even if the surviving bytes look like a different valid floor.
+            dbf=stem.with_suffix('.dbf');original=dbf.read_bytes()
+            out=Path(d)/'local-map.json';before=out.read_bytes()
+            # Last record: place 20 in the floor field and end after the first digit.
+            last=bytearray(original);floor_offset=header_size+(len(records)-1)*record_size+1+26*width
+            last[floor_offset:floor_offset+width]=b'20'.ljust(width,b' ')
+            dbf.write_bytes(last[:floor_offset+1])
+            with patch.object(import_map,'ROOT',Path(d)),self.assertRaisesRegex(ValueError,'Truncated DBF record'):
+                import_map.main(stem,[x,y])
+            self.assertEqual(out.read_bytes(),before)
+            dbf.write_bytes(original)
+            for bad in ('EPSG:15186','EPSG:51860','unrelated 5186'):
+                stem.with_suffix('.prj').write_text(bad,encoding='ascii')
+                with patch.object(import_map,'ROOT',Path(d)),self.assertRaisesRegex(ValueError,'EPSG:5186 required'):
+                    import_map.main(stem,[x,y])
+                self.assertEqual(out.read_bytes(),before)
+            stem.with_suffix('.prj').write_text('PROJCS["Korea",AUTHORITY["EPSG","5186"]]',encoding='ascii')
+            with patch.object(import_map,'ROOT',Path(d)),redirect_stdout(io.StringIO()):
+                import_map.main(stem,[x,y])
+            # A center exactly on a boundary belongs exclusively to the next cell.
+            boundary=polygon([rect(x+245,y-5)])
+            with stem.with_suffix('.dbf').open('wb') as f:
+                f.write(b'\0'*4+struct.pack('<IHH',2,header_size,record_size)+b'\0'*20+b''.join(fields)+b'\r')
+                vals=['']*29;vals[9]='공장';vals[11]='일반철골구조';vals[26]='2'
+                rec=b' '+b''.join(v.encode('cp949').ljust(width,b' ') for v in vals)
+                f.write(rec*2)
+            with stem.with_suffix('.shp').open('wb') as f:
+                f.write(b'\0'*100)
+                for i,blob in enumerate((polygon([rect(x,y)]),boundary)):
+                    f.write(struct.pack('>ii',i+1,len(blob)//2)+blob)
+            with patch.object(import_map,'ROOT',Path(d)),redirect_stdout(io.StringIO()):
+                import_map.main(stem,[x,y])
+                self.assertEqual(len(json.loads(out.read_text(encoding='utf8'))),1)
+                import_map.main(stem,[x+500,y])
+                self.assertEqual(len(json.loads(out.read_text(encoding='utf8'))),1)
     def test_profile_coverage(self):
         self.assertEqual(len(PROFILES),57)
         for r in PROFILES:
@@ -143,6 +179,15 @@ class Service(unittest.TestCase):
                             r=conn.getresponse();self.assertEqual(r.status,400)
                             self.assertIn('error',json.loads(r.read()))
                         finally:conn.close()
+                # Raw HTTP numeric literals must not round into a supported floor.
+                for literal in ('2.0000000000000001','1.99999999999999999','2.000000000000001'):
+                    body='{"attrs":["공장시설","철골조",'+literal+']}'
+                    conn=http.client.HTTPConnection('127.0.0.1',port,timeout=5)
+                    try:
+                        conn.request('POST','/custom',body.encode(),{'Content-Type':'application/json','Origin':f'http://127.0.0.1:{port}'})
+                        r=conn.getresponse();self.assertEqual(r.status,200)
+                        self.assertIn('reason',json.loads(r.read())['prop'])
+                    finally:conn.close()
                 upstream.assert_not_called()
             finally:httpd.shutdown();t.join()
     def test_results(self):

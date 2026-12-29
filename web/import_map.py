@@ -1,6 +1,6 @@
 """Read local AL_D010 EPSG:5186 shapefiles. Export only local offsets and class labels."""
 from pathlib import Path
-import argparse,struct,json,math
+import argparse,struct,json,math,re
 from collections import Counter
 from project_paths import ROOT
 from web.live_map import attrs as normalize_attrs,valid_geometry,geometry_key
@@ -12,21 +12,31 @@ def attributes(use,wall,height):
 
 def read(stem):
     with stem.with_suffix('.dbf').open('rb') as f, stem.with_suffix('.shp').open('rb') as g:
-        n,l,w=struct.unpack('<IHH',f.read(32)[4:12])
-        fields=[f.read(32) for _ in range((l-33)//32)]
+        def exact(stream,count,label):
+            data=stream.read(count)
+            if len(data)!=count:raise ValueError(f'Truncated {label}')
+            return data
+        n,l,w=struct.unpack('<IHH',exact(f,32,'DBF header')[4:12])
+        if l!=33+32*29:raise ValueError('AL_D010 header mismatch')
+        fields=[exact(f,32,'DBF field') for _ in range(29)]
         if [d[:11].rstrip(b'\0') for d in fields]!=[f'A{i}'.encode() for i in range(29)]:
             raise ValueError('AL_D010 field mismatch')
         width=[d[16] for d in fields]
+        if not all(width) or w!=1+sum(width) or exact(f,1,'DBF terminator')!=b'\r':
+            raise ValueError('AL_D010 record layout mismatch')
         offsets=[slice(1+sum(width[:i]),1+sum(width[:i+1])) for i in [9,11,26]]
-        f.seek(l)
-        g.seek(100)
+        exact(g,100,'SHP header')
         for i in range(n):
-            size=struct.unpack('>ii',g.read(8))[1]*2
-            blob=g.read(size)
-            r=f.read(w)
+            record,words=struct.unpack('>ii',exact(g,8,'SHP record header'))
+            if record!=i+1 or not 2<=words<=2000000:raise ValueError('Invalid SHP record')
+            blob=exact(g,words*2,'SHP record')
+            r=exact(f,w,'DBF record')
+            if r[:1] not in (b' ',b'*'):raise ValueError('Invalid DBF record marker')
             if r[0]==42 or len(blob)<44 or blob[:4]!=b'\x05\0\0\0':continue
             x,y,X,Y=struct.unpack_from('<4d',blob,4)
             yield ((x+X)/2,(y+Y)/2),attributes(*(r[s].strip(b' \0').decode('cp949','replace') for s in offsets)),blob
+        if g.read(1):raise ValueError('SHP/DBF record count mismatch')
+        if f.read(1) not in (b'',b'\x1a'):raise ValueError('Unexpected DBF data')
 
 def projected_coord(x,y):
     if not (math.isfinite(x) and math.isfinite(y)):raise ValueError('Non-finite projected coordinates')
@@ -87,7 +97,12 @@ def validated(path):
 
 
 def main(path,center):
-    if '5186' not in path.with_suffix('.prj').read_text():raise ValueError('EPSG:5186 required')
+    projection=path.with_suffix('.prj').read_text(encoding='utf-8-sig').strip()
+    # Accept an exact EPSG identifier or projected WKT with the matching outer authority.
+    if not (re.fullmatch(r'EPSG\s*:\s*5186',projection,re.I) or (
+            re.match(r'^(?:PROJCS|PROJCRS|PROJECTEDCRS)\s*\[',projection,re.I)
+            and re.search(r',\s*(?:AUTHORITY|ID)\s*\[\s*"EPSG"\s*,\s*(?:"5186"|5186)\s*\]\s*\]$',projection,re.I))):
+        raise ValueError('EPSG:5186 required')
     if center is None:
         # Choose a 500 m grid cell by count of distinct, consistent industrial
         # buildings, not fire outcomes. Conflicting duplicate cannot add a vote.
@@ -103,7 +118,7 @@ def main(path,center):
     X,Y=projected_coord(*center)
     features={}
     for (x,y),attrs,g,key in validated(path):
-        if abs(x-X)>250 or abs(y-Y)>250:continue
+        if not (X-250<=x<X+250 and Y-250<=y<Y+250):continue
         if key in features:
             if features[key]['attrs']!=attrs:features[key]['attrs']=['','',0]
             continue

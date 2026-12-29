@@ -35,6 +35,19 @@ class Integration(unittest.TestCase):
         for bad in (True,False,0,200,1.5,'true'):
             self.assertEqual(live_map.floors(bad),0)
         self.assertEqual(live_map.floors('2'),2)
+        # Use raw JSON, not a Python float that has already lost the digits.
+        for literal in ('2.0000000000000001','1.99999999999999999','2.000000000000001'):
+            value=json.loads(literal,parse_float=live_map.preserve_float_literal)
+            self.assertEqual(live_map.floors(value),0)
+        for literal in ('2','2.0','2.00'):
+            self.assertEqual(live_map.floors(json.loads(literal,parse_float=live_map.preserve_float_literal)),2)
+        # Verify decoding at the upstream HTTP entry point, not only the helper.
+        import io
+        for literal,expected in [('2.0000000000000001',0),('1.99999999999999999',0),('2.0',2)]:
+            raw=io.BytesIO(('{"grnd_flr":'+literal+'}').encode())
+            with patch('urllib.request.urlopen',return_value=raw):
+                decoded=live_map.fetch_json(live_map.VW+'data',{})
+                self.assertEqual(live_map.floors(decoded['grnd_flr']),expected)
         for code in ('17','170','170000','17999','17001','17000extra','１７０００',170000):
             with self.subTest(code=code):
                 self.assertEqual(live_map.attrs({'usability':code,'strct_cd':'31','grnd_flr':2}),['','철골조',2])
@@ -239,8 +252,23 @@ class Integration(unittest.TestCase):
                 with self.subTest(keys=keypairs),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload(list(order))):
                     rows=live_map.layer(127,36.6)
                     self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],want)
+        # An internally inconsistent management ID is already ambiguous in a
+        # single row. Repeating the exact row must not change the score or ID.
+        f=geom();f['properties']['mgm_bldrgst_pk']='pk2'
+        for count in (1,2,3):
+            with self.subTest(count=count),patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([f]*count)):
+                rows=live_map.layer(127,36.6);self.assertEqual(len(rows),1)
+                self.assertEqual(rows[0]['attrs'],['','',0])
+                self.assertFalse(rows[0]['unique_pk']);self.assertIsNone(rows[0]['interior_point'])
+                self.assertFalse(rows[0]['pnu']);self.assertEqual(rows[0]['hub_pk'],'')
+                self.assertIn('reason',agent.lookup(rows[0]['attrs'],'prop'))
+        normal=geom();normal['properties']['mgm_bldrgst_pk']='pk1'
+        for count in (1,2,3):
+            with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([normal]*count)):
+                rows=live_map.layer(127,36.6);self.assertEqual(len(rows),1);self.assertEqual(rows[0]['attrs'],A)
+                self.assertTrue(rows[0]['unique_pk'])
         # A malformed geometry row cannot prove uniqueness for another row.
-        for bad_geometry in (None,42,[],False):
+        for bad_geometry in (None,42,[],False,{}, {'type':'Polygon','coordinates':[]}, {'type':'MultiPolygon','coordinates':[]}, {'type':'Polygon','coordinates':None}):
             bad=dict(geom(127.00012,attrs=False),geometry=bad_geometry)
             with patch.object(live_map,'vw_params',return_value={}),patch.object(live_map,'fetch_json',return_value=vw_payload([geom(attrs=False),bad])):
                 self.assertEqual(request('/live/map',{'lon':127,'lat':36.6})[0],502)

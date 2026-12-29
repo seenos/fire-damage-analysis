@@ -42,6 +42,16 @@ const wait=()=>new Promise(r=>setImmediate(r));const event={preventDefault(){}};
    assert(a.$('answer').children.some(x=>x.textContent.includes(expected)));
  }
  a.$('wall').value='';await a.$('custom').onsubmit(event);assert.equal(a.$('rank').textContent,'산정 보류');assert(a.$('live-tools').hidden);assert(!a.$('offline-status').hidden);assert(a.$('scope-note').textContent.includes('탐색용'));
+ // Raw custom-input precision must be checked before numeric conversion.
+ a.$('prop').click();a.$('use').value='공장시설';a.$('wall').value='철골조';
+ for(const raw of ['2.0000000000000001','1.99999999999999999','2.1']){
+   a.$('height').value=raw;await a.$('custom').onsubmit(event);
+   assert.equal(a.$('rank').textContent,'산정 보류',raw);
+ }
+ for(const raw of ['2','2.0','02']){
+   a.$('height').value=raw;await a.$('custom').onsubmit(event);
+   assert.equal(a.$('rank').textContent,'대형 재산피해 94.0백분위',raw);
+ }
  // Run the same fixed question matrix through the embedded offline dispatcher.
  const matrix=JSON.parse(fs.readFileSync(path.join(root,'results','agent-results.json'),'utf8'));
  for(const row of matrix.rows){

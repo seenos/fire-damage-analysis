@@ -75,8 +75,12 @@ ROUTING={
          '교육시설':[],'판매시설':[],'일반업무':['업무시설'],'음식점':['식당']},
         {'블록조':['블록구조','블럭조','블럭구조'],'철골철근콘크리트조':['철골철근콘크리트구조'],'철골조':['철골구조'],'철근콘크리트조':['철근콘크리트구조'],'벽돌조':['벽돌구조'],
          '목조':['목구조'],'샌드위치패널조':['샌드위치패널']}],
-    'floor_pattern':r'([0-9]+)층',
-    'basement_pattern':r'(?:지하(?:(?:[0-9]+(?:층)?[~～–-])?[0-9]+(?:개)?층(?:(?:과|와|및|,|·)(?:지하)?[0-9]+층)*|층)|b[0-9]+층)',
+    'floor_pattern':r'([0-9]+)(?:개)?층',
+    # Consume only a complete, explicitly basement-qualified floor expression.
+    # Bare lists/ranges before the first 층 are one expression; after 층
+    # a new number must be explicitly qualified again, otherwise do not hide it.
+    'basement_pattern':r'(?:지하(?:(?:[0-9]+[~～–,·-])*[0-9]+(?:개)?층|층)|b[0-9]+층)',
+    'explicit_ground_pattern':r'지상[0-9]+(?:개)?층',
     'rank_why':r'^(?:(?:이|선택한|해당)건물의?)?(?:(?:대형)?(?:재산피해|인명피해|피해))?(?:왜(?:순위|점수|백분위)(?:가|는|이)?|(?:순위|점수|백분위)(?:가|는|이)?왜)(높|낮)(?:아|아요|은가요|은거야|나요|지|은지)[?？.!！]*$',
     'cause_subcategory':r'누전|합선|흡연|용접',
     'occurrence':r'불(?:이)?(?:잘|자주|쉽게)(?:나|날|붙)|화재(?:가)?(?:잘|자주|쉽게)(?:발생|나|날)|화재(?:발생)?빈도(?:가|는)?(?:높|많)|화재(가)?(날|발생할|생길)(가능성|확률)|발화가능성|화재(가|의)?(확률|위험|발생위험|날가능성)|불(이)?(날|붙을)확률|(타버릴|탈)(가능성|확률)|불(이)?붙을(가능성|확률)|화재(가)?일어날|발생확률|발생률|발화확률|불이날|불날|불이날까|불이날가능|화재가(생길|날|발생)|화재(가)?(발생가능|발생위험|날확률|예측)|화재가능성|위험(도|이)?몇(퍼센트|%)|fireprobability|chanceoffire|probabilityof(a)?fire',
@@ -88,7 +92,8 @@ ROUTING={
     'profile_rate':r'(?:같은|동일한?)(?:조건|특성|속성)(?:에서|의|을가진|에해당하는|인)?(?:(?:과거|학습)?화재(?:중|에서|의)|과거|학습)?(?:대형)?(?:재산피해|물적피해|인명피해|피해)(?:화재)?(?:의|은|는|가)?(?:비율|비중|구성비|퍼센트|%)',
     # A positive property-loss cohort is not the model's large-loss cohort.
     # Generic rank wording can still refer to the selected mode; explicit statistics cannot.
-    'prop_any_damage':r'(?<!대형)(?:재산피해|물적피해|재산손실)(?:가|이|를|을)?(?:있는|발생한|입은|화재|사례|건수|비율|비중|구성비|퍼센트|%|비슷한|유사한?|닮은|같은(?:조건|특성)의|동일한(?:조건|특성)의)',
+    'prop_unqualified':r'(?<!대형)(?:재산피해|물적피해|재산손실)',
+    'prop_any_damage':r'(?<!대형)(?:재산피해|물적피해|재산손실)(?:가|이|를|을|의|은|는)?(?:있는|발생한|입은|화재|사례|건수|비율|비중|구성비|퍼센트|%|비슷한|유사한?|닮은|같은(?:조건|특성)의|동일한(?:조건|특성)의)',
     'aggregate_count':r'(?:비슷한|유사한?|닮은|같은특성의|같은조건의|동일한특성의|동일한조건의).{0,24}(?:화재|사례|사건).{0,12}(?:몇번|몇회|몇건|얼마나|건수)',
     'history_count':r'몇번|몇회',
     'individual_count':r'(이건물|여기|해당건물|우리건물|선택한건물|개별건물)(?![과와](?:비슷|유사|닮|같|동일)).{0,45}(?:몇번|몇회|몇건)',
@@ -168,6 +173,7 @@ ROUTING={
     },
     'ambiguous':r'이건물|해당건물|우리건물|선택(한)?건물|화재피해|피해분석',
     'messages':{
+        'basement_ambiguous':'지하층과 층수 표기가 함께 있어 어느 층을 뜻하는지 확인하기 어렵습니다. 각 층에 지하 또는 지상을 명시해 다시 질문해 주세요.',
         'mismatch':'질문의 용도·구조·층수가 선택한 건물과 다릅니다. 비교할 조건을 직접 입력한 뒤 다시 질문해 주세요.',
         'individual_stats':'개별 건물의 실제 화재 발생 건수나 사상자 수는 이 자료로 알 수 없습니다. 건물 특성이 같은 과거 전국 화재의 관측 통계만 제공합니다.',
         'history':'개별 건물의 신고·출동 이력이나 사건 날짜는 이 자료로 판정할 수 없습니다. 건물 특성이 비슷한 과거 화재의 집계만 제공할 수 있습니다.',
@@ -318,12 +324,16 @@ def route(q,t,attrs=None):
     if hit('counterfactual'):return guard('counterfactual')
     if hit('unknown_domain'):return guard('unknown','질문 확인')
     if conflicts_with_selection(compact,attrs):return guard('mismatch')
+    if check_only and hit('basement_pattern'):
+        remaining=re.sub(ROUTING['basement_pattern'],'',compact)
+        remaining=re.sub(ROUTING['explicit_ground_pattern'],'',remaining)
+        if re.search(ROUTING['floor_pattern'],remaining):return guard('basement_ambiguous')
     # Complete template match, not a substring hit, for numerical slices.
     # Check-only requests retain the existing prevention/safety behavior.
     quantitative=not check_only and (any(n in names for n in ('profile','patterns','similar')) or overview is not None or hit('ambiguous') or ((hit('cas') or hit('prop')) and hit('cause_measure')))
     if quantitative:
         if (hit('unsupported_filter') or hit('basement_pattern')):return guard('unsupported_filter')
-        if t=='prop' and hit('prop_any_damage'):return guard('prop_any_damage')
+        if t=='prop' and (hit('prop_any_damage') or (hit('prop_unqualified') and (hit('profile_rate') or aggregate_count or 'similar' in names))):return guard('prop_any_damage')
         if hit('slice_clause') and not (cause_query or hit('profile_rate')):return guard('unsupported_filter')
         if aggregate_count and not cause_query and not hit('slice_count_query'):return guard('unsupported_format')
         if cause_query:

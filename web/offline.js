@@ -80,11 +80,13 @@ async function api(path,data){
     }
     return false;
   });
-  if(mismatch||Array.from(compact.replace(new RegExp(R.basement_pattern,'g'),'').matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
+  const groundText=compact.replace(new RegExp(R.basement_pattern,'g'),'');
+  if(mismatch||Array.from(groundText.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
+  if(checkOnly&&hit('basement_pattern')&&new RegExp(R.floor_pattern).test(groundText.replace(new RegExp(R.explicit_ground_pattern,'g'),'')))return guard('basement_ambiguous');
   const quantitative=!checkOnly&&(tools.some(n=>['profile','patterns','similar'].includes(n))||overview!==null||hit('ambiguous')||((hit('cas')||hit('prop'))&&hit('cause_measure')));
   if(quantitative){
     if((hit('unsupported_filter')||hit('basement_pattern')))return guard('unsupported_filter');
-    if(data.target==='prop'&&hit('prop_any_damage'))return guard('prop_any_damage');
+    if(data.target==='prop'&&(hit('prop_any_damage')||(hit('prop_unqualified')&&(hit('profile_rate')||aggregateCount||tools.includes('similar')))))return guard('prop_any_damage');
     if(hit('slice_clause')&&!causeQuery&&!hit('profile_rate'))return guard('unsupported_filter');
     if(aggregateCount&&!causeQuery&&!hit('slice_count_query'))return guard('unsupported_format');
     if(causeQuery){

@@ -87,7 +87,8 @@ class FinalAgentScope(unittest.TestCase):
                 q,t,attrs=row['q'],row['t'],row['attrs']
                 expected=answer(attrs,t,q)
                 if row['tools']==['check']:
-                    self.assertEqual(expected['lines'][0],ROUTING['messages']['basement_check'])
+                    if '지하' in q or 'B1' in q or 'b1' in q:self.assertEqual(expected['lines'][0],ROUTING['messages']['basement_check'])
+                    else:self.assertNotIn(ROUTING['messages']['basement_check'],expected['lines'])
                 else:
                     self.assertIn('현재 상대 순위는',expected['lines'][0])
                     self.assertIn(ROUTING['messages']['rank_why_note'],expected['lines'][0])
@@ -99,7 +100,8 @@ class FinalAgentScope(unittest.TestCase):
                     return {'tools':list(reversed(row['tools']))}
                 got=answer(attrs,t,q,reversed_order)
                 self.assertEqual(got['mode'],'Solar · 근거 선택')
-                self.assertEqual(got['lines'][0],expected['lines'][0])
+                if row['tools']!=['check'] or expected['lines'][0]==ROUTING['messages']['basement_check']:
+                    self.assertEqual(got['lines'][0],expected['lines'][0])
                 self.assertCountEqual(got['lines'],expected['lines'])
                 fallback=answer(attrs,t,q,Mock(side_effect=TimeoutError('mock')))
                 self.assertEqual(fallback['lines'],expected['lines'])

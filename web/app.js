@@ -236,7 +236,11 @@ for(const t of ['prop','cas'])$(t).onclick=()=>{
 };
 $('custom').oninput=()=>{customVersion++};
 $('custom').onsubmit=async e=>{
-  e.preventDefault();const attrs=[$('use').value,$('wall').value,+$('height').value];
+  e.preventDefault();
+  const rawHeight=$('height').value.trim();
+  // Check the original digits before Number() can round a fractional literal.
+  const height=/^0*[1-9][0-9]{0,2}(?:\.0+)?$/.test(rawHeight)&&Number(rawHeight)<200?Number(rawHeight):0;
+  const attrs=[$('use').value,$('wall').value,height];
   const ticket=++customVersion;
   liveEpoch++;
   $('live-status').textContent='';

@@ -5,7 +5,7 @@ are bounded to a chosen map or explicitly selected building, with no disk cache.
 """
 import time, urllib.error
 import collections, hashlib, json, math, os, re, urllib.parse, urllib.request
-from decimal import Decimal, localcontext
+from decimal import Decimal, InvalidOperation, localcontext
 from web.config import configured
 
 VW='https://api.vworld.kr/req/'
@@ -17,6 +17,16 @@ USE_CODES={'01000':'단독주택','02000':'공동주택','07000':'판매시설',
 WALL_NAMES={'블록구조':'블록조','블록조':'블록조','블럭조':'블록조','블럭구조':'블록조','철골철근콘크리트구조':'철골철근콘크리트조','철골철근콘크리트조':'철골철근콘크리트조','철근콘크리트구조':'철근콘크리트조','철근콘크리트조':'철근콘크리트조','일반철골구조':'철골조','철골조':'철골조','일반철골조':'철골조','일반목구조':'목조','목조':'목조','벽돌구조':'벽돌조','벽돌조':'벽돌조','샌드위치패널조':'샌드위치패널조'}
 WALL_CODES={'12':'블록조','42':'철골철근콘크리트조','11':'벽돌조','21':'철근콘크리트조','31':'철골조','51':'목조'}
 class UpstreamError(RuntimeError): pass
+
+def preserve_float_literal(raw):
+    # JSON numbers can round a non-integral literal to an integer (e.g. 2.0000000000000001).
+    # Preserve the original token in that case so exact integer consumers cannot accept it.
+    value=float(raw)
+    if math.isfinite(value) and value.is_integer():
+        try:
+            if Decimal(raw)!=Decimal(int(value)):return raw
+        except InvalidOperation:return raw
+    return value
 
 def fetch_json(url,params):
     # Never include URL, query or remote exception body in client-visible errors.
@@ -31,7 +41,7 @@ def fetch_json(url,params):
                 raw=r.read(8_000_001)
             if len(raw)>8_000_000:
                 raise UpstreamError(stage+' 응답 크기 제한 초과')
-            body=json.loads(raw)
+            body=json.loads(raw,parse_float=preserve_float_literal)
             if not isinstance(body,dict):raise ValueError()
             return body
         except urllib.error.HTTPError as exc:
@@ -439,7 +449,7 @@ def _vworld_features(params,max_pages,size):
             raise UpstreamError('VWorld 조회 자료 불완전 · 빈 페이지.')
         if batch and (total<page or count==0):
             raise UpstreamError('VWorld 조회 자료 불완전 · 페이지 정보 불일치.')
-        if any(not isinstance(f,dict) or not isinstance(f.get('properties'),dict) or not isinstance(f.get('geometry'),dict) for f in batch):
+        if any(not isinstance(f,dict) or not isinstance(f.get('properties'),dict) or not isinstance(f.get('geometry'),dict) or f['geometry'].get('type') not in ('Polygon','MultiPolygon') or not isinstance(f['geometry'].get('coordinates'),list) or not f['geometry']['coordinates'] for f in batch):
             raise UpstreamError('VWorld 조회 자료 불완전 · 잘못된 도형 행.')
         if total>1:
             # Identical page contents cannot establish complete coverage.
@@ -512,13 +522,18 @@ def layer(lon,lat,kind='gis'):
             note='VWorld GIS 속성 · 미확인·미지원 값은 산정 보류'
             unsupported=unsupported_attributes(p,base)
             if unsupported:note+=' · 원자료 '+ '·'.join(['용도','구조','층수'][i] for i in unsupported)+' 값 있음(지원 분류와 대응 불가)'
+            # The record is ambiguous even when it occurs only once. Normalize
+            # the conflict before deduplication, and never authorize HUB enrichment.
+            if len(keys)>1:
+                base=['','',0];parcel='';pk=''
+                note='건물 관리번호 충돌 · 산정 보류'
         if stable in seen:
             row=out[seen[stable]]
-            if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk or row.get('gis_unsupported',[])!=unsupported or row['gis_keys']!=sorted(keys) or len(keys)>1:
+            if row['gis_attrs']!=base or row['pnu']!=parcel or row['hub_pk']!=pk or row.get('gis_unsupported',[])!=unsupported or row['gis_keys']!=sorted(keys):
                 row.update(attrs=['','',0],gis_attrs=['','',0],pnu='',hub_pk='',interior_point=None,data_note='중복 건물 도형의 속성이 충돌하여 산정 보류')
             continue
         seen[stable]=len(out)
-        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,gis_keys=sorted(keys),gis_unsupported=unsupported,interior_point=interior_point(g),data_note=note))
+        out.append(dict(attrs=base,gis_attrs=base[:],rings=rings,key=stable,pnu=parcel,hub_pk=pk,gis_keys=sorted(keys),gis_unsupported=unsupported,interior_point=None if len(keys)>1 else interior_point(g),data_note=note))
     for f in out:
         # Count original identities by distinct geometry before conflict cleanup.
         # A discarded / malformed row cannot make another row appear unique.
