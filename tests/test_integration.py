@@ -110,6 +110,29 @@ class Integration(unittest.TestCase):
         with patch.dict(os.environ,{'UPSTAGE_API_KEY':'dummy'},clear=True),patch('urllib.request.urlopen',return_value=Fake()) as mock:
             self.assertEqual(agent.solar([{'role':'user','content':'test'}]),{'tools':['profile']})
             req=mock.call_args.args[0];self.assertEqual(json.loads(req.data)['response_format'],{'type':'json_object'})
+    def test_trimmed_request_keys(self):
+        with patch.dict(os.environ,{'UPSTAGE_API_KEY':' dummy-solar \n','VWORLD_API_KEY':' dummy-vw \n'},clear=True):
+            self.assertEqual(live_map.vw_params()['key'],'dummy-vw')
+            with patch('urllib.request.urlopen',side_effect=TimeoutError('mock')) as fetch:
+                with self.assertRaises(TimeoutError):agent.solar([])
+                self.assertEqual(fetch.call_args.args[0].headers['Authorization'],'Bearer dummy-solar')
+        for key in ('DATA_GO_KR_API_KEY','BLDG_HUB_API_KEY'):
+            with patch.dict(os.environ,{key:' dummy%2Bkey \n'},clear=True),patch('web.live_map.fetch_json',return_value={'response':{'header':{'resultCode':'00'},'body':{'totalCount':0,'items':{}}}}) as fetch:
+                self.assertEqual(live_map.hub_records(PNU),[])
+                self.assertEqual(fetch.call_args.args[1]['serviceKey'],'dummy+key')
+    def test_hub_verified_subclasses(self):
+        for code,name,label in [('01001','단독주택','단독주택'),('02001','아파트','공동주택'),('07100','소매시장','판매시설'),('17100','공장','공장시설'),('18001','창고','창고시설')]:
+            with self.subTest(code=code):
+                want=[label,'철골조',2]
+                base=dict(attrs=want,gis_attrs=want,pnu=PNU,hub_pk='pk1',unique_pk=True)
+                for nm in (name,label,''):
+                    r=dict(R,mainPurpsCdNm=nm,mainPurpsCd=code)
+                    self.assertEqual(live_map.reconcile(base,[r])['attrs'],want)
+                    self.assertEqual(live_map.reconcile(dict(base,attrs=['','',0],gis_attrs=['','',0]),[r])['attrs'],want)
+                self.assertEqual(live_map.reconcile(base,[dict(R,mainPurpsCdNm=('단독주택' if label!='단독주택' else '공동주택'),mainPurpsCd=code)])['attrs'][0],'')
+                # No impact on the numeric GIS evaluation scope.
+                self.assertEqual(live_map.attrs(dict(usability=code,strct_cd='31',grnd_flr=2))[0],'')
+                self.assertEqual(live_map.reconcile(base,[dict(R,mainPurpsCdNm=label,mainPurpsCd=code[:2]+'999')])['attrs'][0],'')
     def test_scope(self):
         self.assertEqual(agent.answer(A,'prop','이 건물에서 화재가 생길 가능성이 몇 퍼센트야?')['mode'],'범위 안내')
     def test_layer_dedup_and_missing(self):

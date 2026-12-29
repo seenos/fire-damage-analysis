@@ -122,7 +122,7 @@
   {
     "question": "재산 피해 방지 점검 항목",
     "target": "cas",
-    "expected": "check"
+    "expected": "target_other"
   },
   {
     "question": "안전 점검 항목",

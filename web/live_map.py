@@ -6,7 +6,7 @@ are bounded to a chosen map or explicitly selected building, with no disk cache.
 import time, urllib.error
 import collections, hashlib, json, math, os, re, urllib.parse, urllib.request
 from decimal import Decimal, InvalidOperation, localcontext
-from web.config import configured
+from web.config import configured,key_value
 
 VW='https://api.vworld.kr/req/'
 HUB='https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo'
@@ -66,7 +66,7 @@ def fetch_json(url,params):
 
 def vw_params():
     if not configured('VWORLD_API_KEY'):raise UpstreamError('VWORLD_API_KEY 미설정')
-    return {'key':os.getenv('VWORLD_API_KEY'),'domain':os.getenv('VWORLD_DOMAIN') or 'http://localhost:8765','format':'json','crs':'EPSG:4326'}
+    return {'key':key_value('VWORLD_API_KEY'),'domain':os.getenv('VWORLD_DOMAIN') or 'http://localhost:8765','format':'json','crs':'EPSG:4326'}
 
 def response(payload):
     r=payload.get('response',{})
@@ -142,6 +142,14 @@ def _use_class(raw):
     narrower={'15000':'숙박시설','11000':'노유자시설','14200':'일반업무','10000':'교육시설','10004':'교육시설'}
     return narrower.get(use) or USE_NAMES.get(use,USE_CODES.get(use,''))
 
+# Exact title-register labels and codes verified against public government
+# documentation. Do not infer arbitrary 5-digit prefixes or broaden GIS scope.
+_HUB_USE_CODES={'01001':'단독주택','02001':'공동주택','07100':'판매시설','17100':'공장시설','18001':'창고시설'}
+_HUB_USE_NAMES={'아파트':'공동주택','소매시장':'판매시설','창고':'창고시설'}
+def _hub_use_class(raw):
+    use=text(raw)
+    return _HUB_USE_CODES.get(use) or _HUB_USE_NAMES.get(use) or _use_class(raw)
+
 def _wall_class(raw):
     wall=text(raw)
     return WALL_NAMES.get(wall,WALL_CODES.get(wall,'') if wall.isdigit() else '')
@@ -149,7 +157,7 @@ def _wall_class(raw):
 def _category_present(raw):
     return (raw is not None and type(raw) not in (str,int,float)) or text(raw) not in ('','0','미상','미확인','해당없음')
 
-_HUB_FIELDS=(('mainPurpsCdNm','mainPurpsCd',_use_class),('strctCdNm','strctCd',_wall_class))
+_HUB_FIELDS=(('mainPurpsCdNm','mainPurpsCd',_hub_use_class),('strctCdNm','strctCd',_wall_class))
 
 def _hub_classes(p,name,code,normalize):
     # A code-only response is evidence, not a missing name. If both fields
@@ -555,7 +563,7 @@ def record_parcel(record):
 
 def hub_records(parcel):
     if not re.fullmatch(r'\d{10}[12]\d{8}',parcel):return []
-    key=os.getenv('DATA_GO_KR_API_KEY') if configured('DATA_GO_KR_API_KEY') else os.getenv('BLDG_HUB_API_KEY') if configured('BLDG_HUB_API_KEY') else ''
+    key=key_value('DATA_GO_KR_API_KEY') if configured('DATA_GO_KR_API_KEY') else key_value('BLDG_HUB_API_KEY') if configured('BLDG_HUB_API_KEY') else ''
     if not key:raise UpstreamError('건축HUB API 키 미설정')
     params=dict(serviceKey=urllib.parse.unquote(key),sigunguCd=parcel[:5],bjdongCd=parcel[5:10],platGbCd='0' if parcel[10]=='1' else '1',bun=parcel[11:15],ji=parcel[15:19],numOfRows='100',pageNo='1',_type='json')
     r=fetch_json(HUB,params).get('response') or {}
@@ -590,7 +598,7 @@ def preserve_hub_conflicts(feature,result):
             if value and not seen[i]:seen[i]=value
         result=dict(result,hub_seen=seen)
     if result.get('retry_missing') and feature.get('hub_seen') and feature.get('unique_pk'):
-        note=result['note'].split(' · 이전 1:1 확인값 유지(이번 조회 미확인)')[0]
+        note=result['note'].split(' · 이전 1:1 확인값 유지(이번 조회 미확인)')[0].replace(' · GIS 확인값만 사용','')
         result=dict(result,attrs=list(feature['attrs']),note=note+' · 이전 1:1 확인값 유지(이번 조회 미확인)')
     if not blocked:return result
     result=dict(result,attrs=list(result['attrs']),hub_conflicts=sorted(blocked))
@@ -615,7 +623,10 @@ def reconcile(feature,records,reference_parcel='',source=''):
         if len(records)==1 and (feature.get('single_parcel_feature') or reference_parcel):
             return preserve_hub_conflicts(feature,dict(attrs=original,candidate_attrs=attrs(records[0],hub=True),note=(source+' · ' if source else '')+'동일 필지 표제부 후보 · 건물 ID 불일치/미확인, 점수에는 미반영'))
         matched=None
-    if matched is None:return preserve_hub_conflicts(feature,dict(attrs=original,retry_missing=bool(pk and empty_response),note=(source+' · ' if source else '')+f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · 기존 확인값만 사용'))
+    if matched is None:
+        note=(source+' · ' if source else '')+f'건축HUB 1:1 연결 미확인 · 동일 필지 표제부 {len(records)}건 · GIS 확인값만 사용'
+        if not empty_response and feature.get('hub_seen'):note+=' · 다른/중복 식별자 응답의 이전 표제부 보강값은 미반영'
+        return preserve_hub_conflicts(feature,dict(attrs=original,retry_missing=bool(pk and empty_response),note=note))
     vals=attrs(matched,hub=True); old=original; result=[]
     conflicts={i for i,field in enumerate(_HUB_FIELDS) if len(_hub_classes(matched,*field))>1}
     gis_unsupported=set(feature.get('gis_unsupported',()))

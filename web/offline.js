@@ -16,7 +16,8 @@ async function api(path,data){
   const whitespace=/[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]/g;
   const q=data.question,trimmed=q.replace(/^[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+|[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+$/g,'');
   if(!trimmed||[...trimmed].length>250)invalid();
-  const attrs=data.source==='custom'||data.source===undefined?data.attrs:Number.isInteger(data.id)?snapshot[data.source]?.[data.id]?.attrs:null;
+  if(!['demo','local','custom'].includes(data.source))invalid();
+  const attrs=data.source==='custom'?data.attrs:Number.isInteger(data.id)?snapshot[data.source]?.[data.id]?.attrs:null;
   if(!validAttrs(attrs))invalid();
   const item=getValues(attrs)[data.target];
   const R=snapshot.routing,compact=q.replace(whitespace,'').toLowerCase();
@@ -67,7 +68,7 @@ async function api(path,data){
   if(new RegExp(R.occurrence).test(scopeText))return guard('occurrence');
   if(new RegExp(R.causal).test(scopeText)||hit('individual_cas_probability')||(!checkOnly&&hit('rank_safety_implication')))return guard('causal');
   if(checkOnly){
-    if(hit('check_target_both')||(hit('check_target_prop')&&hit('check_target_cas')))return guard('target_both');
+    if(hit('check_target_prop')&&hit('check_target_cas'))return guard('target_both');
     if((data.target==='prop'&&hit('check_target_cas'))||(data.target==='cas'&&hit('check_target_prop')))return guard('target_other');
   }
   if(!checkOnly){
@@ -93,7 +94,7 @@ async function api(path,data){
     return false;
   });
   const groundText=compact.replace(new RegExp(R.basement_pattern,'g'),'');
-  if(mismatch||Array.from(groundText.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
+  if(hit('decimal_floor')||mismatch||Array.from(groundText.matchAll(new RegExp(R.floor_pattern,'g'))).some(m=>Number(m[1])!==attrs[2]))return guard('mismatch');
   if(checkOnly&&hit('basement_pattern')&&new RegExp(R.floor_pattern).test(groundText.replace(new RegExp(R.explicit_ground_pattern,'g'),'')))return guard('basement_ambiguous');
   const quantitative=!checkOnly&&(tools.some(n=>['profile','patterns','similar'].includes(n))||overview!==null||hit('ambiguous')||((hit('cas')||hit('prop'))&&hit('cause_measure')));
   if(quantitative){

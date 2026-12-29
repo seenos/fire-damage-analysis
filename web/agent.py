@@ -1,7 +1,7 @@
 """Solar plans read-only queries; only verified, verbatim evidence is rendered."""
 import os,json,re,urllib.request
 from pathlib import Path
-from web.config import load_env,configured
+from web.config import load_env,configured,key_value
 from web.robustness_notes import note_for
 load_env()
 
@@ -72,10 +72,11 @@ def evidence(attrs,t,tool):
 ROUTING={
     'attribute_aliases':[
         {'숙박시설':[],'노유자시설':[],'공장시설':['공장'],'창고시설':['창고'],'단독주택':[],'공동주택':['아파트'],
-         '교육시설':[],'판매시설':[],'일반업무':['업무시설'],'음식점':['식당']},
-        {'블록조':['블록구조','블럭조','블럭구조'],'철골철근콘크리트조':['철골철근콘크리트구조'],'철골조':['철골구조'],'철근콘크리트조':['철근콘크리트구조'],'벽돌조':['벽돌구조'],
+         '교육시설':['교육연구시설'],'판매시설':[],'일반업무':['일반업무시설','업무시설'],'음식점':['식당']},
+        {'블록조':['블록구조','블럭조','블럭구조'],'철골철근콘크리트조':['철골철근콘크리트구조'],'철골조':['일반철골조','일반철골구조','철골구조'],'철근콘크리트조':['철근콘크리트구조'],'벽돌조':['벽돌구조'],
          '목조':['목구조'],'샌드위치패널조':['샌드위치패널']}],
-    'floor_pattern':r'([0-9]+)(?:개)?층',
+    'floor_pattern':r'(?<![0-9.])([0-9]+)(?:개)?층',
+    'decimal_floor':r'(?:[0-9]+)?\.[0-9]+(?:개)?층',
     # Consume only a complete, explicitly basement-qualified floor expression.
     # Bare lists/ranges before the first 층 are one expression; after 층
     # a new number must be explicitly qualified again, otherwise do not hide it.
@@ -154,14 +155,13 @@ ROUTING={
     'history':r'불(이)?났|화재(가)?발생했|화재(가)?났|화재(가|이)?있었',
     # Check-only mode may use generic prevention words; guard an explicitly
     # named damage target attached to an inspection request instead.
-    'check_target_prop':r'(?:대형)?(?:재산피해|물적피해|재산손실)(?:의|관련)?(?:현장)?(?:점검|체크|확인)',
-    'check_target_cas':r'인명피해(?:의|관련)?(?:현장)?(?:점검|체크|확인)',
-    'check_target_both':r'(?:(?:대형)?(?:재산피해|물적피해|재산손실)(?:와|과|및|,|·|랑|/|도)인명피해|인명피해(?:와|과|및|,|·|랑|/|도)(?:대형)?(?:재산피해|물적피해|재산손실))(?:의|관련)?(?:현장)?(?:점검|체크|확인)',
+    'check_target_prop':r'재산피해|물적피해|재산손실',
+    'check_target_cas':r'인명피해|사상피해|사상자피해',
     'prop':r'재산피해|재산손실|물적피해|propertydamage',
     'cas':r'인명|사상|사망|부상|다치|다친|다칠|다쳐|다쳤|죽(을|는|은|거|었|겠|나|어|니|지)|목숨|희생|중상|경상(?![남북]도)|질식|화상|숨(질|지|진|져)|생명|casualt|fatalit|injur|death',
     'individual_cas_probability':r'(사망|부상|다칠|다치게될|다쳐|죽을|인명피해|사상|희생|중상|경상(?![남북]도)|질식|화상|숨질|생명).{0,8}(확률|가능성)|(?:확률|가능성).{0,8}(사망|부상|다칠|죽을|인명피해|사상|희생|중상|경상(?![남북]도)|질식|화상|숨질|생명)|죽(나요|는지|는거야|나[?]|어요[?]|어[?])|다쳐(요(?!서)|[?])',
     'prevention_goal':r'(?:화재(?:발생)?(?:위험|확률|가능성)|발화가능성|안전도)(?:을|를)?(?:줄이려면|줄이기위해|낮추려면|낮추기위해|높이려면|높이기위해)',
-    'check_rank_context':r'^(?:(?:이|해당|선택한)?건물(?:의|은|이)?)?(?:(?:재산피해|인명피해|피해)?(?:순위|점수|백분위)(?:가|는|이)?(?:높|낮)(?:은데|으니|아서|은편인데|다면|으면|아도)|(?:높은|낮은)(?:순위|점수|백분위)(?:라면|이면|인데))[,，]?',
+    'check_rank_context':r'^(?:(?:이|해당|선택한)?건물(?:의|은|이)?)?(?:(?:(?:대형)?(?:재산피해|물적피해|인명피해|사상피해|피해))?(?:순위|점수|백분위)(?:가|는|이)?(?:높|낮)(?:은데|으니|아서|은편인데|다면|으면|아도)|(?:높은|낮은)(?:순위|점수|백분위)(?:라면|이면|인데))[,，]?',
     'cas_subtype':r'중상|경상(?![남북]도)|질식|화상',
     'cas_specific':r'사망|부상|다치|다친|다칠|다쳐|다쳤|죽(?:을|는|은|거|었|겠|나|어|니|지)|목숨|희생|숨(?:질|지|진|져)|fatalit|injur|death',
     'cas_combined':r'(?:사망(?:자)?(?:또는|혹은|이거나|거나)부상(?:자)?|부상(?:자)?(?:또는|혹은|이거나|거나)사망(?:자)?)',
@@ -200,6 +200,7 @@ ROUTING={
 }
 
 def conflicts_with_selection(compact,attrs):
+    if re.search(ROUTING['decimal_floor'],compact):return True
     if not isinstance(attrs,(list,tuple)) or len(attrs)!=3:return False
     for selected,groups in zip(attrs,ROUTING['attribute_aliases']):
         remaining=compact
@@ -318,7 +319,7 @@ def route(q,t,attrs=None):
     # Check-only requests contain no numerical evidence. A casualty keyword in
     # a preventive inspection topic does not request the casualty score.
     if check_only:
-        if hit('check_target_both') or (hit('check_target_prop') and hit('check_target_cas')):return guard('target_both')
+        if hit('check_target_prop') and hit('check_target_cas'):return guard('target_both')
         if (t=='prop' and hit('check_target_cas')) or (t=='cas' and hit('check_target_prop')):return guard('target_other')
     if not check_only:
         if hit('cause_subcategory') and (hit('cause_measure') or 'similar' in names):return guard('cause_subcategory')
@@ -362,7 +363,7 @@ def local(q,t='prop'):
     return route(q,t)['fallback']
 
 def solar(messages):
-    key=os.environ.get('UPSTAGE_API_KEY')
+    key=key_value('UPSTAGE_API_KEY')
     if not configured('UPSTAGE_API_KEY'):raise ValueError('No key')
     data=dict(model=os.getenv('SOLAR_MODEL','solar-mini-4-5'),temperature=0,messages=messages,max_tokens=512,response_format={'type':'json_object'})
     req=urllib.request.Request('https://api.upstage.ai/v1/chat/completions',data=json.dumps(data).encode(),
