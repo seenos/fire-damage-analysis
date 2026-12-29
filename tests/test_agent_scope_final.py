@@ -6,7 +6,7 @@ from web.agent import answer, ROUTING
 from server import live_put
 from tests.test_service import request
 
-CASES=[c for name in ('agent_scope_final.json','agent_subtype_review28.json','agent_filter_review28.json','agent_contract_review29.json') for c in json.loads((ROOT/'benchmarks'/name).read_text(encoding='utf8'))]
+CASES=[c for name in ('agent_scope_final.json','agent_subtype_review28.json','agent_filter_review28.json','agent_contract_review29.json','agent_routing_review29b.json') for c in json.loads((ROOT/'benchmarks'/name).read_text(encoding='utf8'))]
 A=['공동주택','철근콘크리트조',25]
 
 class FinalAgentScope(unittest.TestCase):
@@ -41,6 +41,22 @@ class FinalAgentScope(unittest.TestCase):
         invalid=answer(A,'prop',q,Mock(return_value={'tools':['patterns']}))
         self.assertEqual(invalid['fallback_reason'],'tool_mismatch')
         self.assertEqual(invalid['lines'],got['lines'])
+
+        # A supported similarity overview may not be redirected to a different
+        # analysis by Solar, regardless of synonymous wording.
+        attrs=['공장시설','철골조',2]
+        for term in ('비슷한','닮은','같은 조건의','같은 특성의','동일한 특성의'):
+            q=f'이 건물과 {term} 화재를 보여줘'
+            with self.subTest(q=q):
+                expected=answer(attrs,'prop',q)
+                self.assertEqual(expected['tools'],['similar'])
+                self.assertEqual(len(expected['lines']),3)
+                valid=Mock(side_effect=[{'tools':['similar']},{'ids':['similar.0','similar.1','similar.2']}])
+                self.assertEqual(answer(attrs,'prop',q,valid)['lines'],expected['lines'])
+                wrong=Mock(return_value={'tools':['profile','patterns']})
+                fallback=answer(attrs,'prop',q,wrong)
+                self.assertEqual(fallback['fallback_reason'],'tool_mismatch')
+                self.assertEqual(fallback['lines'],expected['lines'])
 
     def test_rate_with_missing_profile_holds(self):
         result=answer(['공동주택','',25],'prop','같은 조건에서 대형 재산피해 비율은?')
