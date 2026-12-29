@@ -116,6 +116,13 @@ function select(i){if(!Number.isInteger(i)||i<0||i>=rows.length)return;
     liveEpoch++;$('live-status').textContent='기존 지도에서 건물을 선택해 새 지도 조회를 취소했습니다.';
   }
   chosen=i;custom=null;showPanel('analysis');render();keepSelectedVisible()}
+function renderHubNote(item){
+  const live=!custom&&source==='live'&&item;
+  let note=live?item.data_note||'':'';
+  if(live&&item.hub_error)note='건축HUB 재조회 실패 · '+item.hub_error+' · '+(item.hub_enriched?'이전 건축HUB 확인값 유지':'기존 표시값 유지')+(note?' · '+note:'');
+  $('data-note').textContent=$('hub').disabled?'표제부 자료 확인 중…':note;
+  if(live&&item.hub_candidate){const [u,w,h]=item.hub_candidate;$('data-note').textContent+=' · 후보: '+(u||'용도 미확인·미지원')+' / '+(w||'구조 미확인·미지원')+' / '+(h?h+'층':'층수 미확인');}
+}
 function render(){
   version++;$('answer').replaceChildren();
   Array.from(map.children).forEach((p,i)=>{const active=activePanel==='analysis'&&!custom&&chosen===i;p.classList.toggle('active',active);p.setAttribute('aria-pressed',String(active))});
@@ -126,8 +133,7 @@ function render(){
   $('scope-note').textContent=(target==='cas'?'인명피해 순위는 탐색용입니다. ':'대형 재산피해 기준: 3,549만 2천 원 이상. ')+'미분류 행을 포함한 전체 학습 화재 99,473건의 모형 점수 대비 상대 순위입니다. 화재 발생 확률은 아닙니다.';
   const item=custom||rows[chosen];
   $('hub').hidden=!(source==='live'&&!custom&&item?.hub_available);$('hub').disabled=pendingHub.has(liveToken+':'+chosen);
-  $('data-note').textContent=$('hub').disabled?'표제부 자료 확인 중…':(!custom&&source==='live'&&item?.data_note)||'';
-  if(!custom&&source==='live'&&item?.hub_candidate){const [u,w,h]=item.hub_candidate;$('data-note').textContent+=' · 후보: '+(u||'용도 미확인·미지원')+' / '+(w||'구조 미확인·미지원')+' / '+(h?h+'층':'층수 미확인');}
+  renderHubNote(item);
   if(!item){$('tag').textContent='';$('title').textContent='표시할 건물이 없습니다';for(const id of ['attr','rank','desc','rules','cases'])$(id).replaceChildren();return;}
   const [u,w,h]=item.attrs,x=item.values[target];
   $('tag').textContent=custom?'직접 입력 · 가정한 조건':(source==='demo'?'가상 건물':source==='live'?'실제 VWorld 건물':'로컬 지도')+' / '+String(chosen+1).padStart(2,'0');
@@ -304,8 +310,13 @@ $('hub').onclick=async()=>{
     liveRows[i]=updated;if(source==='live'){rows=liveRows;draw(!custom&&chosen===i)}
   }catch(err){
     pendingHub.delete(key);
-    if(token===liveToken&&source==='live'&&chosen===i&&!custom){
-      $('hub').disabled=false;$('data-note').textContent=err.message+' · 기존 GIS 값 유지';
+    if(token===liveToken&&liveRows[i]){
+      // Store the failure with that map/building, not only in the current
+      // DOM. Switching target/panel must not turn a failed retry into success.
+      liveRows[i]={...liveRows[i],hub_error:err.message};
+      if(source==='live'&&chosen===i&&!custom){
+        $('hub').disabled=false;renderHubNote(liveRows[i]);
+      }
     }
   }finally{pendingHub.delete(key);if(token===liveToken&&source==='live'&&chosen===i&&!custom)$('hub').disabled=false}
 };

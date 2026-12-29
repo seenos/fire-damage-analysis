@@ -49,7 +49,12 @@ def live_row(token,i):
         return dict(rows[i])
 
 def public_live(row):
-    return dict(attrs=row["attrs"],rings=row["rings"],data_note=row["data_note"],hub_candidate=row.get("hub_candidate"),hub_available=bool((row["pnu"] or row.get("interior_point")) and (configured("DATA_GO_KR_API_KEY") or configured("BLDG_HUB_API_KEY"))),values=details(row["attrs"]))
+    # Active enrichment only: historical HUB evidence does not establish the
+    # current score's source after a conflict or inconclusive response.
+    original=row.get("gis_attrs",row["attrs"])
+    seen=row.get("hub_seen",('', '', 0))
+    enriched=any(not a and b and b==c for a,b,c in zip(original,row["attrs"],seen))
+    return dict(attrs=row["attrs"],rings=row["rings"],data_note=row["data_note"],hub_enriched=enriched,hub_candidate=row.get("hub_candidate"),hub_available=bool((row["pnu"] or row.get("interior_point")) and (configured("DATA_GO_KR_API_KEY") or configured("BLDG_HUB_API_KEY"))),values=details(row["attrs"]))
 
 def details(attrs):
     return {t:lookup(attrs,t) for t in agent.LABEL}
