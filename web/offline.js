@@ -32,6 +32,7 @@ async function api(path,data){
   }
   const aggregateCount=hit('aggregate_count');
   if(hit('individual_stats'))return guard('individual_stats');
+  if(hit('cas_severity'))return guard('cas_severity');
   if(aggregateCount&&(hit('unsupported_filter')||hit('basement_pattern')))return guard('unsupported_filter');
   const individualCount=hit('individual_count')&&!(aggregateCount&&hit('slice_count_query'));
   if(hit('individual_history')||individualCount||(hit('history_count')&&!aggregateCount)||(hit('history')&&!hit('aggregate_history')&&!aggregateCount))return guard('history');
